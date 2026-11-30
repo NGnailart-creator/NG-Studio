@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><meta name="robots" content="noindex">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NG Nailart — Preview</title><meta name="robots" content="noindex">
+<title>NG Nailart — Preview</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Abhaya+Libre:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -1151,7 +1151,7 @@ const rangeK=(lo,hi)=>lo==null?'':'Rp '+(lo===hi?kfmt(lo):kfmt(lo).replace('K','
 function bkEstimate(){const S=BK.setup;let lo=0,hi=0,any=false;if(!S||!BK.artist)return null;
  BK.svc.forEach(k=>{const s=S.services.find(x=>x.key===k);const p=s&&s.price&&s.price[bkTier()];if(p){lo+=p[0];hi+=p[1];any=true}});return any?[lo,hi]:null}
 const igRef=id=>`<a class="igref" href="${IG_DM}" target="_blank" rel="noopener">📷 ${id?'Kirim foto referensi lewat DM Instagram':'Send reference photos via Instagram DM'}</a><p class="note" style="margin-top:4px">${id?'Supaya file foto tetap tajam, referensi dikirim lewat Instagram @natasyagishelle.nailart, bukan diupload di sini.':'To keep your photos sharp, send references on Instagram @natasyagishelle.nailart instead of uploading them here.'}</p>`;
-function bkDuration(){const S=BK.setup;if(!S||!BK.artist)return 0;return BK.svc.reduce((t,k)=>{const s=S.services.find(x=>x.key===k);return t+((s&&s.min[bkTier()])||0)},0)}
+function bkDuration(){const S=BK.setup;if(!S||!BK.artist)return 0;let base=0;const t=BK.svc.reduce((t,k)=>{const s=S.services.find(x=>x.key===k),m=(s&&s.min[bkTier()])||0;if(s&&s.group==='base'){base=Math.max(base,m);return t}return t+m},0);return t+base}
 function bookingCard(b,id){
  const st=BST[b.status]||{en:b.status,id:b.status}, active=b.status==='awaiting_dp'||b.status==='awaiting_approval';
  let body='';
@@ -1197,7 +1197,8 @@ function bookHtml(id){
     list.map(s=>`<button class="bkopt sm${BK.svc.includes(s.key)?' on':''}" ${type==='radio'?`data-bkradio="${g}"`:'data-bkcheck'} data-key="${s.key}">${esc(svcName(s,id))}<small>±${durTxt(s.min[tier],id)}${s.price&&s.price[tier]?' · '+rangeK(s.price[tier][0],s.price[tier][1]):''}</small></button>`).join('')+`</div>`};
   const dur=bkDuration(), hasBase=BK.svc.some(k=>(S.services.find(s=>s.key===k)||{}).group==='base');
   h+=`<div class="card"><div class="tag" style="text-align:center">${id?'2 · Pilih treatment':'2 · Choose your treatment'}</div>
-   ${grp('base','check',id?'Treatment (maks. 2)':'Treatment (max 2)','')}
+   ${grp('base','check',id?'Treatment':'Treatment',BK.mix?(id?'Pilih 2 treatment yang mau dicampur. Waktunya ikut yang paling lama, tidak dijumlah.':'Pick the 2 treatments to mix. Time follows the longer one, not both added up.'):'')}
+   ${off.some(s=>s.group==='base')?`<button class="link" style="margin:2px 0 4px;font-size:11px" data-bkmix>${BK.mix?(id?'← Cukup satu treatment':'← Just one treatment'):(id?'+ Mau mix 2 treatment? (mis. overlay + extension)':'+ Mixing 2 treatments? (e.g. overlay + extension)')}</button>`:''}
    ${grp('removal','radio',id?'Remove kuku lama':'Remove old nails',id?'Hanya bisa bersama treatment di atas.':'Only together with a treatment above.')}
    ${grp('design','radio',id?'Desain':'Design',id?'Pilih yang paling mendekati, supaya waktunya cukup.':'Pick the closest one so we reserve enough time.')}
    ${grp('extra','check',id?'Tambahan':'Extra','')}
@@ -1505,12 +1506,12 @@ function acctBody(id,unread,visits){
  }
  if(SUB==='dear'){
   const un=MSG.filter(x=>!x.read).length;
-  return `<div class="ghead"><h2>Dear NG</h2><p>${id?'Semua untuk studio, di satu tempat.':'Everything for the studio, in one place.'}</p></div><div class="folds">`
-   +afold('letters',id?'Surat untukmu':'Letters for you',id?'Pesan dari Gisel & tim.':'Notes from Gisel and the team.',un?un+(id?' baru':' new'):(MSG.length||''),un>0,()=>P('letters'))
-   +afold('message',id?'Kirim pesan':'Send a message',id?'Ngobrol langsung dengan studio atau nail artist-mu.':'Talk to the studio or your nail artist.','',false,()=>noChatSwitch(withMode('chat',()=>P('chat'))))
-   +afold('feedback',id?'Masukan':'Share feedback',id?'Hanya dibaca Owner. Bisa anonim.':'Read by the Owner only. Can be anonymous.','',false,()=>P('feedback'))
-   +afold('note',id?'Catatan untuk nail artist':'Note for my nail artist',id?'Warna favorit, request & alergi.':'Favourite colours, requests and allergies.',ME&&ME.client_note?'✓':'',false,()=>P('note'))
-   +`</div>`;
+  window._acctArgs=[id,unread,visits];
+  const D4=[['letters',id?'Surat':'Letters','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3.5" y="6" width="17" height="12" rx="1.5"/><path d="M4 7l8 6 8-6"/></svg>',un],
+   ['message',id?'Pesan':'Message','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4.5 5.5h15v10h-9l-4 3.5v-3.5h-2z"/></svg>',0],
+   ['feedback',id?'Masukan':'Feedback','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 4l2.4 5 5.3.6-4 3.6 1.1 5.3L12 15.8 7.2 18.5l1.1-5.3-4-3.6 5.3-.6z"/></svg>',0],
+   ['note',id?'Catatanku':'My notes','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 3.5h9l3 3v14H6z"/><path d="M9 10h6M9 13.5h6M9 17h4"/></svg>',ME&&ME.client_note?'✓':0]];
+  return `<div class="ghead"><h2>Dear NG</h2><p>${id?'Semua untuk studio, di satu tempat.':'Everything for the studio, in one place.'}</p></div><div class="mtiles">${D4.map(([k,t,ic,n])=>`<button data-msheet="${k}">${ic}<span>${t}</span>${n?`<span class="mb">${n}</span>`:''}</button>`).join('')}</div>`;
  }
  return '';
 }
@@ -1534,8 +1535,9 @@ document.addEventListener('click',async e=>{
   if(!BK.setup){const r=await sb.rpc('ngd_client_booking_setup');if(r.error){toast(r.error.message);BK.step=0}else BK.setup=r.data;renderAcct()} return}
  if(e.target.closest('[data-bkback]')){const n=$('#bkNote');if(n)BK.note=n.value;BK.step=Math.max(0,BK.step-1);if(BK.step<3)BK.time=null;renderAcct();window.scrollTo(0,0);return}
  const ba=e.target.closest('[data-bkartist]'); if(ba){BK.artist=BK.setup.artists.find(a=>a.id===ba.dataset.bkartist);BK.svc=[];BK.step=2;renderAcct();return}
+ if(e.target.closest('[data-bkmix]')){const n=$('#bkNote');if(n)BK.note=n.value;BK.mix=!BK.mix;if(!BK.mix){let seen=false;BK.svc=BK.svc.filter(x=>{if((BK.setup.services.find(y=>y.key===x)||{}).group!=='base')return true;if(seen)return false;seen=true;return true});}renderAcct();return}
  const bc=e.target.closest('[data-bkcheck]'); if(bc){const n=$('#bkNote');if(n)BK.note=n.value;const k=bc.dataset.key, s=BK.setup.services.find(x=>x.key===k);
-  if(BK.svc.includes(k))BK.svc=BK.svc.filter(x=>x!==k); else { if(s.group==='base'&&BK.svc.filter(x=>(BK.setup.services.find(y=>y.key===x)||{}).group==='base').length>=2) return toast(L==='id'?'Maksimal 2 treatment':'Maximum 2 treatments'); BK.svc.push(k);} renderAcct();return}
+  const isB=x=>(BK.setup.services.find(y=>y.key===x)||{}).group==='base'; if(BK.svc.includes(k))BK.svc=BK.svc.filter(x=>x!==k); else if(s.group==='base'&&!BK.mix){BK.svc=BK.svc.filter(x=>!isB(x));BK.svc.push(k);} else { if(s.group==='base'&&BK.svc.filter(x=>(BK.setup.services.find(y=>y.key===x)||{}).group==='base').length>=2) return toast(L==='id'?'Maksimal 2 treatment':'Maximum 2 treatments'); BK.svc.push(k);} renderAcct();return}
  const br=e.target.closest('[data-bkradio]'); if(br){const n=$('#bkNote');if(n)BK.note=n.value;const g=br.dataset.bkradio;BK.svc=BK.svc.filter(k=>(BK.setup.services.find(s=>s.key===k)||{}).group!==g);if(br.dataset.key)BK.svc.push(br.dataset.key);renderAcct();return}
  if(e.target.closest('[data-bkfind]')){const n=$('#bkNote');if(n)BK.note=n.value;BK.step=3;bkLoadAvail();return}
  const bd=e.target.closest('[data-bkdate]'); if(bd){BK.date=bd.dataset.bkdate;BK.time=null;renderAcct();return}
@@ -1797,6 +1799,10 @@ function sheetHtml(k){ const [id,unread,visits]=window._acctArgs||[L==='id',fals
  if(k==='history') return [id?'Riwayat kunjungan':'My visits',P('history')];
  if(k==='rewards') return [id?'Hadiah loyalty':'Loyalty rewards',`<div class="card">${(window._cardParts||{}).tiers||''}</div>`];
  if(k==='support') return [id?'Dukung perjalanan kami':'Support our growth',((window._cardParts||{}).ach||'').replace('<!--ACH-->','')];
+ if(k==='letters'){ if(OPEN)OPEN=null; return [id?'Surat untukmu':'Letters for you',P('letters')]; }
+ if(k==='message') return [id?'Kirim pesan':'Send a message',`<p class="note" style="margin:0 0 10px">${id?'Ngobrol langsung dengan studio atau nail artist-mu.':'Talk to the studio or your nail artist.'}</p>`+noChatSwitch(withMode('chat',()=>P('chat')))];
+ if(k==='feedback') return [id?'Masukan':'Share feedback',`<p class="note" style="margin:0 0 10px">${id?'Hanya dibaca Owner. Bisa anonim.':'Read by the Owner only. Can be anonymous.'}</p>`+P('feedback')];
+ if(k==='note') return [id?'Catatan untuk nail artist':'Note for my nail artist',`<p class="note" style="margin:0 0 10px">${id?'Warna favorit, request & alergi.':'Favourite colours, requests and allergies.'}</p>`+P('note')];
  if(k==='profile') return [id?'Profilku':'My profile',`<button class="btn ghost" data-myphoto style="width:100%;margin:4px 0 6px">${id?'Ganti foto profil':'Change profile photo'}${(ME.visits||0)<10?' 🔒':''}</button>`+P('profile')];
  return ['',''];
 }
@@ -1812,7 +1818,7 @@ document.addEventListener('click',e=>{
  const sp=e.target.closest('[data-setpanel]'); if(sp){ const [sid,k]=sp.dataset.setpanel.split('|'); SETPANEL[sid]=SETPANEL[sid]===k?'':k; renderAcct(); return; }
 },true);
 // old shortcuts (profile banner, gift "see my coupons") open the sheet instead of a fold
-const _normSub0=normSub; normSub=function(){ const want=SUB; _normSub0(); if(SUB==='card'&&['profile','coupons','history'].includes(want)){ ACCFOLD.delete(want); ACCSCROLL=null; setTimeout(()=>openSheet(want),0); } };
+const _normSub0=normSub; normSub=function(){ const want=SUB; _normSub0(); if((SUB==='card'&&['profile','coupons','history'].includes(want))||(SUB==='dear'&&['letters','note','feedback','message'].includes(want))){ ACCFOLD.delete(want); ACCSCROLL=null; setTimeout(()=>openSheet(want),0); } };
 
 try{const s=localStorage.getItem('ng-lang');if(s)L=s}catch(_){}
 render();show(location.hash.slice(1)||'studio');

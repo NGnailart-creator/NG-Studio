@@ -1077,7 +1077,7 @@ const rangeK=(lo,hi)=>lo==null?'':'Rp '+(lo===hi?kfmt(lo):kfmt(lo).replace('K','
 function bkEstimate(){const S=BK.setup;let lo=0,hi=0,any=false;if(!S||!BK.artist)return null;
  BK.svc.forEach(k=>{const s=S.services.find(x=>x.key===k);const p=s&&s.price&&s.price[bkTier()];if(p){lo+=p[0];hi+=p[1];any=true}});return any?[lo,hi]:null}
 const igRef=id=>`<a class="igref" href="${IG_DM}" target="_blank" rel="noopener">📷 ${id?'Kirim foto referensi lewat DM Instagram':'Send reference photos via Instagram DM'}</a><p class="note" style="margin-top:4px">${id?'Supaya file foto tetap tajam, referensi dikirim lewat Instagram @natasyagishelle.nailart, bukan diupload di sini.':'To keep your photos sharp, send references on Instagram @natasyagishelle.nailart instead of uploading them here.'}</p>`;
-function bkDuration(){const S=BK.setup;if(!S||!BK.artist)return 0;return BK.svc.reduce((t,k)=>{const s=S.services.find(x=>x.key===k);return t+((s&&s.min[bkTier()])||0)},0)}
+function bkDuration(){const S=BK.setup;if(!S||!BK.artist)return 0;let base=0;const t=BK.svc.reduce((t,k)=>{const s=S.services.find(x=>x.key===k),m=(s&&s.min[bkTier()])||0;if(s&&s.group==='base'){base=Math.max(base,m);return t}return t+m},0);return t+base}
 function bookingCard(b,id){
  const st=BST[b.status]||{en:b.status,id:b.status}, active=b.status==='awaiting_dp'||b.status==='awaiting_approval';
  let body='';
@@ -1123,7 +1123,8 @@ function bookHtml(id){
     list.map(s=>`<button class="bkopt sm${BK.svc.includes(s.key)?' on':''}" ${type==='radio'?`data-bkradio="${g}"`:'data-bkcheck'} data-key="${s.key}">${esc(svcName(s,id))}<small>±${durTxt(s.min[tier],id)}${s.price&&s.price[tier]?' · '+rangeK(s.price[tier][0],s.price[tier][1]):''}</small></button>`).join('')+`</div>`};
   const dur=bkDuration(), hasBase=BK.svc.some(k=>(S.services.find(s=>s.key===k)||{}).group==='base');
   h+=`<div class="card"><div class="tag" style="text-align:center">${id?'2 · Pilih treatment':'2 · Choose your treatment'}</div>
-   ${grp('base','check',id?'Treatment (maks. 2)':'Treatment (max 2)','')}
+   ${grp('base','check',id?'Treatment':'Treatment',BK.mix?(id?'Pilih 2 treatment yang mau dicampur. Waktunya ikut yang paling lama, tidak dijumlah.':'Pick the 2 treatments to mix. Time follows the longer one, not both added up.'):'')}
+   ${off.some(s=>s.group==='base')?`<button class="link" style="margin:2px 0 4px;font-size:11px" data-bkmix>${BK.mix?(id?'← Cukup satu treatment':'← Just one treatment'):(id?'+ Mau mix 2 treatment? (mis. overlay + extension)':'+ Mixing 2 treatments? (e.g. overlay + extension)')}</button>`:''}
    ${grp('removal','radio',id?'Remove kuku lama':'Remove old nails',id?'Hanya bisa bersama treatment di atas.':'Only together with a treatment above.')}
    ${grp('design','radio',id?'Desain':'Design',id?'Pilih yang paling mendekati, supaya waktunya cukup.':'Pick the closest one so we reserve enough time.')}
    ${grp('extra','check',id?'Tambahan':'Extra','')}
@@ -1462,8 +1463,9 @@ document.addEventListener('click',async e=>{
   if(!BK.setup){const r=await sb.rpc('ngd_client_booking_setup');if(r.error){toast(r.error.message);BK.step=0}else BK.setup=r.data;renderAcct()} return}
  if(e.target.closest('[data-bkback]')){const n=$('#bkNote');if(n)BK.note=n.value;BK.step=Math.max(0,BK.step-1);if(BK.step<3)BK.time=null;renderAcct();window.scrollTo(0,0);return}
  const ba=e.target.closest('[data-bkartist]'); if(ba){BK.artist=BK.setup.artists.find(a=>a.id===ba.dataset.bkartist);BK.svc=[];BK.step=2;renderAcct();return}
+ if(e.target.closest('[data-bkmix]')){const n=$('#bkNote');if(n)BK.note=n.value;BK.mix=!BK.mix;if(!BK.mix){let seen=false;BK.svc=BK.svc.filter(x=>{if((BK.setup.services.find(y=>y.key===x)||{}).group!=='base')return true;if(seen)return false;seen=true;return true});}renderAcct();return}
  const bc=e.target.closest('[data-bkcheck]'); if(bc){const n=$('#bkNote');if(n)BK.note=n.value;const k=bc.dataset.key, s=BK.setup.services.find(x=>x.key===k);
-  if(BK.svc.includes(k))BK.svc=BK.svc.filter(x=>x!==k); else { if(s.group==='base'&&BK.svc.filter(x=>(BK.setup.services.find(y=>y.key===x)||{}).group==='base').length>=2) return toast(L==='id'?'Maksimal 2 treatment':'Maximum 2 treatments'); BK.svc.push(k);} renderAcct();return}
+  const isB=x=>(BK.setup.services.find(y=>y.key===x)||{}).group==='base'; if(BK.svc.includes(k))BK.svc=BK.svc.filter(x=>x!==k); else if(s.group==='base'&&!BK.mix){BK.svc=BK.svc.filter(x=>!isB(x));BK.svc.push(k);} else { if(s.group==='base'&&BK.svc.filter(x=>(BK.setup.services.find(y=>y.key===x)||{}).group==='base').length>=2) return toast(L==='id'?'Maksimal 2 treatment':'Maximum 2 treatments'); BK.svc.push(k);} renderAcct();return}
  const br=e.target.closest('[data-bkradio]'); if(br){const n=$('#bkNote');if(n)BK.note=n.value;const g=br.dataset.bkradio;BK.svc=BK.svc.filter(k=>(BK.setup.services.find(s=>s.key===k)||{}).group!==g);if(br.dataset.key)BK.svc.push(br.dataset.key);renderAcct();return}
  if(e.target.closest('[data-bkfind]')){const n=$('#bkNote');if(n)BK.note=n.value;BK.step=3;bkLoadAvail();return}
  const bd=e.target.closest('[data-bkdate]'); if(bd){BK.date=bd.dataset.bkdate;BK.time=null;renderAcct();return}
