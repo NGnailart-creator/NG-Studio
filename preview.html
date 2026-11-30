@@ -407,6 +407,26 @@ body.logged main{padding-bottom:110px!important}
 .demobar{position:sticky;top:60px;z-index:19;background:#141414;color:#fff;font-size:11.5px;display:none;align-items:center;justify-content:center;gap:10px;padding:7px 10px}
 body.demo .demobar{display:flex}
 .demobar button{background:#fff;color:#141414;border:0;border-radius:999px;font-size:10.5px;padding:4px 10px;cursor:pointer}
+
+/* My Card quick tiles + sheet */
+.mtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:20px}
+.mtiles button{border:1px solid var(--line);background:var(--white);border-radius:18px;padding:14px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;font:400 10px Montserrat,sans-serif;letter-spacing:.03em;color:var(--ink);cursor:pointer;position:relative;line-height:1.25;text-align:center}
+.mtiles svg{width:24px;height:24px}
+.mtiles .mb{position:absolute;top:6px;right:8px;min-width:16px;height:16px;border-radius:8px;background:var(--ink);color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.sheet{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,20,20,.3);opacity:0;transition:opacity .25s}
+.sheet.on{opacity:1}
+.sheet .sb{background:var(--cream);width:100%;max-width:560px;max-height:88vh;border-radius:24px 24px 0 0;display:flex;flex-direction:column;transform:translateY(30px);transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.sheet.on .sb{transform:none}
+.sheet .sh{display:flex;align-items:center;justify-content:space-between;padding:16px 22px 8px}
+.sheet .sh b{font:400 22px 'Abhaya Libre',Georgia,serif}
+.sheet .sc{overflow:auto;padding:0 22px calc(26px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+/* Today's Set option buttons */
+.setctl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:16px}
+.setctl button{border:1px solid var(--line);background:var(--white);border-radius:14px;padding:10px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font:400 10px Montserrat,sans-serif;color:var(--ink);cursor:pointer}
+.setctl button.on{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.setctl svg{width:20px;height:20px}
+.setpanel{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--white)}
+.setpanel .field:first-child{margin-top:0}
 </style>
 </head>
 <body>
@@ -467,6 +487,8 @@ body.demo .demobar{display:flex}
       <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>
       <div><div class="tag">Google Maps</div><div class="v" data-t="mapName"></div><small data-t="mapNote"></small></div><span class="arr">→</span>
     </a>
+    <div class="card" id="parkCard"><div class="tag" data-t="parkTitle"></div><p style="margin:6px 0 0;font-size:13px;line-height:1.7" data-t="parkBody"></p></div>
+
   </div></div>
     </div>
   </section>
@@ -536,7 +558,6 @@ body.demo .demobar{display:flex}
       <p class="note" style="text-align:center" data-t="loginHint"></p>
       <p class="note" style="text-align:center" data-t="forgot"></p>
       <a class="btn ghost" href="https://ig.me/m/natasyagishelle.nailart" target="_blank" rel="noopener" id="noAcctBtn" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;width:100%;margin-top:6px"></a>
-      <button class="btn ghost" id="demoBtn" style="width:100%;margin-top:8px"></button>
     </div>
     <div class="intro" style="margin-top:26px" id="introCard"><div class="tag" data-t="introTitle"></div><p style="margin-top:8px" data-t="introLead"></p><ul>
       <li><span>✦</span><b data-t="introA"></b></li><li><span>✦</span><b data-t="introB"></b></li><li><span>✦</span><b data-t="introC"></b></li><li><span>✦</span><b data-t="introD"></b></li><li><span>✦</span><b data-t="introE"></b></li></ul>
@@ -661,17 +682,17 @@ function lcard(name,v10){
 }
 
 const ASK=[
-{id:'<b>Air minum</b>, boleh refill 1 kali',en:'<b>Drinking water</b>, one refill'},
-{id:'<b>Selimut</b>, untuk manicure maupun pedicure',en:'<b>A blanket</b>, for manicure or pedicure'},
+{id:'<b>Air minum</b>, dan satu gelas lagi dari kami',en:'<b>Drinking water</b>, and one more glass on us'},
+{id:'<b>Selimut kecil</b> untuk pangkuan, saat manicure maupun pedicure',en:'<b>A lap blanket</b>, for manicure or pedicure'},
 {id:'<b>Sarung tangan</b> yang ujung jarinya digunting, kalau tidak mau terkena sinar UV',en:'<b>Fingertip-cut gloves</b>, if you prefer to avoid UV light'},
-{id:'<b>Extra hand cream</b> untuk bagian tubuh lain',en:'<b>Extra hand cream</b> for the rest of your body'},
+{id:'<b>Extra lotion</b>, untuk memanjakan lengan dan kakimu juga',en:'<b>Extra lotion</b>, to pamper your arms and legs too'},
 {id:'<b>Foto hasil</b> kukumu',en:'<b>Photos</b> of your finished nails'},
 {id:'<b>Aturan posting</b>: boleh di-post langsung, atau setelah event (cukup beri tahu tanggal event-nya)',en:'<b>Posting preference</b>: post right away, or after your event (just tell us the date)'},
 {id:'<b>Extra bantal</b>',en:'<b>An extra pillow</b>'},
 {id:'<b>Sandal</b> untuk dipakai di ruangan',en:'<b>Indoor slippers</b>'},
 {id:'<b>Small needs</b> seperti tisu atau pads',en:'<b>Small needs</b> such as tissues or pads'},
 {id:'<b>Snack</b> selama tersedia, 1 per orang',en:'<b>A snack</b> while available, one per person'},
-{id:'<b>Tempat HP</b>',en:'<b>A phone holder</b>'},
+{id:'<b>Phone stand setinggi mata</b>, supaya nyaman nonton tanpa pegal leher',en:'<b>An eye-level phone stand</b>, so you can watch comfortably without straining your neck'},
 {id:'<b>Me time</b>, kalau kamu ingin menikmati sesi dengan tenang, cukup beri tahu nail artist kami',en:'<b>Me time</b>, if you would like to enjoy a quiet, relaxing session, just let your nail artist know'}];
 
 const DOS=[
@@ -749,7 +770,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
 const CLIENT_EMAIL = u => `${u.trim().toLowerCase()}@client.ng-nailart.example`;
 let LOVE=[];
 let NOJR=false;
-let VIEW='studio', LOGGED=false, SUB='card', OPEN=null, ME=null, HIST=[], CPN=[], MSG=[], ARTISTS=[], POSTS=[], SETS=[], SETIMG={}, SETOPT={}, ACHOPEN=null;
+let SETPANEL={}; let VIEW='studio', LOGGED=false, SUB='card', OPEN=null, ME=null, HIST=[], CPN=[], MSG=[], ARTISTS=[], POSTS=[], SETS=[], SETIMG={}, SETOPT={}, ACHOPEN=null;
 const SECTIONS=['studio','menu','book','colors','love','login','account'];
 Object.assign(T,{
  menuTitle:{id:'Menu',en:'Menu'}, menuSub:{id:'Harga, layanan & loyalty',en:'Prices, services & loyalty'},
@@ -793,6 +814,9 @@ async function loadIg(){ if(IGP)return IGP; const r=await sb.from('ngd_ig_photos
 document.addEventListener('click',async e=>{ const row=e.target.closest('#igRow'); if(!row)return;
  const f=document.getElementById('igFold'); if(f.classList.contains('open')){ f.classList.remove('open'); return; }
  if(!(await openIg(true))) window.open(IG_URL,'_blank','noopener'); });
+Object.assign(T,{parkTitle:{id:'Parkir',en:'Parking'},
+ parkBody:{id:'Jalan menuju studio cukup sempit, jadi kami sarankan datang dengan ojek atau taksi online. Kalau membawa mobil, kabari kami dulu ya. Tempat parkir hanya untuk 2 mobil, dan karena ada beberapa nail artist, bisa jadi ada klien lain di waktu yang sama. Parkir di <b>sisi kanan rumah (di atas rumput)</b>, bukan di depan garasi, karena mobil sering keluar masuk di sana.',
+  en:'The street to the studio is quite narrow, so we recommend coming by ride-hailing or taxi. Coming by car? Let us know first. There is room for only 2 cars, and with several nail artists working, other clients may be here at the same time. Please park on the <b>right side of the house (on the grass)</b>, not in front of the garage, as cars come in and out there.'}});
 const PAGE_OF={wifi:'studio',rules:'studio',ask:'studio',dos:'studio',contact:'studio',prices:'menu',services:'menu',loyalty:'menu'};
 function openFold(f,scroll){ if(!f)return; f.classList.add('open'); if(scroll) setTimeout(()=>{ const hd=document.querySelector('header'); const y=f.getBoundingClientRect().top+window.scrollY-(hd?hd.offsetHeight:0)-10; window.scrollTo({top:Math.max(0,y),behavior:'smooth'}); },60); }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-fold]'); if(!b)return; const f=b.closest('.fold'); const was=f.classList.contains('open'); f.classList.toggle('open'); if(!was) openFold(f,true); });
@@ -1330,11 +1354,9 @@ function acctPart(SUB,id,unread,visits){
    const o=SETOPT[x.id]||(SETOPT[x.id]={font:'mono',hide:false,theme:0});
    h+=`<div class="card"><div class="tag" style="text-align:center">${id?'Dari':'From'} ${esc(x.from||'')} · ${fmtDate(String(x.sent_at).slice(0,10))}</div>
    <div class="story" id="story-${x.id}" style="${themeVars(o.theme)}">${receiptHtml(x,o)}</div>
-   <label class="field">${id?'Foto':'Photos'}</label><div class="ptrow" id="phctl-${x.id}">${phCtl(x,o)}</div>
-   <p class="note" style="margin-top:4px">${id?'Bisa ganti atau tambah foto sendiri (maks. 3). Foto ini hanya dipakai di gambarmu, tidak dikirim ke studio.':'You can change or add your own photos (max 3). They are only used in your image and are not sent to the studio.'}</p>
-   <label class="field">${id?'Gaya teks':'Text style'}</label><div class="seg" style="margin-top:0">${[['mono','Typewriter'],['sans',id?'Font website':'Website font']].map(([k,n])=>`<button data-setfont="${x.id}" data-v="${k}" class="${o.font===k?'on':''}">${n}</button>`).join('')}</div>
-   <label class="field">${id?'Harga':'Prices'}</label><div class="seg" style="margin-top:0"><button data-sethide="${x.id}" data-v="0" class="${o.hide?'':'on'}">${id?'Tampilkan':'Show'}</button><button data-sethide="${x.id}" data-v="1" class="${o.hide?'on':''}">${id?'Sembunyikan (XXX)':'Hide (XXX)'}</button></div>
-   <label class="field">${id?'Warna':'Colour'}</label><div class="swx">${RTHEMES.map((t,i)=>`<button data-settheme="${x.id}" data-v="${i}" class="${o.theme===i?'on':''}"><i style="background:linear-gradient(135deg,${t[2]} 50%,${t[1]} 50%);--p:${t[3]}"></i>${t[0]}</button>`).join('')}</div>
+   ${(()=>{const pn=SETPANEL[x.id]||'';const B=(k,ic,t)=>`<button data-setpanel="${x.id}|${k}" class="${pn===k?'on':''}">${ic}<span>${t}</span></button>`;
+    return `<div class="setctl">${B('photo','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3.5" y="5.5" width="17" height="14" rx="2.5"/><circle cx="12" cy="12.5" r="3.3"/><path d="M9 5.5l1.2-2h3.6l1.2 2"/></svg>',id?'Foto':'Photos')}${B('text','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 19l5.5-14h1L17 19M7.2 13.5h7.6"/></svg>',id?'Teks':'Text')}${B('price','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 12.5l8-8h7.5V12l-8 8z"/><circle cx="15.5" cy="8.5" r="1.3"/></svg>',id?'Harga':'Prices')}${B('colour','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17"/></svg>',id?'Warna':'Colour')}</div>`+(pn?`<div class="setpanel">${pn==='photo'?`<label class="field">${id?'Foto':'Photos'}</label><div class="ptrow" id="phctl-${x.id}">${phCtl(x,o)}</div>
+   <p class="note" style="margin-top:4px">${id?'Bisa ganti atau tambah foto sendiri (maks. 3). Foto ini hanya dipakai di gambarmu, tidak dikirim ke studio.':'You can change or add your own photos (max 3). They are only used in your image and are not sent to the studio.'}</p>`:pn==='text'?`<label class="field">${id?'Gaya teks':'Text style'}</label><div class="seg" style="margin-top:0">${[['mono','Typewriter'],['sans',id?'Font website':'Website font']].map(([k,n])=>`<button data-setfont="${x.id}" data-v="${k}" class="${o.font===k?'on':''}">${n}</button>`).join('')}</div>`:pn==='price'?`<label class="field">${id?'Harga':'Prices'}</label><div class="seg" style="margin-top:0"><button data-sethide="${x.id}" data-v="0" class="${o.hide?'':'on'}">${id?'Tampilkan':'Show'}</button><button data-sethide="${x.id}" data-v="1" class="${o.hide?'on':''}">${id?'Sembunyikan (XXX)':'Hide (XXX)'}</button></div>`:`<label class="field">${id?'Warna':'Colour'}</label><div class="swx">${RTHEMES.map((t,i)=>`<button data-settheme="${x.id}" data-v="${i}" class="${o.theme===i?'on':''}"><i style="background:linear-gradient(135deg,${t[2]} 50%,${t[1]} 50%);--p:${t[3]}"></i>${t[0]}</button>`).join('')}</div>`}</div>`:'');})()}
    ${(()=>{const mx=x.max_downloads, used=x.downloads||0, left=mx==null?null:Math.max(0,mx-used);
      return `<button class="btn" style="width:100%;margin-top:18px;padding:13px${left===0?';opacity:.45':''}" data-setdl="${x.id}" ${left===0?'disabled':''}>${left===0?(id?'Batas download habis':'No downloads left'):(id?'Download gambar':'Download image')}</button>`
      +(mx==null?'':`<p class="note" style="text-align:center;margin-top:6px">${id?`Sisa download: <b>${left} dari ${mx}</b>`:`Downloads left: <b>${left} of ${mx}</b>`}${mx<4?(id?' · Klien dengan 10+ kunjungan bisa download 4x':' · Clients with 10+ visits get 4 downloads'):''}</p>`);})()}
@@ -1411,7 +1433,7 @@ function acctPart(SUB,id,unread,visits){
  if(SUB==='coupons'){
   h+=`<p class="lead" style="font-size:12px">${id?'Tunjukkan kode ke nail artist setelah treatment selesai. Kupon baru terpakai setelah kodenya dimasukkan oleh nail artist.':'Show the code to your nail artist after your treatment. A coupon is only used once your nail artist enters the code.'}</p>`+
   (CPN.length?CPN.map(c=>{const st=c.status;const lbl={active:id?'Aktif':'Active',used:id?'Terpakai':'Used',expired:id?'Kedaluwarsa':'Expired'}[st]||st;
-   return `<div class="coupon${st!=='active'?' used':''}"><span class="status">${lbl}</span><div class="tag">${esc((id?c.title_id:(c.title_en||c.title_id))||'')}${c.kind==='gift_card'?' · Gift Card':''}</div><div class="big">${esc(c.value||'')}</div><p style="text-align:center;font-size:12px">${esc((id?c.desc_id:(c.desc_en||c.desc_id))||'')}</p>${/cuticle oil|hand care/i.test(c.title_en||'')?`<p class="note" style="text-align:center;margin-top:10px">${id?'Tanpa kode. Cukup bilang ke tim di kunjungan berikutnya.':'No code needed. Just mention it at your next visit.'}</p>`:`<div class="code">${esc(c.code)}</div>`}${c.expires_on?`<p class="note" style="text-align:center">${id?'Berlaku sampai':'Valid until'} ${fmtDate(c.expires_on)}</p>`:''}</div>`}).join('')
+   return `<div class="coupon${st!=='active'?' used':''}"><span class="status">${lbl}</span><div class="tag">${esc((id?c.title_id:(c.title_en||c.title_id))||'')}${c.kind==='gift_card'?' · Gift Card':''}</div><div class="big">${esc(c.value||'')}</div>${/cuticle oil|hand care/i.test(c.title_en||'')?'':`<p style="text-align:center;font-size:12px">${esc((id?c.desc_id:(c.desc_en||c.desc_id))||'')}</p>`}${/cuticle oil|hand care/i.test(c.title_en||'')?`<p class="note" style="text-align:center;margin-top:10px">${id?'Tanpa kode. Cukup bilang ke tim di kunjungan berikutnya.':'No code needed. Just mention it at your next visit.'}</p>`:`<div class="code">${esc(c.code)}</div>`}${c.expires_on?`<p class="note" style="text-align:center">${id?'Berlaku sampai':'Valid until'} ${fmtDate(c.expires_on)}</p>`:''}</div>`}).join('')
   :`<div class="card"><p class="note" style="text-align:center">${id?'Belum ada kupon.':'No coupons yet.'}</p></div>`);
  }
  if(SUB==='letters'){
@@ -1457,13 +1479,13 @@ function acctBody(id,unread,visits){
   const ch=P('card'), i1=ch.indexOf('<!--TIERS-->'), i2=ch.indexOf('<!--ACH-->');
   const main=ch.slice(0,i1)+'</div>', tiers=ch.slice(i1,i2).replace(/<\/div>\s*$/,''), ach=ch.slice(i2);
   const A=ME.achievements||{}, nA=Object.keys(A).filter(k=>A[k]).length;
-  return main+redoCard(id)+`<div class="folds" style="margin-top:22px">`
-   +afold('coupons',id?'Kuponku':'My coupons',id?'Hadiah, voucher & kode diskon.':'Gifts, vouchers and discount codes.',act?act+(id?' aktif':' ready'):'',act>0,()=>P('coupons'))
-   +afold('history',id?'Riwayat kunjungan':'My visits',id?'Setiap set yang pernah kita buat.':'Every set we have made together.',HIST.length||'',false,()=>P('history'))
-   +afold('rewards',id?'Hadiah loyalty':'Loyalty rewards',id?'Apa yang kamu dapat di setiap kunjungan.':'What you get at every visit.','',false,()=>`<div class="card">${tiers}</div>`)
-   +afold('support',id?'Dukung perjalanan kami':'Support our growth',id?'Follow, share & review, dapat lebih banyak.':'Follow, share and review to enjoy more.',nA?nA+'/'+5:'',false,()=>ach.replace('<!--ACH-->',''))
-   +afold('profile',id?'Profilku':'My profile',id?'Kontak, ulang tahun & nama panggilan.':'Contact, birthday and what we call you.',profileMissing()?(id?'lengkapi':'complete'):'',profileMissing(),()=>P('profile'))
-   +`</div>`;
+  window._acctArgs=[id,unread,visits];
+  const T4=[['coupons',id?'Kupon':'Coupons','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3.5 8.5V6.5h17v2a2.5 2.5 0 0 0 0 5v2h-17v-2a2.5 2.5 0 0 0 0-5z"/><path d="M14 7v10" stroke-dasharray="1.6 1.6"/></svg>',act],
+   ['history',id?'Kunjungan':'Visits','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',0],
+   ['rewards',id?'Hadiah':'Rewards','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S9 9 12 9zm0 0c2-4 6-4 6-1.5S15 9 12 9z"/></svg>',0],
+   ['support',id?'Dukung kami':'Support us','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',0]];
+  window._cardParts={tiers,ach};
+  return main+redoCard(id)+`<div class="mtiles">${T4.map(([k,t,ic,n])=>`<button data-msheet="${k}">${ic}<span>${t}</span>${n?`<span class="mb">${n}</span>`:''}</button>`).join('')}</div>`;
  }
  if(SUB==='girl'){
   return `<div class="ghead"><h2>Girl Talk</h2><p>${id?'Love notes dari klien NG. Baca, dan bagikan ceritamu.':'Love notes from the NG girls. Read them, and share yours.'}</p></div><div class="folds">`
@@ -1754,6 +1776,30 @@ async function enterDemo(){ DEMO=true; document.body.classList.add('demo');
 function exitDemo(){ DEMO=false; document.body.classList.remove('demo'); LOGGED=false; ME=null; SUB='card'; HIST=[];CPN=[];MSG=[];POSTS=[];SETS=[];BOOKINGS=[]; REDO=null; GIFT=null; show('studio'); }
 document.addEventListener('click',e=>{ if(e.target.closest('#demoBtn')) enterDemo(); if(e.target.closest('[data-demoexit]')||(DEMO&&(e.target.id==='logout'||e.target.closest('[data-dlogout]')))){ e.stopImmediatePropagation(); exitDemo(); } },true);
 if(new URLSearchParams(location.search).get('demo')==='1') setTimeout(enterDemo,400);
+
+// ===== account sheets (My Card tiles, profile) =====
+let SHEET=null;
+function sheetHtml(k){ const [id,unread,visits]=window._acctArgs||[L==='id',false,0]; const P=x=>acctPart(x,id,unread,visits);
+ if(k==='coupons') return [id?'Kuponku':'My coupons',P('coupons')];
+ if(k==='history') return [id?'Riwayat kunjungan':'My visits',P('history')];
+ if(k==='rewards') return [id?'Hadiah loyalty':'Loyalty rewards',`<div class="card">${(window._cardParts||{}).tiers||''}</div>`];
+ if(k==='support') return [id?'Dukung perjalanan kami':'Support our growth',((window._cardParts||{}).ach||'').replace('<!--ACH-->','')];
+ if(k==='profile') return [id?'Profilku':'My profile',`<button class="btn ghost" data-myphoto style="width:100%;margin:4px 0 6px">${id?'Ganti foto profil':'Change profile photo'}${(ME.visits||0)<10?' 🔒':''}</button>`+P('profile')];
+ return ['',''];
+}
+function openSheet(k){ SHEET=k; let el=$('#acctSheet'); const [t,h]=sheetHtml(k);
+ if(!el){ el=document.createElement('div'); el.id='acctSheet'; el.className='sheet'; document.body.appendChild(el); requestAnimationFrame(()=>el.classList.add('on')); }
+ el.innerHTML=`<div class="sb"><div class="sh"><b>${t}</b><button class="ibtn" data-sclose aria-label="Close">✕</button></div><div class="sc">${h}</div></div>`; }
+function closeSheet(){ SHEET=null; const el=$('#acctSheet'); if(!el)return; el.classList.remove('on'); setTimeout(()=>el.remove(),250); }
+const _renderAcct1=renderAcct; renderAcct=function(){ _renderAcct1(); if(SHEET&&LOGGED){ const sc=$('#acctSheet .sc'), st=sc?sc.scrollTop:0; openSheet(SHEET); const n=$('#acctSheet .sc'); if(n) n.scrollTop=st; } };
+document.addEventListener('click',e=>{
+ const m=e.target.closest('[data-msheet]'); if(m){ openSheet(m.dataset.msheet); return; }
+ if(e.target.closest('[data-sclose]')||e.target.id==='acctSheet'){ closeSheet(); return; }
+ const av=e.target.closest('.hello .avbtn'); if(av&&!e.target.closest('#acctSheet')){ e.preventDefault(); e.stopImmediatePropagation(); openSheet('profile'); return; }
+ const sp=e.target.closest('[data-setpanel]'); if(sp){ const [sid,k]=sp.dataset.setpanel.split('|'); SETPANEL[sid]=SETPANEL[sid]===k?'':k; renderAcct(); return; }
+},true);
+// old shortcuts (profile banner, gift "see my coupons") open the sheet instead of a fold
+const _normSub0=normSub; normSub=function(){ const want=SUB; _normSub0(); if(SUB==='card'&&['profile','coupons','history'].includes(want)){ ACCFOLD.delete(want); ACCSCROLL=null; setTimeout(()=>openSheet(want),0); } };
 
 try{const s=localStorage.getItem('ng-lang');if(s)L=s}catch(_){}
 render();show(location.hash.slice(1)||'studio');

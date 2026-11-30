@@ -418,6 +418,8 @@ body.away .igfold{margin-top:18px}
       <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>
       <div><div class="tag">Google Maps</div><div class="v" data-t="mapName"></div><small data-t="mapNote"></small></div><span class="arr">→</span>
     </a>
+    <div class="card" id="parkCard"><div class="tag" data-t="parkTitle"></div><p style="margin:6px 0 0;font-size:13px;line-height:1.7" data-t="parkBody"></p></div>
+
   </div></div>
     </div>
   </section>
@@ -606,17 +608,17 @@ function lcard(name,v10){
 }
 
 const ASK=[
-{id:'<b>Air minum</b>, boleh refill 1 kali',en:'<b>Drinking water</b>, one refill'},
-{id:'<b>Selimut</b>, untuk manicure maupun pedicure',en:'<b>A blanket</b>, for manicure or pedicure'},
+{id:'<b>Air minum</b>, dan satu gelas lagi dari kami',en:'<b>Drinking water</b>, and one more glass on us'},
+{id:'<b>Selimut kecil</b> untuk pangkuan, saat manicure maupun pedicure',en:'<b>A lap blanket</b>, for manicure or pedicure'},
 {id:'<b>Sarung tangan</b> yang ujung jarinya digunting, kalau tidak mau terkena sinar UV',en:'<b>Fingertip-cut gloves</b>, if you prefer to avoid UV light'},
-{id:'<b>Extra hand cream</b> untuk bagian tubuh lain',en:'<b>Extra hand cream</b> for the rest of your body'},
+{id:'<b>Extra lotion</b>, untuk memanjakan lengan dan kakimu juga',en:'<b>Extra lotion</b>, to pamper your arms and legs too'},
 {id:'<b>Foto hasil</b> kukumu',en:'<b>Photos</b> of your finished nails'},
 {id:'<b>Aturan posting</b>: boleh di-post langsung, atau setelah event (cukup beri tahu tanggal event-nya)',en:'<b>Posting preference</b>: post right away, or after your event (just tell us the date)'},
 {id:'<b>Extra bantal</b>',en:'<b>An extra pillow</b>'},
 {id:'<b>Sandal</b> untuk dipakai di ruangan',en:'<b>Indoor slippers</b>'},
 {id:'<b>Small needs</b> seperti tisu atau pads',en:'<b>Small needs</b> such as tissues or pads'},
 {id:'<b>Snack</b> selama tersedia, 1 per orang',en:'<b>A snack</b> while available, one per person'},
-{id:'<b>Tempat HP</b>',en:'<b>A phone holder</b>'},
+{id:'<b>Phone stand setinggi mata</b>, supaya nyaman nonton tanpa pegal leher',en:'<b>An eye-level phone stand</b>, so you can watch comfortably without straining your neck'},
 {id:'<b>Me time</b>, kalau kamu ingin menikmati sesi dengan tenang, cukup beri tahu nail artist kami',en:'<b>Me time</b>, if you would like to enjoy a quiet, relaxing session, just let your nail artist know'}];
 
 const DOS=[
@@ -738,6 +740,9 @@ async function loadIg(){ if(IGP)return IGP; const r=await sb.from('ngd_ig_photos
 document.addEventListener('click',async e=>{ const row=e.target.closest('#igRow'); if(!row)return;
  const f=document.getElementById('igFold'); if(f.classList.contains('open')){ f.classList.remove('open'); return; }
  if(!(await openIg(true))) window.open(IG_URL,'_blank','noopener'); });
+Object.assign(T,{parkTitle:{id:'Parkir',en:'Parking'},
+ parkBody:{id:'Jalan menuju studio cukup sempit, jadi kami sarankan datang dengan ojek atau taksi online. Kalau membawa mobil, kabari kami dulu ya. Tempat parkir hanya untuk 2 mobil, dan karena ada beberapa nail artist, bisa jadi ada klien lain di waktu yang sama. Parkir di <b>sisi kanan rumah (di atas rumput)</b>, bukan di depan garasi, karena mobil sering keluar masuk di sana.',
+  en:'The street to the studio is quite narrow, so we recommend coming by ride-hailing or taxi. Coming by car? Let us know first. There is room for only 2 cars, and with several nail artists working, other clients may be here at the same time. Please park on the <b>right side of the house (on the grass)</b>, not in front of the garage, as cars come in and out there.'}});
 const PAGE_OF={wifi:'studio',rules:'studio',ask:'studio',dos:'studio',contact:'studio',prices:'menu',services:'menu',loyalty:'menu'};
 function openFold(f,scroll){ if(!f)return; f.classList.add('open'); if(scroll) setTimeout(()=>{ const hd=document.querySelector('header'); const y=f.getBoundingClientRect().top+window.scrollY-(hd?hd.offsetHeight:0)-10; window.scrollTo({top:Math.max(0,y),behavior:'smooth'}); },60); }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-fold]'); if(!b)return; const f=b.closest('.fold'); const was=f.classList.contains('open'); f.classList.toggle('open'); if(!was) openFold(f,true); });
@@ -1356,7 +1361,7 @@ function acctPart(SUB,id,unread,visits){
  if(SUB==='coupons'){
   h+=`<p class="lead" style="font-size:12px">${id?'Tunjukkan kode ke nail artist setelah treatment selesai. Kupon baru terpakai setelah kodenya dimasukkan oleh nail artist.':'Show the code to your nail artist after your treatment. A coupon is only used once your nail artist enters the code.'}</p>`+
   (CPN.length?CPN.map(c=>{const st=c.status;const lbl={active:id?'Aktif':'Active',used:id?'Terpakai':'Used',expired:id?'Kedaluwarsa':'Expired'}[st]||st;
-   return `<div class="coupon${st!=='active'?' used':''}"><span class="status">${lbl}</span><div class="tag">${esc((id?c.title_id:(c.title_en||c.title_id))||'')}${c.kind==='gift_card'?' · Gift Card':''}</div><div class="big">${esc(c.value||'')}</div><p style="text-align:center;font-size:12px">${esc((id?c.desc_id:(c.desc_en||c.desc_id))||'')}</p>${/cuticle oil|hand care/i.test(c.title_en||'')?`<p class="note" style="text-align:center;margin-top:10px">${id?'Tanpa kode. Cukup bilang ke tim di kunjungan berikutnya.':'No code needed. Just mention it at your next visit.'}</p>`:`<div class="code">${esc(c.code)}</div>`}${c.expires_on?`<p class="note" style="text-align:center">${id?'Berlaku sampai':'Valid until'} ${fmtDate(c.expires_on)}</p>`:''}</div>`}).join('')
+   return `<div class="coupon${st!=='active'?' used':''}"><span class="status">${lbl}</span><div class="tag">${esc((id?c.title_id:(c.title_en||c.title_id))||'')}${c.kind==='gift_card'?' · Gift Card':''}</div><div class="big">${esc(c.value||'')}</div>${/cuticle oil|hand care/i.test(c.title_en||'')?'':`<p style="text-align:center;font-size:12px">${esc((id?c.desc_id:(c.desc_en||c.desc_id))||'')}</p>`}${/cuticle oil|hand care/i.test(c.title_en||'')?`<p class="note" style="text-align:center;margin-top:10px">${id?'Tanpa kode. Cukup bilang ke tim di kunjungan berikutnya.':'No code needed. Just mention it at your next visit.'}</p>`:`<div class="code">${esc(c.code)}</div>`}${c.expires_on?`<p class="note" style="text-align:center">${id?'Berlaku sampai':'Valid until'} ${fmtDate(c.expires_on)}</p>`:''}</div>`}).join('')
   :`<div class="card"><p class="note" style="text-align:center">${id?'Belum ada kupon.':'No coupons yet.'}</p></div>`);
  }
  if(SUB==='letters'){
