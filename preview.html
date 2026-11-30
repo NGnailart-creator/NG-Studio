@@ -739,7 +739,7 @@ function render(){
  $('#omakase').innerHTML=[['owner','Owner'],['senior','Senior Team'],['junior','Junior Team']].filter(([k])=>!(NOJR&&k==='junior')).map(([k,l])=>`<h3 style="margin-top:18px">${l}</h3>`+OMA[k].map(([n,p])=>`<div class="row"><span class="n">${n}</span><span class="p">${p}</span></div>`).join('')).join('');
  $('#addon').innerHTML=ADDON.map(([n,p])=>`<div class="row"><span class="n">${tx(n)}</span><span class="p">${p.replace('{nail}',L==='id'?'kuku':'nail')}</span></div>`).join('');
  const lab=L==='id'?['menit','Retouch terbaik','minggu','per kuku','Cocok untuk']:['min','Best retouch','weeks','per nail','Best for'];
- $('#svcList').innerHTML=`<p class="note" style="text-align:center;margin-top:14px">${T.svcTap[L]}</p>`+SVC.map((s,i)=>`<details class="card svc"${i===0?'':''}><summary class="svchead"><div><h4>${s.name}</h4><div class="for">${s.for}</div><p class="short">${tx(s.d)}</p></div><span class="plus">+</span></summary><img src="${IMG[s.img]}" alt="${s.name}" loading="lazy"><div class="in">${s.ex?`<p class="ex">${tx(s.ex)}</p>`:''}<div class="inc">${s.inc}</div><p class="meta"><b style="font-weight:500;color:var(--ink)">${lab[4]}:</b> ${tx(s.best)}</p><div class="dur">${['Owner','Senior','Junior'].slice(0,NOJR?2:3).map((x,i)=>`<div><b>${s.t[i]}${s.t[i]==='—'?'':' '+lab[0]}</b><span>${x}</span></div>`).join('')}</div>${!NOJR&&s.t[2]!=='—'?`<p class="meta" style="font-style:italic">${T.juniorNote[L]}</p>`:''}${s.per?`<p class="meta">${lab[3]}</p>`:''}${s.re?`<p class="meta">${lab[1]}: ${s.re} ${lab[2]}</p>`:''}${s.note?`<p class="meta"><i>${tx(s.note)}</i></p>`:''}</div></details>`).join('');
+ $('#svcList').innerHTML=`<p class="note" style="text-align:center;margin-top:14px">${T.svcTap[L]}</p>`+SVC.map((s,i)=>`<details class="card svc"${i===0?'':''}><summary class="svchead"><div><h4>${s.name}</h4><div class="for">${s.for}</div><p class="short">${tx(s.d)}</p></div><span class="plus">+</span></summary><img src="${IMG[s.img]}" alt="${s.name}" loading="lazy"><div class="in">${s.ex?`<p class="ex">${tx(s.ex)}</p>`:''}<div class="inc">${s.inc}</div><p class="meta"><b style="font-weight:500;color:var(--ink)">${lab[4]}:</b> ${tx(s.best)}</p>${(()=>{const dd=svcDur(s); return dd.length?`<div class="dur">${dd.map(([x,v])=>`<div><b>${v} ${lab[0]}</b><span>${x}</span></div>`).join('')}</div>`+(dd.some(([x])=>x==='Junior')?`<p class="meta" style="font-style:italic">${T.juniorNote[L]}</p>`:''):'';})()}${s.per?`<p class="meta">${lab[3]}</p>`:''}${s.re?`<p class="meta">${lab[1]}: ${s.re} ${lab[2]}</p>`:''}${s.note?`<p class="meta"><i>${tx(s.note)}</i></p>`:''}</div></details>`).join('');
  $('#lcPublic').innerHTML=lcard('',0);
  $('#tiers').innerHTML=TIERS.map(([n,d])=>`<div class="row"><span class="n"><b>${L==='id'?'Kunjungan':'Visit'} ${n}</b></span><span class="p" style="white-space:normal;max-width:60%">${d[L]}</span></div>`).join('');
  $('#askList').innerHTML=ASK.map(a=>`<li>${a[L]}</li>`).join('');
@@ -817,6 +817,17 @@ document.addEventListener('click',async e=>{ const row=e.target.closest('#igRow'
 Object.assign(T,{parkTitle:{id:'Parkir',en:'Parking'},
  parkBody:{id:'Jalan menuju studio cukup sempit, jadi kami sarankan datang dengan ojek atau taksi online. Kalau membawa mobil, kabari kami dulu ya. Tempat parkir hanya untuk 2 mobil, dan karena ada beberapa nail artist, bisa jadi ada klien lain di waktu yang sama. Parkir di <b>sisi kanan rumah (di atas rumput)</b>, bukan di depan garasi, karena mobil sering keluar masuk di sana.',
   en:'The street to the studio is quite narrow, so we recommend coming by ride-hailing or taxi. Coming by car? Let us know first. There is room for only 2 cars, and with several nail artists working, other clients may be here at the same time. Please park on the <b>right side of the house (on the grass)</b>, not in front of the garage, as cars come in and out there.'}});
+// Service durations come from the booking settings the nail artists review every month (dashboard)
+const SVC_KEYS={'Manicure / Pedicure':['mani','pedi'],'Basic Gel':['gel_h','gel_f'],'Basic Overlay Gel':['ovl_h','ovl_f'],'Standard Extension':['ext_std'],'Premium Extension':['ext_prem'],'Nail Repair':['repair'],'Callus Treatment — Kumi':['callus']};
+let BOOKCFG=null;
+function svcDur(s){
+ const keys=SVC_KEYS[s.name], svcs=BOOKCFG&&BOOKCFG.services;
+ if(!keys||!svcs){ return ['Owner','Senior','Junior'].map((x,i)=>[x,s.t[i]]).filter(([x,v])=>v&&v!=='—'&&!(x==='Junior'&&NOJR)); }
+ const out=[]; [['owner','Owner'],['senior','Senior'],['junior','Junior']].forEach(([t,lab])=>{ if(t==='junior'&&NOJR)return;
+  const v=keys.map(k=>{const x=svcs.find(y=>y.key===k);return x&&x.min&&x.min[t];}).filter(n=>n!=null&&n!=='');
+  if(!v.length)return; const lo=Math.min(...v), hi=Math.max(...v); out.push([lab,lo===hi?String(lo):lo+'–'+hi]); });
+ return out;
+}
 const PAGE_OF={wifi:'studio',rules:'studio',ask:'studio',dos:'studio',contact:'studio',prices:'menu',services:'menu',loyalty:'menu'};
 function openFold(f,scroll){ if(!f)return; f.classList.add('open'); if(scroll) setTimeout(()=>{ const hd=document.querySelector('header'); const y=f.getBoundingClientRect().top+window.scrollY-(hd?hd.offsetHeight:0)-10; window.scrollTo({top:Math.max(0,y),behavior:'smooth'}); },60); }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-fold]'); if(!b)return; const f=b.closest('.fold'); const was=f.classList.contains('open'); f.classList.toggle('open'); if(!was) openFold(f,true); });
@@ -872,7 +883,7 @@ async function loadPublic(){
  const get=k=>(((site.data||[]).find(r=>r.key===k))||{}).value||{};
  const w=get('wifi'); if(w.name){$('#wifiName').textContent=w.name;}
  if(w.password){$('#wifiPw').textContent=w.password;$('#wifiCopy').dataset.copy=w.password;}
- NOJR=((get('booking').hidden_tiers)||[]).includes('junior');
+ NOJR=((get('booking').hidden_tiers)||[]).includes('junior'); BOOKCFG=get('booking')||null;
  const a=get('announcement'); ANN={id:a.id||'',en:a.en||''};
  applyPrices(prices.data);
  const url=p=>sb.storage.from('ngd-colors').getPublicUrl(p).data.publicUrl;
@@ -1714,10 +1725,12 @@ function drawPriceCompare(){
  const cols=[['owner','Owner'],['nayla','Nayla']].concat(NOJR?[]:[['fida','Fida']]);
  const groups=[['Base','Base'],['Remove','Remove'],['Callus Treatment — Kumi','Callus — Kumi'],['Press-On Nails','Press-On']];
  const norm=x=>x.replace(/\s*★FAV\s*/,'').trim();
- el.innerHTML=groups.map(([db,lab])=>{ const names=[]; PROWS.filter(r=>r.section===db&&cols.some(([p])=>p===r.person)).sort((a,b)=>a.sort-b.sort).forEach(r=>{ const n=norm(r.item); if(!names.includes(n)) names.push(n); });
-  if(!names.length) return '';
-  return `<h3 style="margin:${db==='Base'?0:24}px 0 6px">${lab}</h3><table class="ptable"><tr><th></th>${cols.map(([,l])=>`<th>${l}</th>`).join('')}</tr>`+names.map(n=>{ const m=n.match(/^(.*?)\s*\((.*)\)$/);
-    return `<tr><td>${esc(m?m[1]:n)}${m?`<small>${esc(m[2])}</small>`:''}${/★FAV/.test((PROWS.find(r=>norm(r.item)===n)||{}).item||'')?' <span class="fav">FAV</span>':''}</td>${cols.map(([p])=>{ const r=PROWS.find(x=>x.person===p&&x.section===db&&norm(x.item)===n); return `<td>${r?clean(r.price):'—'}</td>`; }).join('')}</tr>`; }).join('')+`</table>`; }).join('')
+ const okp=r=>r&&clean(r.price)!=='—';
+ el.innerHTML=groups.map(([db,lab])=>{ const gcols=cols.filter(([p])=>PROWS.some(r=>r.person===p&&r.section===db&&okp(r)));
+  const names=[]; PROWS.filter(r=>r.section===db&&gcols.some(([p])=>p===r.person)&&okp(r)).sort((a,b)=>a.sort-b.sort).forEach(r=>{ const n=norm(r.item); if(!names.includes(n)) names.push(n); });
+  if(!names.length) return ''; const cols2=gcols;
+  return `<h3 style="margin:${db==='Base'?0:24}px 0 6px">${lab}</h3><table class="ptable"><tr><th></th>${cols2.map(([,l])=>`<th>${l}</th>`).join('')}</tr>`+names.map(n=>{ const m=n.match(/^(.*?)\s*\((.*)\)$/);
+    return `<tr><td>${esc(m?m[1]:n)}${m?`<small>${esc(m[2])}</small>`:''}${/★FAV/.test((PROWS.find(r=>norm(r.item)===n)||{}).item||'')?' <span class="fav">FAV</span>':''}</td>${cols2.map(([p])=>{ const r=PROWS.find(x=>x.person===p&&x.section===db&&norm(x.item)===n); return `<td>${r?clean(r.price):'—'}</td>`; }).join('')}</tr>`; }).join('')+`</table>`; }).join('')
   +`<p class="note" style="margin-top:12px">${L==='id'?'Owner = Gisel. Kolom tim untuk nail artist lain di studio.':'Owner = Gisel. The other columns are our team nail artists.'}</p>`;
 }
 const _render0=render; render=function(){ _render0(); drawTiles(); drawPriceCompare(); const nb=$('#noAcctBtn'); if(nb) nb.textContent=L==='id'?'Belum punya akun? Minta lewat DM Instagram':'No account? Ask on Instagram'; const db=$('#demoBtn'); if(db) db.textContent=L==='id'?'👀 Lihat demo akun (tanpa login)':'👀 See a demo account (no login)'; };
