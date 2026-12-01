@@ -554,7 +554,7 @@ body.logged main{padding-bottom:110px!important}
       <button class="btn" id="doLogin" data-t="login"></button>
       <p class="note" style="text-align:center" data-t="loginHint"></p>
       <p class="note" style="text-align:center" data-t="forgot"></p>
-      <a class="btn ghost" href="https://ig.me/m/natasyagishelle.nailart" target="_blank" rel="noopener" id="noAcctBtn" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;width:100%;margin-top:6px"></a>
+      <a class="btn ghost" href="https://ig.me/m/natasyagishelle.nailart" target="_blank" rel="noopener" id="noAcctBtn" data-igmsg="account" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;width:100%;margin-top:6px"></a>
     </div>
     <div class="intro" style="margin-top:26px" id="introCard"><div class="tag" data-t="introTitle"></div><p style="margin-top:8px" data-t="introLead"></p><ul>
       <li><span>✦</span><b data-t="introA"></b></li><li><span>✦</span><b data-t="introB"></b></li><li><span>✦</span><b data-t="introC"></b></li><li><span>✦</span><b data-t="introD"></b></li><li><span>✦</span><b data-t="introE"></b></li></ul>
@@ -902,7 +902,7 @@ async function loadAccount(quiet){
  ACCT_AT=Date.now();
  const me=await sb.rpc('ngd_client_me');
  if(me.error){ await sb.auth.signOut(); LOGGED=false; toast(L==='id'?'Akun ini bukan akun klien.':'This is not a client account.'); show('login'); return false; }
- ME=me.data; LOGGED=true; if(!quiet)track('open'); reloadLove();
+ ME=me.data; LOGGED=true; if(!quiet){track('open');trackVisit();} reloadLove();
  if(!ME.must_set_pin){
   const [h,c,m,p,st,bk,pf]=await Promise.all([sb.rpc('ngd_client_history'),sb.rpc('ngd_client_coupons'),sb.rpc('ngd_client_messages'),sb.rpc('ngd_client_posts'),sb.rpc('ngd_client_sets'),sb.rpc('ngd_client_bookings'),sb.rpc('ngd_client_profile')]);
   HIST=h.data||[]; CPN=c.data||[]; MSG=(m.data||[]).map(x=>{ const fn=callName(); const f=v=>v==null?v:String(v).replace(/\{name\}/g,fn); return {...x,subject_en:f(x.subject_en),subject_id:f(x.subject_id),body_en:f(x.body_en),body_id:f(x.body_id)}; }); POSTS=p.data||[]; SETS=st.data||[]; BOOKINGS=bk.data||[]; PROFILE=pf.data||{};
@@ -1144,6 +1144,15 @@ const dLong=(d,id)=>new Date(d+'T00:00:00').toLocaleDateString(id?'id-ID':'en-GB
 const svcName=(s,id)=>id?s.id:s.en;
 function bkTier(){return BK.artist?BK.artist.tier:null}
 const IG_DM='https://ig.me/m/natasyagishelle.nailart';
+const IG_MSG={account:"Hello NG Nailart! I'd like to request an account for your client website. Could you please help me set it up? Thank you.",
+ book:"Hello NG Nailart! I'd like to book an appointment. Could you please share your available slots? Thank you."};
+document.addEventListener('click',e=>{ const a=e.target.closest('[data-igmsg]'); if(!a)return; const t=IG_MSG[a.dataset.igmsg]; if(!t)return;
+ e.preventDefault(); const url=IG_DM+'?text='+encodeURIComponent(t);
+ try{ navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{}); }catch(_){}
+ let n=document.getElementById('igToast'); if(!n){ n=document.createElement('div'); n.id='igToast'; n.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:999px;font-size:12px;letter-spacing:.04em;z-index:9999;max-width:86vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.2)'; document.body.appendChild(n); }
+ n.textContent=L==='id'?'Pesan sudah disalin. Tempel di chat lalu kirim.':'Message copied. Paste it in the chat and send.';
+ setTimeout(()=>{ location.href=url; },700); setTimeout(()=>{ n&&n.remove(); },5000);
+},true);
 const rangeK=(lo,hi)=>lo==null?'':'Rp '+(lo===hi?kfmt(lo):kfmt(lo).replace('K','')+'–'+kfmt(hi));
 function bkEstimate(){const S=BK.setup;let lo=0,hi=0,any=false;if(!S||!BK.artist)return null;
  BK.svc.forEach(k=>{const s=S.services.find(x=>x.key===k);const p=s&&s.price&&s.price[bkTier()];if(p){lo+=p[0];hi+=p[1];any=true}});return any?[lo,hi]:null}
@@ -1664,7 +1673,11 @@ $('#doLogin').onclick=async()=>{
  $('#p').value='';
  if(await loadAccount()){SUB='card';show('account');}
 };
-sb.auth.getSession().then(async({data})=>{ if(data.session&&await loadAccount()){ if(VIEW==='login'||location.hash==='#account')show('account'); else render(); } });
+function visitSource(){ try{ const q=new URLSearchParams(location.search); const s=(q.get('src')||'').toLowerCase(); if(['ig','qr','wa'].includes(s)) return s; if(/Instagram/i.test(navigator.userAgent)||/instagram\./i.test(document.referrer)) return 'ig'; if(q.get('at')==='studio') return 'qr'; if(/WhatsApp/i.test(navigator.userAgent)) return 'wa'; return 'direct'; }catch(_){ return 'direct'; } }
+const VSRC=visitSource();
+function deviceId(){ try{ let d=localStorage.getItem('ngDev'); if(!d){ d=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).replace(/[^A-Za-z0-9]/g,'').slice(0,32); localStorage.setItem('ngDev',d); } return d; }catch(_){ return null; } }
+function trackVisit(){ const d=deviceId(); if(!d) return; sb.rpc('ngd_track_visit',{p_device:d,p_source:VSRC}).then(()=>{},()=>{}); }
+sb.auth.getSession().then(async({data})=>{ if(!data.session) trackVisit(); if(data.session&&await loadAccount()){ if(VIEW==='login'||location.hash==='#account')show('account'); else render(); } });
 loadPublic();
 
 // ===== simpler navigation (preview) =====
@@ -1703,7 +1716,7 @@ function drawBookAcct(){
  el.innerHTML=`<div class="tag" style="margin:0 0 6px">${id?'Booking online':'Book online'}</div>
   <p style="margin:0;font-size:13px;line-height:1.6">${id?'Booking lewat website khusus untuk klien yang sudah punya akun.':'Online booking is for clients with an account.'}</p>
   <div class="bookstart"><button class="btn" data-go="login" style="width:100%;margin-top:8px">${id?'Sudah punya akun? Masuk':'I have an account — log in'}</button>
-  <a class="btn ghost" href="https://ig.me/m/natasyagishelle.nailart" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;width:100%">${id?'Belum punya? Booking lewat DM Instagram':'No account yet? Book via Instagram DM'}</a></div>
+  <a class="btn ghost" href="https://ig.me/m/natasyagishelle.nailart" data-igmsg="book" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;width:100%">${id?'Belum punya? Booking lewat DM Instagram':'No account yet? Book via Instagram DM'}</a></div>
   <p class="note" style="margin-top:10px;font-size:11.5px">${id?'Akun diberikan setelah booking pertamamu lewat Instagram. Minta saja lewat DM.':'You get an account after your first booking through Instagram. Just ask in our DM.'}</p>`;
 }
 // ---- studio quick tiles (left to right) ----
