@@ -424,6 +424,21 @@ body.logged main{padding-bottom:110px!important}
 .setctl svg{width:20px;height:20px}
 .setpanel{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--white)}
 .setpanel .field:first-child{margin-top:0}
+.qbar{height:4px;background:rgba(255,247,239,.22);border-radius:4px;margin-top:10px;overflow:hidden}.qbar i{display:block;height:100%;background:var(--cream);border-radius:4px;transition:width .5s}
+.qtask{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.qtask.done{cursor:default}.qck{width:24px;height:24px;border-radius:50%;border:1px solid var(--ink);flex:none;display:flex;align-items:center;justify-content:center;font-size:12px}
+.qtask.done .qck{background:var(--ink);color:var(--cream)}.qt{flex:1;font-size:13px;line-height:1.4}.qt small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.qtask.done .qt{color:var(--muted)}.qgo{font:500 9px Montserrat,sans-serif;letter-spacing:.2em;text-transform:uppercase;white-space:nowrap}
+.qleft{text-align:center;font:400 20px 'Abhaya Libre',Georgia,serif;margin:14px 0 2px}
+.btn.qclaim{width:100%;margin-top:10px;padding:14px;background:transparent;color:var(--ink);opacity:.3}
+.btn.qclaim.on{background:var(--ink);color:var(--cream);opacity:1;animation:qglow 1.6s ease-in-out infinite}
+@keyframes qglow{50%{box-shadow:0 0 0 6px rgba(17,17,17,.1)}}
+.qpop{position:fixed;inset:0;z-index:9990;background:rgba(20,20,20,.4);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;transition:opacity .25s}
+.qpop.on{opacity:1}.qbox{background:var(--cream);border-radius:24px;padding:28px 22px 18px;text-align:center;width:100%;max-width:360px;transform:scale(.94);transition:transform .3s}
+.qpop.on .qbox{transform:none}.qbox h3{font:400 30px 'Abhaya Libre',Georgia,serif;line-height:1.1;margin-top:8px;text-transform:none;letter-spacing:0}
+.qdots{display:flex;justify-content:center;gap:8px;margin:16px 0 4px}.qdots span{width:30px;height:30px;border-radius:50%;border:1px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:12px}
+.qdots span.on{background:var(--ink);color:var(--cream)}
+.qbox .link{background:none;border:0;font:400 12px Montserrat,sans-serif;color:var(--muted);cursor:pointer;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -908,7 +923,8 @@ async function loadAccount(quiet){
   HIST=h.data||[]; CPN=c.data||[]; MSG=(m.data||[]).map(x=>{ const fn=callName(); const f=v=>v==null?v:String(v).replace(/\{name\}/g,fn); return {...x,subject_en:f(x.subject_en),subject_id:f(x.subject_id),body_en:f(x.body_en),body_id:f(x.body_id)}; }); POSTS=p.data||[]; SETS=st.data||[]; BOOKINGS=bk.data||[]; PROFILE=pf.data||{};
   loadSetImages();
   sb.rpc('ngd_client_redo_status').then(r=>{ REDO=r.data||null; if(VIEW==='account') renderAcct(); });
-  sb.rpc('ngd_client_gift_status').then(r=>{ GIFT=r.data||null; renderAcct(); if(GIFT&&GIFT.available&&!MSG.some(x=>x.kind==='welcome'&&!x.read)) maybeAutoGift(); });
+  loadQuest().then(()=>{ if(VIEW==='account') renderAcct(); });
+  sb.rpc('ngd_client_gift_status').then(r=>{ GIFT=r.data||null; renderAcct(); if(GIFT&&GIFT.available&&GIFT.round!==2&&!MSG.some(x=>x.kind==='welcome'&&!x.read)) maybeAutoGift(); });
   if(!quiet)setTimeout(showWelcome,600);
  }
  return true;
@@ -925,7 +941,7 @@ function showWelcome(){
   <div style="font-size:13.5px;line-height:1.75;white-space:pre-line;color:var(--ink)">${esc(body)}</div>
   <button class="btn" id="welcomeGo" style="width:100%;margin-top:24px;padding:13px">Open my page</button></div>`;
  document.body.appendChild(ov); requestAnimationFrame(()=>{ov.style.opacity='1';ov.firstElementChild.style.transform='none';});
- const done=()=>{ m.read=true; sb.rpc('ngd_client_read_message',{p_message_id:m.id,p_occurrence:m.occurrence}); track('letter_opened',m.subject_en||m.subject_id||''); ov.style.opacity='0'; setTimeout(()=>ov.remove(),350); renderAcct(); if(GIFT&&GIFT.available) maybeAutoGift(); };
+ const done=()=>{ m.read=true; sb.rpc('ngd_client_read_message',{p_message_id:m.id,p_occurrence:m.occurrence}); track('letter_opened',m.subject_en||m.subject_id||''); ov.style.opacity='0'; setTimeout(()=>ov.remove(),350); renderAcct(); if(GIFT&&GIFT.available&&GIFT.round!==2) maybeAutoGift(); };
  ov.addEventListener('click',e=>{ if(e.target===ov||e.target.id==='welcomeGo') done(); });
 }
 let CHATMODE='chat', MYPHOTO=null, MYPHOTO_PATH=null, GIFT=null, REDO=null;
@@ -958,9 +974,9 @@ function openGift(){
  if(!GIFT||!GIFT.available||document.getElementById('gftOv'))return;
  const ov=document.createElement('div'); ov.id='gftOv'; ov.className='gft-ov';
  const pickHtml=`<div class="gft"><div class="gft-top"><b>NG</b><button class="gft-x" data-gx aria-label="Close">×</button></div>
-  <div style="margin-top:48px"><div class="gft-eye">A LITTLE SOMETHING</div><h1>Pick one.</h1><p>Six gifts. One is yours.<br>You can only open one.</p></div>
+  <div style="margin-top:48px">${GIFT.round===2?'<div class="gft-eye">ONE MORE FOR YOU</div><h1>Pick one more.</h1><p>You did all four ♡<br>Six gifts. One more is yours.</p>':'<div class="gft-eye">A LITTLE SOMETHING</div><h1>Pick one.</h1><p>Six gifts. One is yours.<br>You can only open one.</p>'}</div>
   <div class="gft-grid">${GLOOK.map((l,i)=>`<button class="gft-b" data-gbox="${i}" aria-label="Open gift ${i+1}">${gboxHtml(l)}<span>0${i+1}</span></button>`).join('')}</div>
-  <p style="margin-top:auto;padding-top:28px;font-size:11px;color:#7a7470">One gift per client. It goes straight to your Coupons.</p></div>`;
+  <p style="margin-top:auto;padding-top:28px;font-size:11px;color:#7a7470">${GIFT.round===2?'Your extra gift. It goes straight to your Coupons.':'One gift per client. It goes straight to your Coupons.'}</p></div>`;
  ov.innerHTML=pickHtml; document.body.appendChild(ov); requestAnimationFrame(()=>ov.classList.add('on'));
  const close=()=>{ ov.classList.remove('on'); setTimeout(()=>ov.remove(),450); };
  ov.addEventListener('click',async e=>{
@@ -976,9 +992,9 @@ function openGift(){
    <div class="gft-stage"><div class="gft-glow"></div>${gboxHtml(GLOOK[i],true)}</div>
    <div class="gft-eye gr" style="margin-top:22px;animation-delay:2.6s">YOUR GIFT</div>
    <h2 class="gr" style="animation-delay:2.85s">${esc(r.data.title)}</h2>
-   <p class="gr" style="animation-delay:3.1s">Saved to your Coupons.<br>${/cuticle oil|hand care/i.test(r.data.title||'')?'Just mention it at your next visit.':'Show the code at your next visit.'}</p>
+   <p class="gr" style="animation-delay:3.1s">Saved to your Coupons.<br>${/cuticle oil|hand care/i.test(r.data.title||'')?'Just mention it at your next visit.':'Show the code at your next visit.'}${r.data.round===1?'<br><span style="font-size:11px">Want one more? Look for "Unlock one more gift" on your Card.</span>':''}</p>
    <div class="gcode gr" style="animation-delay:3.35s">${/cuticle oil|hand care/i.test(r.data.title||'')?'<div style="font-size:12px;color:#4a4542">No code needed.</div>':`<div class="gft-eye">CODE</div><b>${esc(r.data.code)}</b>`}<div style="font-size:11px;color:#7a7470;margin-top:4px">Valid until ${d}</div></div>
-   <div class="gft-sp"></div><button class="btn gr" data-gcoupons style="width:100%;padding:15px;animation-delay:3.7s">See my coupons</button></div>`; renderAcct(); },450);
+   <div class="gft-sp"></div><button class="btn gr" data-gcoupons style="width:100%;padding:15px;animation-delay:3.7s">See my coupons</button></div>`; renderAcct(); loadQuest().then(()=>renderAcct()); },450);
  });
 }
 // the name the client wants us to use (falls back to her first name)
@@ -1116,8 +1132,9 @@ async function savePhoto(key){
  try{
   const blob=await (await fetch(SETIMG[ph])).blob(); const ext=(blob.type.split('/')[1]||'jpg').replace('jpeg','jpg');
   const name='ng-nailart-'+String(sx.sent_at||'').slice(0,10)+'-'+(+k+1)+'.'+ext, file=new File([blob],name,{type:blob.type||'image/jpeg'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file]}); return; }
-  const u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000);
+  const saved=()=>sb.rpc('ngd_client_track',{p_kind:'photo_saved',p_detail:null});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file]}); saved(); return; }
+  const u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); saved();
  }catch(err){ if(err&&err.name==='AbortError')return; toast(isId?'Gagal menyimpan foto, coba lagi':'Could not save the photo, please try again'); }
 }
 async function downloadSet(id){
@@ -1335,7 +1352,7 @@ function renderAcct(){
    return `<div class="setbanner" data-sub="book"><span style="font-size:20px">📅</span><div><b>${t}</b><small>${dLong(x.date,id)} · ${x.time} · ${esc(x.artist||'')}</small></div></div>`})():''}
  ${(()=>{const w=bdayWin(ME&&ME.birthday); if(!w)return ''; const f=d=>new Date(d+'T00:00:00').toLocaleDateString(id?'id-ID':'en-GB',{day:'numeric',month:'short'});
    return `<div class="setbanner" style="cursor:default"><span style="font-size:20px">🎂</span><div><b>${id?'Hadiah ulang tahun: diskon 10%':'Birthday treat: 10% off'}</b><br><span style="font-size:12px">${id?`Untuk satu kunjungan antara ${f(w.from)} – ${f(w.to)}. Tidak bisa digabung dengan hadiah loyalty.`:`For one visit between ${f(w.from)} – ${f(w.to)}. Can't be combined with a loyalty reward.`}</span></div></div>`;})()}
- ${GIFT&&GIFT.available?`<div class="setbanner" data-giftopen style="cursor:pointer"><span style="font-size:18px">🎁</span><div><b>A little something is waiting.</b><br><span style="font-size:12px">Tap to pick your gift.</span></div></div>`:''}
+ ${questBanner(id)}${GIFT&&GIFT.available&&GIFT.round!==2?`<div class="setbanner" data-giftopen style="cursor:pointer"><span style="font-size:18px">🎁</span><div><b>A little something is waiting.</b><br><span style="font-size:12px">Tap to pick your gift.</span></div></div>`:''}
  ${SETS.some(x=>!x.seen)&&SUB!=='sets'?(()=>{const x=SETS.find(y=>!y.seen);return `<div class="setbanner" data-sub="sets"><span style="font-size:20px">♡</span><div><b>${esc(x.from||'Your nail artist')} ${id?'membuatkan Today\'s Set untukmu':'made your Today\'s Set'}</b><small>${id?'Ketuk untuk melihat & download':'Tap to view & download'}</small></div></div>`})():''}
  `;
  h+=acctBody(id,unread,visits);
@@ -1803,6 +1820,90 @@ document.addEventListener('click',e=>{
 },true);
 // old shortcuts (profile banner, gift "see my coupons") open the sheet instead of a fold
 const _normSub0=normSub; normSub=function(){ const want=SUB; _normSub0(); if((SUB==='card'&&['profile','coupons','history'].includes(want))||(SUB==='dear'&&['letters','note','feedback','message'].includes(want))){ ACCFOLD.delete(want); ACCSCROLL=null; setTimeout(()=>openSheet(want),0); } };
+
+// ===== Unlock one more gift: 4 little things → one more Pick-a-gift. Checked by the server, once per client. =====
+let QUEST=null, QCHAIN=Promise.resolve();
+const Q_KEYS=['profile','feedback','love','photo'];
+async function loadQuest(){ if(!LOGGED)return null; const r=await sb.rpc('ngd_client_quest_status'); if(!r.error) QUEST=r.data; return QUEST; }
+const questOn=()=>!!(QUEST&&QUEST.show&&QUEST.stock);
+function qRow(k,id){
+ const hasSet=SETS&&SETS.length;
+ const t={profile:[id?'Lengkapi profilmu':'Complete your profile',id?'Ulang tahun, Instagram dan beberapa info kecil':'Birthday, Instagram and a few small details'],
+  feedback:[id?'Kirim masukan':'Share your feedback',id?'Pakai namamu. Hanya Owner yang membacanya ♡':'Sent with your name. Only the owner reads it ♡'],
+  love:[id?'Tulis love note di Girl Talk':'Post a love note in Girl Talk',id?'Beberapa kata manis untuk sesama klien':'A few sweet words for the girls'],
+  photo:[id?'Simpan foto Today\'s Set':'Save your Today\'s Set',hasSet?(id?'Download fotonya untuk di-post di IG':'Download a photo to post on your IG'):(id?'Muncul setelah kunjungan berikutnya ♡':'It arrives after your next visit ♡')]}[k];
+ const done=QUEST&&QUEST.tasks&&QUEST.tasks[k];
+ return `<div class="qtask${done?' done':''}" ${done?'':`data-qgo="${k}"`}><span class="qck">${done?'✓':''}</span><div class="qt">${t[0]}<small>${t[1]}</small></div>${done?'':`<span class="qgo">${id?'Buka':'Go'} ›</span>`}</div>`;
+}
+function qLeft(id){ const r=(QUEST.total||4)-(QUEST.done||0); return r?(id?`${r} lagi`:`${r} more to go`):(id?'Semua selesai ♡':'All done ♡'); }
+function questBanner(id){
+ if(!questOn())return '';
+ const n=QUEST.done||0, all=QUEST.complete;
+ return `<div class="setbanner qban" data-msheet="quest" style="cursor:pointer"><span style="font-size:20px">🎁</span><div style="flex:1"><b>${all?(id?'Satu hadiah lagi menunggumu ♡':'One more gift is ready ♡'):(id?'Buka satu hadiah lagi':'Unlock one more gift')}</b><small>${all?(id?'Ketuk untuk klaim hadiahmu':'Tap to claim your present'):(id?`4 hal kecil. ${n} dari 4 selesai.`:`4 little things. ${n} of 4 done.`)}</small><div class="qbar"><i style="width:${n*25}%"></i></div></div></div>`;
+}
+function questHtml(id){
+ if(!QUEST||!QUEST.show) return `<p class="note">${id?'Hadiah tambahanmu sudah dibuka ♡':'Your extra gift has been opened ♡'}</p>`;
+ if(!QUEST.stock) return `<p class="note">${id?'Semua hadiah sudah diambil. Terima kasih ♡':'All gifts have been picked. Thank you ♡'}</p>`;
+ return `<p class="note" style="margin:0 0 6px">${id?'Selesaikan 4 hal ini dan dapatkan satu kesempatan lagi untuk membuka hadiah. Semuanya tercentang otomatis.':'Do these 4 and you get one more chance to open a present. Each one ticks itself.'}</p>
+  ${Q_KEYS.map(k=>qRow(k,id)).join('')}
+  <div class="qleft">${qLeft(id)}</div>
+  <button class="btn qclaim${QUEST.complete?' on':''}" data-qclaim ${QUEST.complete?'':'disabled'}>${id?'Klaim hadiahmu':'Claim your present'}</button>`;
+}
+{ const _sh=sheetHtml; sheetHtml=function(k){ const id=L==='id';
+  if(k==='quest') return [id?'Satu hadiah lagi':'Unlock one more gift',questHtml(id)];
+  const out=_sh(k);
+  if(k==='feedback'&&questOn()&&!QUEST.tasks.feedback) out[1]=out[1].replace(/^<p class="note"[^>]*>[\s\S]*?<\/p>/,`<p class="note" style="margin:0 0 10px">${id?'Hanya Owner yang membaca ini ♡ Kirim dengan namamu supaya tercentang di daftar hadiahmu. Anonim juga boleh, hanya saja tidak dihitung.':'Only the owner reads this ♡ Send it with your name and it ticks your gift list. Anonymous is fine too, it just won\'t count.'}</p>`);
+  return out; }; }
+async function questClaim(){
+ closeSheet(); const r=await sb.rpc('ngd_client_gift_status'); if(!r.error) GIFT=r.data;
+ if(GIFT&&GIFT.available&&GIFT.round===2) openGift(); else { await loadQuest(); renderAcct(); toast(L==='id'?'Belum bisa diklaim':'Not ready to claim yet'); }
+}
+function questPop(key){
+ const id=L==='id', all=QUEST.complete, fn=callName();
+ const what={profile:id?'Profil':'Profile',feedback:id?'Masukan':'Feedback',love:'Love note',photo:id?'Foto':'Photo'}[key]||'';
+ document.querySelectorAll('.qpop').forEach(x=>x.remove());
+ const ov=document.createElement('div'); ov.className='qpop';
+ ov.innerHTML=`<div class="qbox"><div style="font-size:36px;line-height:1">${all?'🎁':'♡'}</div>
+  <h3>${all?(id?'Kamu berhasil!':'You did it!'):(id?`Terima kasih${fn?', '+esc(fn):''}!`:`Thank you${fn?', '+esc(fn):''}!`)}</h3>
+  <p class="note" style="margin-top:4px">${all?(id?'Satu hadiah lagi menunggumu.':'One more present is waiting for you.'):(id?`${what} sudah tercentang.`:`${what} ticked off.`)}</p>
+  <div class="qdots">${Q_KEYS.map(k=>`<span class="${QUEST.tasks[k]?'on':''}">${QUEST.tasks[k]?'✓':''}</span>`).join('')}</div>
+  <div class="qleft" style="margin:4px 0 0">${qLeft(id)}</div>
+  ${all?`<button class="btn qclaim on" data-qpclaim>${id?'Klaim hadiahmu':'Claim your present'}</button>`:`<button class="btn" data-qplist style="width:100%;margin-top:14px;padding:13px">${id?'Lihat daftarku':'See my list'}</button>`}
+  <button class="link" data-qpx style="margin-top:8px">${id?'Tutup':'Close'}</button></div>`;
+ document.body.appendChild(ov); requestAnimationFrame(()=>ov.classList.add('on'));
+ const close=()=>{ ov.classList.remove('on'); setTimeout(()=>ov.remove(),250); };
+ ov.addEventListener('click',e=>{
+  if(e.target.closest('[data-qpclaim]')){ close(); questClaim(); return; }
+  if(e.target.closest('[data-qplist]')){ close(); openSheet('quest'); return; }
+  if(e.target.closest('[data-qpx]')||e.target===ov) close();
+ });
+}
+function questAfter(){
+ QCHAIN=QCHAIN.then(async()=>{
+  if(!QUEST||!QUEST.show) return;
+  const before={...(QUEST.tasks||{})};
+  await loadQuest(); if(!QUEST) return;
+  const k=Q_KEYS.find(x=>QUEST.tasks[x]&&!before[x]);
+  if(QUEST.complete){ const r=await sb.rpc('ngd_client_gift_status'); if(!r.error) GIFT=r.data; }
+  if(VIEW==='account') renderAcct();
+  if(k&&QUEST.show) setTimeout(()=>questPop(k),700);
+ }).catch(()=>{});
+}
+{ const _rpc2=sb.rpc.bind(sb);
+  const HOOK={ngd_client_feedback:a=>!a.p_anonymous,ngd_client_post:a=>!!a.p_allow_public,ngd_client_set_birthday:()=>true,ngd_client_save_profile:()=>true,ngd_client_set_first_visit:()=>true,ngd_client_set_download:()=>true,ngd_client_track:a=>a.p_kind==='photo_saved'};
+  sb.rpc=async function(name,args){ const r=await _rpc2(name,args); try{
+   if(!r.error&&HOOK[name]&&HOOK[name](args||{})) questAfter();
+   if(!r.error&&name==='ngd_client_feedback'&&args&&args.p_anonymous&&questOn()&&!QUEST.tasks.feedback) setTimeout(()=>toast(L==='id'?'Terkirim anonim ♡ Hanya masukan dengan nama yang tercentang di daftar hadiah.':'Sent anonymously ♡ Only feedback with your name ticks the gift list.'),1900);
+  }catch(_){} return r; }; }
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-qgo]'); if(g){ e.preventDefault(); e.stopImmediatePropagation(); const k=g.dataset.qgo;
+  if(k==='profile'){ openSheet('profile'); return; }
+  if(k==='feedback'){ openSheet('feedback'); return; }
+  if(k==='love'){ closeSheet(); SUB='chat'; CHATMODE='love'; show('account'); renderAcct(); window.scrollTo(0,0); return; }
+  if(k==='photo'){ if(!(SETS&&SETS.length)){ toast(L==='id'?'Today\'s Set-mu akan muncul setelah kunjungan berikutnya ♡':'Your Today\'s Set arrives after your next visit ♡'); return; } closeSheet(); SUB='sets'; renderAcct(); window.scrollTo(0,0); return; }
+ }
+ if(e.target.closest('[data-qclaim]')){ e.preventDefault(); e.stopImmediatePropagation(); if(QUEST&&QUEST.complete) questClaim(); return; }
+},true);
 
 try{const s=localStorage.getItem('ng-lang');if(s)L=s}catch(_){}
 render();show(location.hash.slice(1)||'studio');
