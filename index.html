@@ -439,6 +439,21 @@ body.logged main{padding-bottom:110px!important}
 .qdots{display:flex;justify-content:center;gap:8px;margin:16px 0 4px}.qdots span{width:30px;height:30px;border-radius:50%;border:1px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:12px}
 .qdots span.on{background:var(--ink);color:var(--cream)}
 .qbox .link{background:none;border:0;font:400 12px Montserrat,sans-serif;color:var(--muted);cursor:pointer;text-decoration:underline}
+.avbtn.vip{isolation:isolate}.avbtn.vip:before{content:"";position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(from 30deg,#8e939a,#e9eaec,#a7abb1,#ffffff,#8e939a,#d5d7da,#8e939a);box-shadow:0 1px 4px rgba(0,0,0,.18);z-index:-1}
+.avbtn.vip .av{box-shadow:0 0 0 2px var(--cream)}
+.vtag{display:inline-block;font:500 8px Montserrat,sans-serif;letter-spacing:.22em;padding:3px 8px;border-radius:999px;background:linear-gradient(135deg,#f4f4f4,#c3c6ca 40%,#fff 60%,#aeb2b8);color:#222;border:1px solid #c9cbcf;margin-top:3px}
+.coupon.silver{border-color:#a3a7ad;background:linear-gradient(160deg,#fff 0%,#f4f4f5 55%,#e6e7e9 100%)}
+.coupon.silver:before,.coupon.silver:after{border-color:#a3a7ad}
+.fshare{display:flex;gap:8px;margin-top:10px}.fshare button{flex:1;font:500 9px Montserrat,sans-serif;letter-spacing:.16em;text-transform:uppercase;border:1px solid var(--ink);background:var(--white);color:var(--ink);border-radius:999px;padding:9px 4px;cursor:pointer}
+.vperks{margin-top:12px;text-align:left}.vperks>div{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12.5px}.vperks>div:last-child{border:0}.vperks b{font-weight:500}.vperks small{display:block;color:var(--muted);font-size:11px}
+.dletter,.dopt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1px solid var(--line);background:var(--white);border-radius:18px;padding:16px;margin-top:12px;cursor:pointer;color:var(--ink);font:inherit}
+.dletter{border-color:var(--ink);margin-top:20px}
+.denv{width:46px;height:34px;flex:none;border:1px solid var(--ink);position:relative;background:var(--white)}
+.denv:before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom right,transparent 49%,var(--ink) 50%,transparent 51%),linear-gradient(to bottom left,transparent 49%,var(--ink) 50%,transparent 51%);background-size:50% 60%;background-repeat:no-repeat;background-position:left top,right top}
+.denv .mb{position:absolute;top:-8px;right:-8px;min-width:18px;height:18px;border-radius:9px;background:#b0525c;color:#fff;font:500 9.5px Montserrat,sans-serif;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.dic{width:40px;height:40px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;flex:none;font-size:16px}.dic svg{width:20px;height:20px}
+.dtx{flex:1;min-width:0}.dtx b{display:block;font-weight:500;font-size:13.5px}.dtx small{display:block;font-size:11px;color:var(--muted);line-height:1.45;margin-top:2px}
+.dar{color:var(--muted);font-size:16px;flex:none}
 </style>
 </head>
 <body>
@@ -1346,7 +1361,7 @@ function renderAcct(){
  const unread=MSG.some(x=>!x.read);
  const visits=ME.visits||0;
  if(ME.photo_path&&MYPHOTO_PATH!==ME.photo_path) loadMyPhoto();
- let h=`<div class="hello"><div style="display:flex;align-items:center;gap:14px"><button class="avbtn" data-myphoto title="${id?'Ganti foto profil':'Change profile photo'}">${avatar(MYPHOTO,ME.name,58)}<span class="avcam">${(ME.visits||0)<10?'🔒':MYPHOTO?'✎':'+'}</span></button><div><div class="tag">${id?'Halo':'Hello'}</div><h2>${esc(callName())}</h2></div></div><button class="btn ghost" id="logout">${T.logout[L]}</button></div>
+ let h=`<div class="hello"><div style="display:flex;align-items:center;gap:14px"><button class="avbtn${ME.vip_since?' vip':''}" data-myphoto title="${id?'Ganti foto profil':'Change profile photo'}">${avatar(MYPHOTO,ME.name,58)}<span class="avcam">${(ME.visits||0)<10?'🔒':MYPHOTO?'✎':'+'}</span></button><div><div class="tag">${id?'Halo':'Hello'}</div><h2>${esc(callName())}</h2>${ME.vip_since?'<span class="vtag">VIP CLIENT</span>':''}</div></div><button class="btn ghost" id="logout">${T.logout[L]}</button></div>
  ${BOOKINGS.some(x=>!x.seen)&&SUB!=='book'?(()=>{const x=BOOKINGS.find(y=>!y.seen), st=x.status;
    const t=st==='confirmed'?(id?'Booking-mu terkonfirmasi':'Your booking is confirmed'):st==='rejected'?(id?'Booking-mu tidak disetujui':'Your booking was not approved'):st==='cancelled'?(id?'Booking-mu dibatalkan':'Your booking was cancelled'):st==='expired'?(id?'Booking-mu kedaluwarsa':'Your booking expired'):(id?'Ada update booking':'Booking update');
    return `<div class="setbanner" data-sub="book"><span style="font-size:20px">📅</span><div><b>${t}</b><small>${dLong(x.date,id)} · ${x.time} · ${esc(x.artist||'')}</small></div></div>`})():''}
@@ -1391,6 +1406,7 @@ function acctPart(SUB,id,unread,visits){
    <ul class="ach" style="margin-top:6px">${ACH.map(([k,t])=>{const rq=(ME.ach_requests||{})[k];
      return `<li><span class="bx${A[k]?' on':''}">${A[k]?'✓':''}</span><span style="flex:1">${t[L]}${A[k]?'':rq?`<span class="achst">${id?'Menunggu dicek tim':'Waiting for our team to check'} · <u data-achcancel="${k}">${id?'batalkan':'cancel'}</u></span>`:`<span class="achst"><u data-achreq="${k}">${id?'Sudah? Minta dicentang':'Done this? Ask us to tick it'}</u></span>`}
       ${!A[k]&&!rq&&ACHOPEN===k?`<span class="achf"><input id="achNote" maxlength="200" placeholder="${id?'Info untuk dicek (opsional, mis. username IG / nama di review)':'Something to help us check (optional, e.g. your IG username / review name)'}"><button class="btn" data-achsend="${k}">${id?'Kirim':'Send'}</button></span>`:''}</span></li>`}).join('')}</ul>
+   ${ME.vip_since?`<div class="info" style="text-align:center">✦ ${id?`Semua selesai. Kamu VIP client sejak ${fmtDate(ME.vip_since)} ♡`:`All 5 done. You're a VIP client since ${fmtDate(ME.vip_since)} ♡`}</div>`:`<div class="info" style="text-align:center">✦ ${id?'Selesaikan kelimanya dan jadi <b>VIP client</b>: diskon 5% setiap tahun, plus kode 5% untuk teman setiap bulan.':'Finish all 5 and become a <b>VIP client</b>: 5% off every year, plus a 5% code for a friend every month.'}</div>`}
    <p class="note" style="text-align:center">${id?'Sudah melakukannya? Minta dicentang, lalu tim kami akan mengecek. Tetap terhubung dan jadi bagian dari perjalanan kreatif kami.':'Done one of these? Ask us to tick it and our team will check. Stay connected and be part of our creative journey.'}</p></div>`;
  }
  if(SUB==='sets'){
@@ -1447,7 +1463,7 @@ function acctPart(SUB,id,unread,visits){
  if(SUB==='profile'){
   const P=PROFILE, bdLocked=!!P.birthday;
   h+=`<div class="card"><div class="tag" style="text-align:center">${id?'Profil saya':'My profile'}</div>
-   <div style="display:flex;justify-content:center;margin:14px 0 4px"><button class="avbtn" data-myphoto>${avatar(MYPHOTO,ME.name,84)}<span class="avcam">${(ME.visits||0)<10?'🔒':MYPHOTO?'✎':'+'}</span></button></div>${(ME.visits||0)<10?`<p class="note" style="text-align:center;margin-top:2px">${id?'Foto profil terbuka setelah 10 kunjungan':'Profile photo unlocks after 10 visits'}</p>`:''}
+   <div style="display:flex;justify-content:center;margin:14px 0 4px"><button class="avbtn${ME.vip_since?' vip':''}" data-myphoto>${avatar(MYPHOTO,ME.name,84)}<span class="avcam">${(ME.visits||0)<10?'🔒':MYPHOTO?'✎':'+'}</span></button></div>${(ME.visits||0)<10?`<p class="note" style="text-align:center;margin-top:2px">${id?'Foto profil terbuka setelah 10 kunjungan':'Profile photo unlocks after 10 visits'}</p>`:''}
    <p class="note" style="text-align:center">${id?'Ketuk foto untuk mengganti':'Tap the photo to change it'}</p>
    <label class="field">${id?'Nama':'Name'}</label><input value="${esc(ME.name)}" disabled>
    <label class="field">${id?'Mau dipanggil apa?':'What should we call you?'}</label><input id="pfCall" value="${esc(ME.call_name||'')}" placeholder="${esc(String(ME.name||'').trim().split(/\s+/)[0]||'')}" maxlength="30">
@@ -1479,7 +1495,7 @@ function acctPart(SUB,id,unread,visits){
  if(SUB==='coupons'){
   h+=`<p class="lead" style="font-size:12px">${id?'Tunjukkan kode ke nail artist setelah treatment selesai. Kupon baru terpakai setelah kodenya dimasukkan oleh nail artist.':'Show the code to your nail artist after your treatment. A coupon is only used once your nail artist enters the code.'}</p>`+
   (CPN.length?CPN.map(c=>{const st=c.status;const lbl={active:id?'Aktif':'Active',used:id?'Terpakai':'Used',expired:id?'Kedaluwarsa':'Expired'}[st]||st;
-   return `<div class="coupon${st!=='active'?' used':''}"><span class="status">${lbl}</span><div class="tag">${esc((id?c.title_id:(c.title_en||c.title_id))||'')}${c.kind==='gift_card'?' · Gift Card':''}</div><div class="big">${esc(c.value||'')}</div>${/cuticle oil|hand care/i.test(c.title_en||'')?'':`<p style="text-align:center;font-size:12px">${esc((id?c.desc_id:(c.desc_en||c.desc_id))||'')}</p>`}${/cuticle oil|hand care/i.test(c.title_en||'')?`<p class="note" style="text-align:center;margin-top:10px">${id?'Tanpa kode. Cukup bilang ke tim di kunjungan berikutnya.':'No code needed. Just mention it at your next visit.'}</p>`:`<div class="code">${esc(c.code)}</div>`}${c.expires_on?`<p class="note" style="text-align:center">${id?'Berlaku sampai':'Valid until'} ${fmtDate(c.expires_on)}</p>`:''}</div>`}).join('')
+   return `<div class="coupon${st!=='active'?' used':''}${/^vip/.test(c.kind||'')?' silver':''}"><span class="status">${lbl}</span><div class="tag">${esc((id?c.title_id:(c.title_en||c.title_id))||'')}${c.kind==='gift_card'?' · Gift Card':''}</div><div class="big">${esc(c.value||'')}</div>${/cuticle oil|hand care/i.test(c.title_en||'')?'':`<p style="text-align:center;font-size:12px">${esc((id?c.desc_id:(c.desc_en||c.desc_id))||'')}</p>`}${c.kind==='vip'?'':/cuticle oil|hand care/i.test(c.title_en||'')?`<p class="note" style="text-align:center;margin-top:10px">${id?'Tanpa kode. Cukup bilang ke tim di kunjungan berikutnya.':'No code needed. Just mention it at your next visit.'}</p>`:`<div class="code">${esc(c.code)}</div>${c.kind==='vip_friend'&&st==='active'?`<div class="fshare"><button data-fcopy="${esc(c.code)}">${id?'Salin kode':'Copy code'}</button><button data-fwa="${esc(c.code)}|${esc(c.expires_on||'')}">${id?'Kirim via WhatsApp':'Send on WhatsApp'}</button></div>`:''}`}${c.expires_on?`<p class="note" style="text-align:center">${id?'Berlaku sampai':'Valid until'} ${fmtDate(c.expires_on)}</p>`:''}</div>`}).join('')
   :`<div class="card"><p class="note" style="text-align:center">${id?'Belum ada kupon.':'No coupons yet.'}</p></div>`);
  }
  if(SUB==='letters'){
@@ -1541,11 +1557,11 @@ function acctBody(id,unread,visits){
  if(SUB==='dear'){
   const un=MSG.filter(x=>!x.read).length;
   window._acctArgs=[id,unread,visits];
-  const D4=[['letters',id?'Surat':'Letters','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3.5" y="6" width="17" height="12" rx="1.5"/><path d="M4 7l8 6 8-6"/></svg>',un],
-   ['message',id?'Pesan':'Message','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4.5 5.5h15v10h-9l-4 3.5v-3.5h-2z"/></svg>',0],
-   ['feedback',id?'Masukan':'Feedback','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 4l2.4 5 5.3.6-4 3.6 1.1 5.3L12 15.8 7.2 18.5l1.1-5.3-4-3.6 5.3-.6z"/></svg>',0],
-   ['note',id?'Catatanku':'My notes','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 3.5h9l3 3v14H6z"/><path d="M9 10h6M9 13.5h6M9 17h4"/></svg>',ME&&ME.client_note?'✓':0]];
-  return `<div class="ghead"><h2>Dear NG</h2><p>${id?'Semua untuk studio, di satu tempat.':'Everything for the studio, in one place.'}</p></div><div class="mtiles">${D4.map(([k,t,ic,n])=>`<button data-msheet="${k}">${ic}<span>${t}</span>${n?`<span class="mb">${n}</span>`:''}</button>`).join('')}</div>`;
+  const ic=(d)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">${d}</svg>`;
+  return `<div class="ghead"><h2>Dear NG</h2><p>${id?'Surat dari kami, dan tempat untuk ngobrol dengan kami.':'Letters from us, and a place to talk to us.'}</p></div>
+   <button class="dletter" data-msheet="letters"><span class="denv">${un?`<span class="mb">${un}</span>`:''}</span><span class="dtx"><b>${un?(id?`${un} surat baru untukmu`:`${un} new letter${un>1?'s':''} for you`):(id?'Surat dari kami':'Letters from us')}</b><small>${un?(id?'Dari studio. Ketuk untuk membuka.':'From the studio. Tap to open.'):(id?'Semua sudah dibaca ♡ Ketuk untuk membaca lagi.':'All read ♡ Tap to read them again.')}</small></span></button>
+   <button class="dopt" data-msheet="write"><span class="dic">${ic('<path d="M4.5 5.5h15v10h-9l-4 3.5v-3.5h-2z"/>')}</span><span class="dtx"><b>${id?'Chat & masukan':'Chat & feedback'}</b><small>${id?'Tanya apa saja, atau ceritakan ke Owner bagaimana kunjunganmu.':'Ask us anything, or tell the owner how your visit felt.'}</small></span><span class="dar">›</span></button>
+   <button class="dopt" data-msheet="note"><span class="dic">${ic('<path d="M12 20s-7-4.4-7-9.5A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.5C19 15.6 12 20 12 20z"/>')}</span><span class="dtx"><b>${id?'Catatan untuk nail artist-ku':'Notes for my nail artist'}</b><small>${id?'Warna & bentuk favorit, alergi. Dibaca sebelum kunjunganmu.':'Favourite colours, shapes, allergies. Read before your visit.'}</small></span>${ME&&ME.client_note?'<span class="dar">✓</span>':'<span class="dar">›</span>'}</button>`;
  }
  return '';
 }
@@ -1904,6 +1920,35 @@ document.addEventListener('click',e=>{
  }
  if(e.target.closest('[data-qclaim]')){ e.preventDefault(); e.stopImmediatePropagation(); if(QUEST&&QUEST.complete) questClaim(); return; }
 },true);
+
+// ===== Dear NG: "Chat & feedback" chooser =====
+{ const _sh3=sheetHtml; sheetHtml=function(k){ const id=L==='id';
+  if(k==='write') return [id?'Chat & masukan':'Chat & feedback',`<p class="note" style="margin:0 0 6px">${id?'Mau ngobrol, atau kasih masukan?':'Want to chat, or share feedback?'}</p>
+   <button class="dopt" data-msheet="message"><span class="dic">💬</span><span class="dtx"><b>${id?'Chat dengan studio':'Chat with the studio'}</b><small>${id?'Pertanyaan, request, apa saja. Kami balas di sini.':'Questions, requests, anything. We reply here.'}</small></span><span class="dar">›</span></button>
+   <button class="dopt" data-msheet="feedback"><span class="dic">☆</span><span class="dtx"><b>${id?'Masukan untuk Owner':'Feedback for the owner'}</b><small>${id?'Bagaimana kunjunganmu, atau komplain. Hanya Owner yang membaca. Bisa anonim.':'How your visit felt, or a complaint. Only the owner reads it. Can be anonymous.'}</small></span><span class="dar">›</span></button>`];
+  return _sh3(k); }; }
+// ===== VIP client: once-only welcome, friend code sharing =====
+function maybeVip(){
+ if(!ME||!ME.vip_since)return; const k='ngVip-'+ME.id; try{ if(localStorage.getItem(k))return; localStorage.setItem(k,'1'); }catch(_){ return; }
+ const id=L==='id', ov=document.createElement('div'); ov.className='qpop';
+ ov.innerHTML=`<div class="qbox"><button class="avbtn vip" style="cursor:default">${avatar(MYPHOTO,ME.name,72)}</button>
+  <h3 style="margin-top:14px">${id?'Kamu VIP client sekarang ♡':'You\'re a VIP client now ♡'}</h3>
+  <p class="note" style="margin-top:6px">${id?'Terima kasih sudah tumbuh bersama kami.':'Thank you for growing with us.'}</p>
+  <div class="vperks"><div><span>✦</span><span><b>${id?'Diskon 5%, setahun sekali':'5% off, once a year'}</b><small>${id?'Pakai di kunjungan mana pun.':'Use it on any visit you like.'}</small></span></div>
+  <div><span>✦</span><span><b>${id?'5% untuk teman, tiap bulan':'5% for a friend, every month'}</b><small>${id?'Kode untuk teman yang belum pernah ke NG.':'A code for a friend who\'s new to us.'}</small></span></div>
+  <div><span>✦</span><span><b>${id?'Lingkaran silver di fotomu':'A silver ring on your photo'}</b><small>${id?'Supaya semua tahu ♡':'So everyone knows ♡'}</small></span></div></div>
+  <button class="btn" data-vipc style="width:100%;margin-top:14px;padding:13px">${id?'Lihat voucher-ku':'See my vouchers'}</button><button class="link" data-qpx style="margin-top:8px">${id?'Tutup':'Close'}</button></div>`;
+ document.body.appendChild(ov); requestAnimationFrame(()=>ov.classList.add('on'));
+ const close=()=>{ ov.classList.remove('on'); setTimeout(()=>ov.remove(),250); };
+ ov.addEventListener('click',async e=>{ if(e.target.closest('[data-vipc]')){ close(); const c=await sb.rpc('ngd_client_coupons'); CPN=c.data||CPN; openSheet('coupons'); return; } if(e.target.closest('[data-qpx]')||e.target===ov) close(); });
+}
+{ const _la=loadAccount; loadAccount=async function(q){ const r=await _la(q); if(r&&ME&&ME.vip_since&&!ME.must_set_pin) setTimeout(maybeVip,q?300:1800); return r; }; }
+document.addEventListener('click',async e=>{
+ const c=e.target.closest('[data-fcopy]'); if(c){ try{ await navigator.clipboard.writeText(c.dataset.fcopy); toast(L==='id'?'Kode disalin ♡':'Code copied ♡'); }catch(_){ toast(c.dataset.fcopy); } return; }
+ const w=e.target.closest('[data-fwa]'); if(w){ const [code,exp]=w.dataset.fwa.split('|'); const d=exp?new Date(exp+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
+  const t=`Hi! Here's 5% off your first visit at NG Nailart ♡\nCode: ${code}${d?`\nValid until ${d}`:''}\nBook through Instagram: instagram.com/natasyagishelle.nailart`;
+  window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank'); return; }
+});
 
 try{const s=localStorage.getItem('ng-lang');if(s)L=s}catch(_){}
 render();show(location.hash.slice(1)||'studio');
