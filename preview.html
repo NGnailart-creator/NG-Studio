@@ -1113,6 +1113,16 @@ async function loadSetImages(){
   if(!r.error&&r.data) await Promise.all(r.data.map(async e=>{ if(!e.signedUrl)return; try{const b=await (await fetch(e.signedUrl)).blob(); await cachePut('ngd-sets',e.path,b); SETIMG[e.path]=await toData(b);}catch(_){} })); }
  if(SUB==='sets')renderAcct();
 }
+async function savePhoto(key){
+ const [sid,k]=key.split('|'), sx=SETS.find(x=>String(x.id)===String(sid)); const ph=sx&&(sx.photos||[])[+k]; const isId=L==='id';
+ if(!ph||!SETIMG[ph]) return toast(isId?'Foto belum termuat, coba lagi sebentar':'Photo is still loading, try again in a moment');
+ try{
+  const blob=await (await fetch(SETIMG[ph])).blob(); const ext=(blob.type.split('/')[1]||'jpg').replace('jpeg','jpg');
+  const name='ng-nailart-'+String(sx.sent_at||'').slice(0,10)+'-'+(+k+1)+'.'+ext, file=new File([blob],name,{type:blob.type||'image/jpeg'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file]}); return; }
+  const u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000);
+ }catch(err){ if(err&&err.name==='AbortError')return; toast(isId?'Gagal menyimpan foto, coba lagi':'Could not save the photo, please try again'); }
+}
 async function downloadSet(id){
  const el=document.getElementById('story-'+id); if(!el||!window.htmlToImage)return toast('Download not available');
  const sx=SETS.find(x=>String(x.id)===String(id)); const isId=L==='id';
@@ -1372,6 +1382,7 @@ function acctPart(SUB,id,unread,visits){
    ${(()=>{const mx=x.max_downloads, used=x.downloads||0, left=mx==null?null:Math.max(0,mx-used);
      return `<button class="btn" style="width:100%;margin-top:18px;padding:13px${left===0?';opacity:.45':''}" data-setdl="${x.id}" ${left===0?'disabled':''}>${left===0?(id?'Batas download habis':'No downloads left'):(id?'Download gambar':'Download image')}</button>`
      +(mx==null?'':`<p class="note" style="text-align:center;margin-top:6px">${id?`Sisa download: <b>${left} dari ${mx}</b>`:`Downloads left: <b>${left} of ${mx}</b>`}${mx<4?(id?' · Klien dengan 10+ kunjungan bisa download 4x':' · Clients with 10+ visits get 4 downloads'):''}</p>`);})()}
+   ${(x.photos||[]).length?`<div style="margin-top:16px"><p class="note" style="text-align:center;margin-bottom:8px">${id?'Atau simpan fotonya satu per satu:':'Or save the photos one by one:'}</p><div style="display:grid;grid-template-columns:repeat(${Math.min(3,x.photos.length)},minmax(0,1fr));gap:8px">${x.photos.map((ph,k)=>`<button data-phdl="${x.id}|${k}" aria-label="${id?'Simpan foto':'Save photo'} ${k+1}" style="position:relative;padding:0;border:1px solid var(--line,#e6dbcf);border-radius:12px;overflow:hidden;background:#fff;cursor:pointer;aspect-ratio:1/1">${SETIMG[ph]?`<img src="${SETIMG[ph]}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`:''}<span style="position:absolute;right:6px;bottom:6px;width:30px;height:30px;border-radius:50%;background:rgba(17,17,17,.82);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="1.8" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg></span></button>`).join('')}</div></div>`:''}
    <p class="note" style="text-align:center">⏳ ${id?'Tersedia sampai':'Available until'} ${new Date(x.expires_at).toLocaleString(id?'id-ID':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}. ${id?'Foto hanya disimpan 1 minggu sejak nail artist mengirimnya, jadi download sebelum itu ya.':'Photos are kept for 1 week from when your nail artist sent them, so download before then.'}</p></div>`;});
  }
  if(SUB==='chat'){
@@ -1590,6 +1601,7 @@ document.addEventListener('click',async e=>{
   sf.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===sf));
   fitStories(); return}
  const dl=e.target.closest('[data-setdl]'); if(dl){downloadSet(dl.dataset.setdl);return}
+ const pd=e.target.closest('[data-phdl]'); if(pd){savePhoto(pd.dataset.phdl);return}
  if(e.target.id==='bdaySave'){
   const v=$('#bdayIn').value; if(!v)return;
   const r=await sb.rpc('ngd_client_set_birthday',{p_date:v});
