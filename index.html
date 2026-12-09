@@ -380,7 +380,7 @@ body.away .igfold{margin-top:18px}
 .dfoot{padding-top:14px}.dfoot .lang{display:inline-flex}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:none;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 body.logged .tabbar{display:flex}
-body.logged main{padding-bottom:110px!important}
+body.logged main{padding-bottom:150px!important}
 .tabbar button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font:400 9.5px Montserrat,sans-serif;letter-spacing:.06em;color:#8a8380;cursor:pointer;padding:4px 0;position:relative}
 .tabbar button.on{color:var(--ink);font-weight:500}
 .tabbar svg{width:23px;height:23px}
@@ -454,6 +454,60 @@ body.logged main{padding-bottom:110px!important}
 .dic{width:40px;height:40px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;flex:none;font-size:16px}.dic svg{width:20px;height:20px}
 .dtx{flex:1;min-width:0}.dtx b{display:block;font-weight:500;font-size:13.5px}.dtx small{display:block;font-size:11px;color:var(--muted);line-height:1.45;margin-top:2px}
 .dar{color:var(--muted);font-size:16px;flex:none}
+.strow{display:flex;gap:16px;overflow-x:auto;padding:18px 2px 6px;scrollbar-width:none}.strow::-webkit-scrollbar{display:none}
+.stc{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;flex:none;font:inherit;color:var(--ink)}
+.stcr{width:66px;height:66px;border-radius:50%;padding:2.5px;background:var(--ink);display:block;box-sizing:border-box;transition:transform .15s}
+.stc:active .stcr{transform:scale(.9)}.stc.seen .stcr{background:#d9d0c8}
+.stci{width:100%;height:100%;box-sizing:border-box;border-radius:50%;border:3px solid var(--cream);background:var(--ink);color:var(--cream);display:flex;align-items:center;justify-content:center;font:400 26px 'Abhaya Libre',Georgia,serif}
+.stcn{font-size:10.5px;letter-spacing:.06em}.stc.seen .stcn{color:var(--muted)}
+.tsoon{position:relative;margin:30px 6px 10px;height:190px}
+.tsb1,.tsb2{position:absolute;inset:10px 8px -6px;border:1px solid var(--line);border-radius:18px;background:var(--soft);transform:rotate(3deg)}
+.tsb2{inset:5px 4px -3px;background:var(--white);transform:rotate(-2.5deg)}
+.tsc{position:absolute;inset:0;border:1px solid var(--line);border-radius:18px;background:var(--white);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:22px}
+.tsc b{font:400 26px 'Abhaya Libre',Georgia,serif}.tsc small{font-size:12px;color:var(--muted);line-height:1.6;max-width:260px}
+.tsbadge{font:500 9px Montserrat,sans-serif;letter-spacing:.3em;background:var(--ink);color:var(--cream);padding:5px 12px;border-radius:999px;transform:rotate(-3deg)}
+#nfab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:45}
+.nfab-main{position:relative;width:54px;height:54px;border-radius:50%;border:0;background:var(--ink);color:var(--cream);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(17,17,17,.25);cursor:pointer;transition:transform .15s}
+.nfab-main svg{width:22px;height:22px;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}#nfab.open .nfab-main svg{transform:rotate(45deg)}
+.nfab-main:active{transform:scale(.88)}
+.nfab-dot{position:absolute;top:2px;right:2px;width:11px;height:11px;border-radius:50%;background:#b0525c;border:2px solid var(--cream)}
+.nfab-bg{display:none;position:fixed;inset:0;border:0;background:rgba(255,247,239,.78);cursor:pointer}
+.nfab-list{display:none;position:absolute;right:3px;bottom:66px;flex-direction:column;align-items:flex-end;gap:12px}
+#nfab.open .nfab-bg{display:block}#nfab.open .nfab-list{display:flex}
+.nfab-it{display:flex;align-items:center;gap:10px;animation:nfabin .25s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes nfabin{from{transform:translateY(14px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+.nfab-lb{font-size:11px;font-weight:500;letter-spacing:.04em;background:var(--white);border:1px solid var(--line);padding:6px 12px;border-radius:999px;white-space:nowrap}
+.nfab-b{position:relative;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--white);color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(17,17,17,.12);cursor:pointer;transition:transform .15s}
+.nfab-b:active{transform:scale(.88)}.nfab-b.dark{background:var(--ink);color:var(--cream);border-color:var(--ink)}.nfab-b svg{width:20px;height:20px}
+body:not(.logged) #nfab{display:none}
+#stv{position:fixed;inset:0;z-index:9993;background:#111;color:#fff;display:flex;flex-direction:column;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));opacity:0;transition:opacity .2s;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#stv.on{opacity:1}
+.stv-bars{display:flex;gap:4px}.stv-bars span{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}
+.stv-bars i{display:block;height:100%;background:var(--cream);transform:scaleX(0);transform-origin:left}.stv-bars i.full{transform:scaleX(1)}
+.stv-bars i.run{animation:stvrun 5s linear forwards}@keyframes stvrun{to{transform:scaleX(1)}}
+.stv-top{display:flex;align-items:center;gap:10px}
+.stv-av{width:34px;height:34px;border-radius:50%;background:var(--cream);color:#111;display:flex;align-items:center;justify-content:center;font:400 18px 'Abhaya Libre',Georgia,serif;flex:none}
+.stv-who{flex:1;display:flex;align-items:baseline;gap:8px}.stv-who b{font-weight:500;font-size:13px;letter-spacing:.04em}.stv-who small{font-size:11px;color:rgba(255,255,255,.65)}
+.stv-x{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}.stv-x svg{width:16px;height:16px}
+.stv-ph{position:relative;flex:1;border-radius:18px;overflow:hidden;background:#2a2725}
+.stv-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}#stv.ready .stv-ph img{opacity:1}
+.stv-load{position:absolute;inset:0;background:linear-gradient(100deg,#2a2725 30%,#36322f 50%,#2a2725 70%);background-size:200% 100%;animation:stvload 1.2s linear infinite}
+@keyframes stvload{to{background-position:-200% 0}}
+.stv-cap{position:absolute;left:0;right:0;bottom:0;padding:60px 18px 18px;background:linear-gradient(to top,rgba(17,17,17,.6),rgba(17,17,17,0));display:flex;flex-direction:column;gap:2px;pointer-events:none}
+.stv-cap b{font:400 30px 'Abhaya Libre',Georgia,serif;line-height:1}.stv-cap small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.9}
+.stv-prev,.stv-next{position:absolute;top:0;bottom:0;border:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}.stv-prev{left:0;width:35%}.stv-next{right:0;width:65%}
+.stv-bot{display:flex;gap:10px;align-items:center}
+.stv-send{flex:1;height:50px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;font:300 13px Montserrat,sans-serif;text-align:left;padding:0 20px;cursor:pointer}
+.stv-book{width:50px;height:50px;border-radius:50%;border:0;background:var(--cream);color:#111;display:flex;align-items:center;justify-content:center;cursor:pointer}.stv-book svg{width:18px;height:18px}
+.stv-sheet{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;z-index:2}
+.stv-shbg{position:absolute;inset:0;border:0;background:rgba(17,17,17,.45)}
+.stv-shb{position:relative;background:var(--cream);color:var(--ink);border-radius:24px 24px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;animation:stvsh .3s cubic-bezier(.3,1.3,.5,1)}
+@keyframes stvsh{from{transform:translateY(100%)}to{transform:none}}
+.stv-shb h4{font:400 22px 'Abhaya Libre',Georgia,serif;margin:0}.stv-shb small{font-size:11px;color:var(--muted);margin-top:-8px}
+.stv-chips{display:flex;flex-wrap:wrap;gap:8px}.stv-chips button{height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--white);color:var(--ink);font:400 12px Montserrat,sans-serif;cursor:pointer}
+.stv-chips button.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.stv-lab{display:flex;flex-direction:column;gap:6px;font-size:9px;letter-spacing:.3em;color:var(--muted)}
+.stv-lab input{height:46px;border-radius:14px;border:1px solid var(--line);background:var(--white);padding:0 14px;font:300 14px Montserrat,sans-serif;color:var(--ink);letter-spacing:.02em}
 </style>
 </head>
 <body>
@@ -1949,6 +2003,124 @@ document.addEventListener('click',async e=>{
   const t=`Hi! Here's 5% off your first visit at NG Nailart ♡\nCode: ${code}${d?`\nValid until ${d}`:''}\nBook through Instagram: instagram.com/natasyagishelle.nailart`;
   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank'); return; }
 });
+
+// ===== Trends tab: studio stories (recent sets, initials only) + trend picks coming soon. Girl Talk and Dear NG move into the + button. =====
+let STORIES=null, STV=null;
+ICO.trends='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M12 3.5l2.3 5.3 5.7.6-4.3 3.8 1.3 5.6L12 15.9l-5 2.9 1.3-5.6L4 9.4l5.7-.6z"/></svg>';
+function storySeen(){ try{ return new Set(JSON.parse(localStorage.getItem('ngStorySeen')||'[]')); }catch(_){ return new Set(); } }
+function markStorySeen(id){ const s=storySeen(); if(s.has(id))return; s.add(id); try{ localStorage.setItem('ngStorySeen',JSON.stringify([...s].slice(-200))); }catch(_){} }
+function storyGroups(){
+ const g={}; (STORIES||[]).forEach(x=>{ (g[x.artist]=g[x.artist]||[]).push(x); });
+ const seen=storySeen();
+ return Object.keys(g).map(a=>({artist:a, items:g[a].slice().sort((p,q)=>p.at<q.at?-1:1), fresh:g[a].some(x=>!seen.has(x.id)), last:g[a].reduce((m,x)=>x.at>m?x.at:m,'')}))
+  .sort((p,q)=>(q.fresh-p.fresh)||(p.last<q.last?1:-1));
+}
+async function loadStories(){ if(!LOGGED)return; const r=await sb.rpc('ngd_story_sets'); if(!r.error){ STORIES=r.data||[]; drawTabbar(); if(VIEW==='account'&&SUB==='trends') renderAcct(); } }
+function trendsHtml(id){
+ const gs=storyGroups();
+ const circles=gs.map((g,i)=>`<button class="stc${g.fresh?'':' seen'}" data-story="${i}" aria-label="${esc(g.artist)}"><span class="stcr"><span class="stci">${esc(g.artist[0]||'N')}</span></span><span class="stcn">${esc(g.artist)}</span></button>`).join('');
+ return `<div class="ghead"><h2>Trends</h2><p>${id?'Hasil terbaru dari studio.':'Fresh from the studio.'}</p></div>
+  ${STORIES===null?`<p class="note" style="text-align:center">…</p>`:gs.length?`<div class="strow">${circles}</div>`:`<p class="note" style="text-align:center;margin-top:14px">${id?'Hasil nail art terbaru muncul di sini setelah setiap kunjungan.':'The newest sets show up here after each visit.'}</p>`}
+  <div class="tsoon"><span class="tsb1"></span><span class="tsb2"></span><div class="tsc"><span class="tsbadge">${id?'SEGERA':'SOON'}</span><b>${id?'Trend bulan ini':'Trend picks'}</b><small>${id?'Setiap bulan, look yang paling banyak dicari. Swipe untuk simpan favoritmu.':'Every month, the looks everyone asks for. Swipe to save your favourites.'}</small></div></div>`;
+}
+// tab bar: My Card, Booking, Trends, Today's Set
+drawTabbar=function(){
+ document.body.classList.toggle('logged',!!LOGGED);
+ const tb=$('#tabbar'); if(!tb)return; if(!LOGGED){tb.innerHTML='';drawFab();return}
+ const id=L==='id', d=navDots(), lab={card:id?'Kartu':'My Card',book:'Booking',trends:'Trends',sets:"Today's Set"};
+ d.trends=storyGroups().some(g=>g.fresh);
+ tb.innerHTML=['card','book','trends','sets'].map(k=>`<button data-ntab="${k}" class="${VIEW==='account'&&SUB===k?'on':''}">${ICO[k]}<span>${lab[k]}</span>${d[k]?'<span class="idot on"></span>':''}</button>`).join('');
+ const ad=$('#acctDot'); if(ad) ad.classList.toggle('on',!!(LOGGED&&Object.values(d).some(Boolean)));
+ drawFab();
+};
+{ const _ns=normSub; normSub=function(){ if(SUB==='trends') return; _ns(); }; }
+{ const _ab=acctBody; acctBody=function(id,unread,visits){ if(SUB==='trends'){ if(STORIES===null) loadStories(); return trendsHtml(id); } return _ab(id,unread,visits); }; }
+{ const _la=loadAccount; loadAccount=async function(q){ const r=await _la(q); loadStories(); return r; }; }
+
+// ----- the + button (Chat, Feedback, Letters, Love notes, Notes for my nail artist)
+function drawFab(){
+ let f=$('#nfab');
+ if(!LOGGED){ if(f) f.remove(); return; }
+ const id=L==='id', un=MSG.some(x=>!x.read);
+ if(!f){ f=document.createElement('div'); f.id='nfab'; document.body.appendChild(f); }
+ const open=f.classList.contains('open');
+ const ic=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">${d}</svg>`;
+ const B=[['note',id?'Catatan untuk nail artist':'Notes for my nail artist',ic('<path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h3"/>'),false],
+  ['love','Love notes',ic('<path d="M12 20s-7-4.4-7-9.5A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.5C19 15.6 12 20 12 20z"/>'),false],
+  ['letters',id?'Surat':'Letters',ic('<rect x="3" y="6" width="18" height="13" rx="1.5"/><path d="M3 7l9 6 9-6"/>'),un],
+  ['feedback',id?'Masukan':'Feedback',ic('<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>'),false],
+  ['chat','Chat',ic('<path d="M4 5h16v11H9l-5 4z"/>'),false]];
+ f.innerHTML=`<button class="nfab-bg" data-fabx aria-label="${id?'Tutup':'Close'}"></button><div class="nfab-list">${B.map(([k,t,svg,dot],i)=>`<div class="nfab-it" style="animation-delay:${(B.length-1-i)*0.04}s"><span class="nfab-lb">${t}</span><button class="nfab-b${k==='chat'?' dark':''}" data-fab="${k}" aria-label="${t}">${svg}${dot?'<span class="nfab-dot"></span>':''}</button></div>`).join('')}</div>
+  <button class="nfab-main" data-fabtoggle aria-label="${open?(id?'Tutup':'Close'):(id?'Chat, masukan, surat & catatan':'Chat, feedback, letters and notes')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>${!open&&un?'<span class="nfab-dot"></span>':''}</button>`;
+}
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-fabtoggle]')){ const f=$('#nfab'); f.classList.toggle('open'); drawFab(); return; }
+ if(e.target.closest('[data-fabx]')){ $('#nfab').classList.remove('open'); drawFab(); return; }
+ const b=e.target.closest('[data-fab]'); if(b){ const k=b.dataset.fab; $('#nfab').classList.remove('open'); drawFab();
+  if(VIEW!=='account'){ show('account'); renderAcct(); }
+  if(k==='chat') openSheet('message'); else if(k==='feedback') openSheet('feedback'); else if(k==='letters') openSheet('letters'); else if(k==='note') openSheet('note');
+  else if(k==='love'){ closeSheet(); SUB='girl'; renderAcct(); window.scrollTo(0,0); }
+  return; }
+ const s=e.target.closest('[data-story]'); if(s){ openStory(+s.dataset.story,0); return; }
+});
+
+// ----- story viewer: tap right/left for next/previous, swipe for next/previous person, swipe down to close
+async function storyUrl(path){ if(window._stUrl&&window._stUrl[path]&&window._stUrl[path].exp>Date.now())return window._stUrl[path].u;
+ const r=await sb.storage.from('ngd-sets').createSignedUrl(path,3600); if(r.error||!r.data)return null; (window._stUrl=window._stUrl||{})[path]={u:r.data.signedUrl,exp:Date.now()+3500e3}; return r.data.signedUrl; }
+function openStory(g,i){
+ const gs=storyGroups(); if(!gs[g])return closeStory();
+ STV={gs,g,i:Math.max(0,Math.min(i,gs[g].items.length-1))};
+ let ov=$('#stv'); if(!ov){ ov=document.createElement('div'); ov.id='stv'; document.body.appendChild(ov); requestAnimationFrame(()=>ov.classList.add('on')); bindStory(ov); }
+ drawStory();
+}
+function closeStory(){ clearTimeout(window._stT); STV=null; const ov=$('#stv'); if(ov){ ov.classList.remove('on'); setTimeout(()=>ov.remove(),220); } drawTabbar(); if(VIEW==='account'&&SUB==='trends') renderAcct(); }
+function storyStep(d){ if(!STV)return; const n=STV.gs[STV.g].items.length; let i=STV.i+d, g=STV.g;
+ if(i>=n){ g++; i=0; } else if(i<0){ g--; if(g<0){ g=0; i=0; } else i=STV.gs[g].items.length-1; }
+ if(g>=STV.gs.length) return closeStory(); STV.g=g; STV.i=i; drawStory(); }
+function storyJump(d){ if(!STV)return; const g=STV.g+d; if(g<0)return drawStory(); if(g>=STV.gs.length)return closeStory(); STV.g=g; STV.i=0; drawStory(); }
+function ago(at){ const m=Math.round((Date.now()-new Date(at).getTime())/60000); if(m<60)return Math.max(1,m)+'m'; const h=Math.round(m/60); if(h<24)return h+'h'; return Math.round(h/24)+'d'; }
+async function drawStory(){
+ clearTimeout(window._stT); const ov=$('#stv'); if(!ov||!STV)return;
+ const id=L==='id', G=STV.gs[STV.g], it=G.items[STV.i];
+ markStorySeen(it.id);
+ ov.innerHTML=`<div class="stv-bars">${G.items.map((x,k)=>`<span><i class="${k<STV.i?'full':''}"></i></span>`).join('')}</div>
+  <div class="stv-top"><span class="stv-av">${esc(G.artist[0])}</span><span class="stv-who"><b>${esc(G.artist)}</b><small>${ago(it.at)}</small></span><button class="stv-x" data-stx aria-label="${id?'Tutup':'Close'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
+  <div class="stv-ph"><div class="stv-load"></div><img alt="" id="stvImg"><div class="stv-cap"><b>${esc(it.initials||'')}</b><small>${id?'Nail art oleh ':'Nail art by '}${esc(G.artist)}</small></div>
+   <button class="stv-prev" data-stp aria-label="${id?'Sebelumnya':'Previous'}"></button><button class="stv-next" data-stn aria-label="${id?'Berikutnya':'Next'}"></button></div>
+  <div class="stv-bot"><button class="stv-send" data-stsend>${id?'Kirim ke studio…':'Send to studio…'}</button><button class="stv-book" data-stbook aria-label="Booking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button></div>`;
+ const want=it.id, u=await storyUrl(it.photo); if(!STV||STV.gs[STV.g].items[STV.i].id!==want)return;
+ const img=$('#stvImg'); if(!img)return;
+ const go=()=>{ ov.classList.add('ready'); const bar=ov.querySelectorAll('.stv-bars i')[STV.i]; if(bar){ bar.classList.remove('run'); void bar.offsetWidth; bar.classList.add('run'); } if(!ov.querySelector('.stv-sheet')) window._stT=setTimeout(()=>storyStep(1),5000); };
+ ov.classList.remove('ready'); img.onload=go; img.onerror=go; if(u) img.src=u; else go();
+}
+function bindStory(ov){
+ let sx=0, sy=0, moved=false;
+ ov.addEventListener('pointerdown',e=>{ sx=e.clientX; sy=e.clientY; moved=false; });
+ ov.addEventListener('pointerup',e=>{ const dx=e.clientX-sx, dy=e.clientY-sy; if(ov.querySelector('.stv-sheet'))return;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){ moved=true; storyJump(dx<0?1:-1); }
+  else if(dy>90&&Math.abs(dy)>Math.abs(dx)){ moved=true; closeStory(); } });
+ ov.addEventListener('click',async e=>{
+  if(e.target.closest('[data-stx]')) return closeStory();
+  if(moved){ moved=false; return; }
+  if(e.target.closest('[data-stn]')) return storyStep(1);
+  if(e.target.closest('[data-stp]')) return storyStep(-1);
+  if(e.target.closest('[data-stbook]')){ closeStory(); SUB='book'; show('account'); renderAcct(); window.scrollTo(0,0); return; }
+  if(e.target.closest('[data-stsend]')){ clearTimeout(window._stT); const id=L==='id', sh=document.createElement('div'); sh.className='stv-sheet';
+   sh.innerHTML=`<button class="stv-shbg" data-stshx aria-label="${id?'Tutup':'Close'}"></button><div class="stv-shb"><h4>${id?'Kirim ke studio':'Send to studio'}</h4><small>${id?'Disimpan untuk kunjunganmu berikutnya':'Kept for your next visit'}</small>
+    <div class="stv-chips"><button class="on" data-stchip>${id?'Aku mau ini next time':'I want this next time'}</button><button data-stchip>${id?'Warna lain?':'Other colour?'}</button></div>
+    <label class="stv-lab">${id?'TAMBAH CATATAN (OPSIONAL)':'ADD A NOTE (OPTIONAL)'}<input id="stvNote" placeholder="${id?'mis. warna sama tapi lebih pendek':'e.g. same colour but shorter nails'}"></label>
+    <button class="btn" data-stgo style="width:100%;padding:15px">${id?'Kirim':'Send'}</button></div>`;
+   ov.appendChild(sh); return; }
+  const ch=e.target.closest('[data-stchip]'); if(ch){ ov.querySelectorAll('[data-stchip]').forEach(x=>x.classList.toggle('on',x===ch)); return; }
+  if(e.target.closest('[data-stshx]')){ ov.querySelector('.stv-sheet').remove(); window._stT=setTimeout(()=>storyStep(1),3000); return; }
+  const gb=e.target.closest('[data-stgo]'); if(gb){ const G=STV.gs[STV.g], it=G.items[STV.i], id=L==='id';
+   const chip=(ov.querySelector('[data-stchip].on')||{}).textContent||'', note=(($('#stvNote')||{}).value||'').trim();
+   const body=`✦ ${id?'Dari story':'From the stories'}: ${G.artist} · ${it.initials} · ${fmtDate(it.d)}\n${chip}${note?'\n'+note:''}`;
+   gb.disabled=true; const r=await sb.rpc('ngd_client_post',{p_to:'Studio',p_body:body,p_allow_public:false,p_anonymous:false,p_name_mode:'short'}); gb.disabled=false;
+   if(r.error){ toast(r.error.message); return; }
+   ov.querySelector('.stv-sheet').remove(); toast(id?'Terkirim ke chat-mu dengan studio ♡':'Sent to your chat with the studio ♡'); window._stT=setTimeout(()=>storyStep(1),2500); return; }
+ });
+}
 
 try{const s=localStorage.getItem('ng-lang');if(s)L=s}catch(_){}
 render();show(location.hash.slice(1)||'studio');
