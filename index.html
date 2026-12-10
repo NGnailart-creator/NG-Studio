@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <script>
 /* new version check: when a newer website is live, reload once so clients never get stuck on an old copy */
-(function(){ var B='20261210171302';
+(function(){ var B='20261210172801';
  function check(){ try{ fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
   var m=t.match(/var B='(\d{14})'/); if(!m||m[1]===B)return; var k='ngReloaded-'+m[1]; if(sessionStorage.getItem(k))return; sessionStorage.setItem(k,'1'); location.reload(); }).catch(function(){}); }catch(e){} }
  window.addEventListener('load',function(){ setTimeout(check,1500); });
@@ -607,6 +607,11 @@ body.bkflow #nfab{display:none}
 .pstleft{font-size:12px;letter-spacing:.06em;margin-top:10px;color:#e3b9be}
 .pststeps{text-align:left;font-size:12.5px;line-height:1.9;margin:22px 0 0;padding-left:20px;color:#efe7df}
 .pstnote{font-size:10.5px;color:#a69c93;margin:auto 0 14px;padding-top:16px;line-height:1.6}
+
+.bkhelp{margin-top:24px;border-top:1px dashed var(--line);padding-top:18px}
+.bkhelp-t{font:600 20px 'Abhaya Libre',serif;text-align:center}
+.bkwl{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;margin-top:8px;border:1.5px solid var(--line);background:var(--white);border-radius:14px;padding:12px 14px;font:500 12.5px Montserrat,sans-serif;color:var(--ink);cursor:pointer}
+.bkwl small{font-weight:400;font-size:10.5px;color:var(--muted)}.bkwl.on{border-color:var(--ink);background:var(--ink);color:var(--cream)}.bkwl.on small{color:#d9d2cb}
 </style>
 </head>
 <body>
@@ -1395,7 +1400,8 @@ function bookHtml(id){
   h+=steps(1);
   if(!BK.artist){
    h+=`<h2 class="bkh">${id?'Siapa yang mengerjakan kukumu?':"Who's doing your nails?"}</h2><div class="bkpick">`+
-    S.artists.map(a=>`<button class="bkopt bkart" data-bkartist="${a.id}">${avatar(teamPhoto(a.photo),a.name,46)}<span><b>${esc(a.tier==='owner'?'Gisel (Owner)':a.name)}</b><small>${a.tier==='owner'?'By NG':a.tier==='senior'?'Senior team':'Junior team'}</small></span><em class="bkdp">DP ${rp(S.dp[a.tier])}</em></button>`).join('')+`</div>`;
+    S.artists.map(a=>`<button class="bkopt bkart" data-bkartist="${a.id}">${avatar(teamPhoto(a.photo),a.name,46)}<span><b>${esc(a.tier==='owner'?'Gisel (Owner)':a.name)}</b><small>${a.tier==='owner'?'By NG':a.tier==='senior'?'Senior team':'Junior team'}</small></span><em class="bkdp">${BK.full&&BK.full[a.id]?(id?'Penuh':'Fully booked'):'DP '+rp(S.dp[a.tier])}</em></button>`).join('')+`</div>`+(BK.full&&S.artists.some(a=>BK.full[a.id])?`<p class="note" style="margin-top:10px;font-size:11px">${id?'Nail artist yang penuh tetap bisa dipilih untuk daftar tunggu atau pengingat bulan depan.':'You can still pick a fully booked nail artist to join the waiting list or get a reminder for next month.'}</p>`:'');
+   if(!BK.full) bkCheckFull();
    return h;
   }
   const tier=bkTier(), off=S.services.filter(s=>s.min[tier]!=null);
@@ -1405,8 +1411,10 @@ function bookHtml(id){
     list.map(s=>`<button class="bkchip${BK.svc.includes(s.key)?' on':''}" ${type==='radio'?`data-bkradio="${g}"`:'data-bkcheck'} data-key="${s.key}">${esc(svcName(s,id))}<small>±${durTxt(s.min[tier],id)}${s.price&&s.price[tier]?' · '+rangeK(s.price[tier][0],s.price[tier][1]):''}</small></button>`).join('')+`</div>`};
   const dur=bkDuration(), hasBase=BK.svc.some(k=>(S.services.find(s=>s.key===k)||{}).group==='base');
   const names=BK.svc.map(k=>S.services.find(s=>s.key===k)).filter(Boolean).map(s=>svcName(s,id));
+  if(!BK.full) bkCheckFull();
   h+=`<h2 class="bkh">${id?'Pilih nail artist & treatment':'Your nail artist & treatment'}</h2>
-   <div class="bkarts">${S.artists.map(a=>`<button class="bkav${a.id===BK.artist.id?' on':''}" data-bkartist="${a.id}">${avatar(teamPhoto(a.photo),a.name,40)}<span>${esc(artName(a))}</span><small>DP ${rp(S.dp[a.tier]).replace('Rp ','')}</small></button>`).join('')}</div>
+   <div class="bkarts">${S.artists.map(a=>`<button class="bkav${a.id===BK.artist.id?' on':''}" data-bkartist="${a.id}">${avatar(teamPhoto(a.photo),a.name,40)}<span>${esc(artName(a))}</span><small${BK.full&&BK.full[a.id]?' style="color:#b0525c"':''}>${BK.full&&BK.full[a.id]?(id?'Penuh':'Fully booked'):'DP '+rp(S.dp[a.tier]).replace('Rp ','')}</small></button>`).join('')}</div>
+   ${BK.full&&BK.full[BK.artist.id]?`<div class="info" style="margin-top:10px;font-size:12px">${id?`Jadwal ${esc(artName(BK.artist))} bulan ini sudah penuh. Kamu tetap bisa lanjut untuk masuk daftar tunggu, atau pilih nail artist lain.`:`${esc(artName(BK.artist))} is fully booked this month. You can still continue to join the waiting list, or pick another nail artist.`}</div>`:''}
    ${grp('base','check',id?'Treatment':'Treatment',BK.mix?(id?'Pilih 2 treatment yang mau dicampur. Waktunya ikut yang paling lama.':'Pick the 2 treatments to mix. Time follows the longer one.'):'')}
    ${off.some(s=>s.group==='base')?`<button class="link" style="margin:6px 0 0;font-size:11px" data-bkmix>${BK.mix?(id?'← Cukup satu treatment':'← Just one treatment'):(id?'+ Mix 2 treatment':'+ Mix 2 treatments')}</button>`:''}
    ${grp('removal','radio',id?'Remove kuku lama':'Remove old nails',id?'Hanya bersama treatment di atas.':'Only together with a treatment above.')}
@@ -1448,6 +1456,10 @@ function bookHtml(id){
    const ok=day.slots.filter(x=>x.state==='ok'), tl=day.slots.filter(x=>x.state==='too_long');
    if(tl.length) h+=`<p class="note" style="margin-top:10px;font-size:11px;text-align:center">⏱ ${id?`Treatment-mu ±${durTxt(A.duration,id)}, jadi tidak cukup di jam ${tl.map(x=>x.time).join(', ')}.`:`Your treatment takes ±${durTxt(A.duration,id)}, so it doesn't fit at ${tl.map(x=>x.time).join(', ')}.`}${ok.length?'':(id?' Coba hari lain.':' Try another day.')}</p>`;
   }
+  const noneFree=!days.some(okDay);
+  if(noneFree&&days.length) h=h.replace('<h2 class="bkh">',`<div class="info" style="margin-top:14px;font-size:12.5px;text-align:center"><b>${id?`Jadwal ${esc(artName(BK.artist))} sudah penuh`:`${esc(artName(BK.artist))} is fully booked`}</b><br>${id?'Lihat pilihan di bawah.':'See your options below.'}</div><h2 class="bkh">`);
+  h+=bkHelpHtml(id,noneFree);
+  if(noneFree){ h+='<div style="height:30px"></div>'; return h; }
   h+=BK.time?bar(`${dLong(BK.date,id)} · ${BK.time}`,`${id?'dengan':'with'} ${esc(artName(BK.artist))} · ±${durTxt(A.duration,id)}`,id?'Lanjut →':'Next →','data-bknext',false)
             :bar(id?'Pilih jam':'Pick a time',id?'tap salah satu jam yang kosong':'tap any free time',id?'Lanjut →':'Next →','',true);
   return h;
@@ -1474,6 +1486,31 @@ function bookHtml(id){
   return h;
  }
  return h;
+}
+let WL=null;
+document.addEventListener('input',e=>{ if(e.target&&e.target.id==='wlNote') BK.wlNote=e.target.value; });
+function bkShortest(tier){ const S=BK.setup; const b=S.services.filter(x=>x.group==='base'&&x.min[tier]!=null).sort((a,c)=>a.min[tier]-c.min[tier])[0]; return b?b.key:null; }
+async function bkCheckFull(){
+ if(!BK.setup||BK.full)return; BK.full={};
+ await Promise.all(BK.setup.artists.map(async a=>{ const k=bkShortest(a.tier); if(!k)return;
+  const r=await sb.rpc('ngd_client_availability',{p_artist:a.id,p_services:[k]}); if(r.error||!r.data||!Array.isArray(r.data.days))return;
+  BK.full[a.id]=!r.data.days.some(d=>!d.late&&d.slots.some(x=>x.state==='ok')); }));
+ if(!WL){ const w=await sb.rpc('ngd_client_waitlist_status'); WL=Array.isArray(w.data)?w.data:[]; }
+ if(SUB==='book'&&BK.step===2) renderAcct();
+}
+function nextMonthName(id){ const d=new Date(); const m=new Date(d.getFullYear(),d.getMonth()+1,1); return m.toLocaleDateString(id?'id-ID':'en-GB',{month:'long'}); }
+function bkHelpHtml(id,noneFree){
+ const S=BK.setup, me=BK.artist, an=me.tier==='owner'?'Gisel':me.name, others=S.artists.filter(a=>a.id!==me.id);
+ const on=k=>(WL||[]).some(w=>w.artist_id===me.id&&w.kind===k);
+ const nm=a=>a.tier==='owner'?'Gisel':a.name;
+ return `<div class="bkhelp">
+  <div class="bkhelp-t">${noneFree?(id?`Jadwal ${esc(an)} sudah penuh`:`${esc(an)} is fully booked`):(id?'Belum ketemu jam yang pas?':"Can't find a time that suits you?")}</div>
+  ${others.length?`<div class="bklbl" style="margin-top:10px">${id?'Booking dengan nail artist lain':'Book with another nail artist'}</div><div class="bkchips">${others.map(a=>`<button class="bkchip" data-bkswitch="${a.id}">${esc(nm(a))}${BK.full&&BK.full[a.id]?`<small>${id?'penuh':'fully booked'}</small>`:`<small>${id?'lihat jadwalnya':'see her times'}</small>`}</button>`).join('')}</div>`:''}
+  <div class="bklbl" style="margin-top:14px">${id?`Atau kabari aku untuk ${esc(an)}`:`Or let me know for ${esc(an)}`}</div>
+  <textarea id="wlNote" maxlength="500" style="min-height:56px;margin-top:2px;margin-bottom:2px" placeholder="${id?'Request kamu (opsional), mis. hari Sabtu pagi':'Your request (optional), e.g. any Saturday morning'}">${esc(BK.wlNote||'')}</textarea>
+  <button class="bkwl${on('cancel')?' on':''}" data-wl="cancel"><b>${on('cancel')?'✓ ':''}${id?'Kabari kalau ada yang cancel':'Tell me if someone cancels'}</b><small>${on('cancel')?(id?'Sudah masuk daftar tunggu':"You're on the waiting list"):(id?'Kami kabari lewat DM kalau ada jadwal kosong':"We'll DM you if a slot opens up")}</small></button>
+  <button class="bkwl${on('next_month')?' on':''}" data-wl="next_month"><b>${on('next_month')?'✓ ':''}${id?`Ingatkan saat jadwal ${nextMonthName(id)} dibuka`:`Remind me when ${nextMonthName(id)} slots open`}</b><small>${on('next_month')?(id?'Kami akan ingatkan kamu':"We'll remind you"):(id?'Kami tag kamu di Instagram':"We'll tag you on Instagram")}</small></button>
+ </div>`;
 }
 async function bkLoadAvail(){
  BK.avail=null;BK.date=null;BK.time=null;renderAcct();
@@ -1705,7 +1742,7 @@ function withMode(m,fn){ const o=CHATMODE; CHATMODE=m; try{ return fn(); } final
 const noChatSwitch=s=>s.replace(/<div class="chatmode">[\s\S]*?<\/div>/,'');
 function acctBody(id,unread,visits){
  const P=k=>acctPart(k,id,unread,visits);
- if(SUB==='book') return P('book')+`<div class="folds" style="margin-top:22px">`+afold('howbook',id?'Cara booking':'How booking works',id?'Langkah, DP & aturan jadwal.':'Steps, deposit and schedule rules.','',false,()=>`<div class="card"><ol class="book">${($('#bookList')||{}).innerHTML||''}</ol></div>`)+`</div>`;
+ if(SUB==='book') return P('book')+(BK&&BK.step>0?'':`<div class="folds" style="margin-top:22px">`+afold('howbook',id?'Cara booking':'How booking works',id?'Langkah, DP & aturan jadwal.':'Steps, deposit and schedule rules.','',false,()=>`<div class="card"><ol class="book">${($('#bookList')||{}).innerHTML||''}</ol></div>`)+`</div>`);
  if(SUB==='sets') return P('sets')+redoCard(id);
  if(SUB==='card'){
   const act=CPN.filter(x=>x.status==='active').length;
@@ -1758,6 +1795,15 @@ document.addEventListener('click',async e=>{
  if(e.target.closest('[data-bkstart]')){BK={step:2,setup:BK.setup,artist:null,svc:[],note:'',avail:null,date:null,time:null,agree:false,busy:false};renderAcct();
   if(!BK.setup){const r=await sb.rpc('ngd_client_booking_setup');if(r.error){toast(r.error.message);BK.step=0}else BK.setup=r.data;renderAcct()} return}
  if(e.target.closest('[data-bkback]')){const n=$('#bkNote');if(n)BK.note=n.value;const n2=$('#bkNote2');if(n2)BK.note=n2.value;BK.step=BK.step<=2?0:BK.step-1;if(BK.step<3)BK.time=null;renderAcct();window.scrollTo(0,0);return}
+ const sw=e.target.closest('[data-bkswitch]'); if(sw){const na=BK.setup.artists.find(a=>a.id===sw.dataset.bkswitch); if(!na)return; BK.svc=BK.svc.filter(k=>{const v=BK.setup.services.find(x=>x.key===k);return v&&v.min[na.tier]!=null}); BK.artist=na; BK.time=null;
+   const hasBase=BK.svc.some(k=>(BK.setup.services.find(x=>x.key===k)||{}).group==='base'); if(hasBase){BK.step=3;bkLoadAvail();} else {BK.step=2;renderAcct();} window.scrollTo(0,0); return}
+ const wl=e.target.closest('[data-wl]'); if(wl){const id=L==='id', k=wl.dataset.wl, n=$('#wlNote'); if(n)BK.wlNote=n.value;
+   const ex=(WL||[]).find(w=>w.artist_id===BK.artist.id&&w.kind===k);
+   const S=BK.setup, sum=BK.svc.map(x=>S.services.find(y=>y.key===x)).filter(Boolean).map(v=>svcName(v,false)).join(' + ');
+   const r=ex?await sb.rpc('ngd_client_waitlist_cancel',{p_id:ex.id}):await sb.rpc('ngd_client_waitlist',{p_artist:BK.artist.id,p_kind:k,p_summary:sum,p_note:BK.wlNote||null});
+   if(r.error)return toast(r.error.message); WL=Array.isArray(r.data)?r.data:[]; renderAcct();
+   if(!ex) toast(k==='cancel'?(id?'Siap ♡ Kami kabari kalau ada yang cancel.':"Done ♡ We'll let you know if someone cancels."):(id?`Siap ♡ Kami ingatkan saat jadwal ${nextMonthName(true)} dibuka.`:`Done ♡ We'll remind you when ${nextMonthName(false)} opens.`));
+   return}
  if(e.target.closest('[data-bknext]')){if(!BK.time)return;BK.step=4;renderAcct();window.scrollTo(0,0);return}
  const ba=e.target.closest('[data-bkartist]'); if(ba){const n=$('#bkNote');if(n)BK.note=n.value;const na=BK.setup.artists.find(a=>a.id===ba.dataset.bkartist); BK.svc=BK.svc.filter(k=>{const v=BK.setup.services.find(x=>x.key===k);return v&&v.min[na.tier]!=null}); BK.artist=na;BK.step=2;renderAcct();return}
  if(e.target.closest('[data-bkmix]')){const n=$('#bkNote');if(n)BK.note=n.value;BK.mix=!BK.mix;if(!BK.mix){let seen=false;BK.svc=BK.svc.filter(x=>{if((BK.setup.services.find(y=>y.key===x)||{}).group!=='base')return true;if(seen)return false;seen=true;return true});}renderAcct();return}
@@ -1767,7 +1813,7 @@ document.addEventListener('click',async e=>{
  if(e.target.closest('[data-bkfind]')){const n=$('#bkNote');if(n)BK.note=n.value;BK.step=3;bkLoadAvail();return}
  const bd=e.target.closest('[data-bkdate]'); if(bd){BK.date=bd.dataset.bkdate;BK.time=null;renderAcct();return}
  const bt=e.target.closest('[data-bktime]'); if(bt){BK.time=bt.dataset.bktime;renderAcct();return}
- if(e.target.id==='bkAgree'){BK.agree=e.target.checked;const n2=$('#bkNote2');if(n2)BK.note=n2.value;return}
+  if(e.target.id==='bkAgree'){BK.agree=e.target.checked;const n2=$('#bkNote2');if(n2)BK.note=n2.value;return}
  if(e.target.closest('[data-bkconfirm]')){const id=L==='id';
   if(!BK.agree)return toast(id?'Centang dulu persetujuan DP':'Please tick the DP agreement first');
   {const n2=$('#bkNote2');if(n2)BK.note=n2.value;}
