@@ -1487,8 +1487,8 @@ function acctPart(SUB,id,unread,visits){
   h+=`<!--ACH--><div class="card"><div class="tag" style="text-align:center">${id?'Dukung perjalanan kami':'Support our growth'}</div>
    <p class="note" style="text-align:center">${id?'Kami mengundangmu menikmati lebih banyak sambil mendukung perkembangan kami dengan:':'We invite you to enjoy more as you support our growth by:'}</p>
    <ul class="ach" style="margin-top:6px">${ACH.map(([k,t])=>{const rq=(ME.ach_requests||{})[k];
-     return `<li><span class="bx${A[k]?' on':''}">${A[k]?'✓':''}</span><span style="flex:1">${t[L]}${A[k]?'':rq?`<span class="achst">${id?'Menunggu dicek tim':'Waiting for our team to check'} · <u data-achcancel="${k}">${id?'batalkan':'cancel'}</u></span>`:`<span class="achst"><u data-achreq="${k}">${id?'Sudah? Minta dicentang':'Done this? Ask us to tick it'}</u></span>`}
-      ${!A[k]&&!rq&&ACHOPEN===k?`<span class="achf"><input id="achNote" maxlength="200" placeholder="${id?'Info untuk dicek (opsional, mis. username IG / nama di review)':'Something to help us check (optional, e.g. your IG username / review name)'}"><button class="btn" data-achsend="${k}">${id?'Kirim':'Send'}</button></span>`:''}</span></li>`}).join('')}</ul>
+     return `<li><span class="bx${A[k]?' on':''}">${A[k]?'✓':''}</span><span style="flex:1">${t[L]}${A[k]?'':k==='share_look'?`<span class="achst">${id?'Otomatis tercentang setelah kamu menulis love note':'Ticks itself once you write a love note'} · <u data-achgo="love">${id?'Tulis sekarang':'Write one'}</u></span>`:k==='feedback'?`<span class="achst">${id?'Otomatis tercentang setelah kamu memberi feedback (tidak anonim)':'Ticks itself once you send feedback (not anonymous)'} · <u data-achgo="feedback">${id?'Beri feedback':'Give feedback'}</u></span>`:k==='new_design'?`<span class="achst">${id?'Otomatis tercentang setelah treatment omakase-mu':'Ticks itself after your omakase treatment'}</span>`:rq?`<span class="achst">${id?'Menunggu dicek tim':'Waiting for our team to check'} · <u data-achcancel="${k}">${id?'batalkan':'cancel'}</u></span>`:`<span class="achst"><u data-achreq="${k}">${id?'Sudah? Minta dicentang':'Done this? Ask us to tick it'}</u></span>`}
+      ${!A[k]&&!rq&&ACHOPEN===k&&!['share_look','feedback','new_design'].includes(k)?`<span class="achf"><input id="achNote" maxlength="200" placeholder="${id?'Info untuk dicek (opsional, mis. username IG / nama di review)':'Something to help us check (optional, e.g. your IG username / review name)'}"><button class="btn" data-achsend="${k}">${id?'Kirim':'Send'}</button></span>`:''}</span></li>`}).join('')}</ul>
    ${ME.vip_since?`<div class="info" style="text-align:center">✦ ${id?`Semua selesai. Kamu VIP client sejak ${fmtDate(ME.vip_since)} ♡`:`All 5 done. You're a VIP client since ${fmtDate(ME.vip_since)} ♡`}</div>`:`<div class="info" style="text-align:center">✦ ${id?'Selesaikan keenamnya dan capai 10 kunjungan untuk jadi <b>VIP client</b>: diskon 5% setiap tahun, plus kode 5% untuk teman setiap bulan.':'Finish all 6 and reach 10 visits to become a <b>VIP client</b>: 5% off every year, plus a 5% code for a friend every month.'}</div>`}
    <p class="note" style="text-align:center">${id?'Sudah melakukannya? Minta dicentang, lalu tim kami akan mengecek. Tetap terhubung dan jadi bagian dari perjalanan kreatif kami.':'Done one of these? Ask us to tick it and our team will check. Stay connected and be part of our creative journey.'}</p></div>`;
  }
@@ -1832,12 +1832,12 @@ function drawMenu(){
  el.innerHTML=`<div class="dsec">${id?'Studio':'Studio'}</div>`
   +it('studio',id?'WiFi & info studio':'WiFi & studio info',id?'Password WiFi, aturan, kontak':'WiFi password, rules, contact')
   +it('menu',id?'Harga & layanan':'Prices & services',id?'Price list, layanan, loyalty card':'Price list, services, loyalty card')
-  +it('book','Booking',id?'Cara booking & jadwal':'How to book & schedule')
+  +(LOGGED?'':it('book','Booking',id?'Cara booking & jadwal':'How to book & schedule'))
   +it('colors',id?'Warna':'Colors',id?'Pilihan warna gel':'Gel colour choices')
-  +it('love','Love Notes',id?'Cerita dari klien':'Notes from our clients')
+  +(LOGGED?'':it('love','Love Notes',id?'Cerita dari klien':'Notes from our clients'))
   +`<a href="https://instagram.com/natasyagishelle.nailart" target="_blank" rel="noopener"><span>Instagram<br><small>@natasyagishelle.nailart</small></span><span style="font-size:14px;color:var(--muted)">↗</span></a>`
   +`<div class="dsec">${id?'Akun':'Account'}</div>`
-  +(LOGGED? it('acct:card',id?'Akun saya':'My account',id?'Kartu, booking, Today\'s Set, pesan':'Card, bookings, Today\'s Set, messages')+it('acct:profile',id?'Profil':'Profile','')+`<button data-dlogout><span>${id?'Keluar':'Log out'}</span><span></span></button>`
+  +(LOGGED? it('acct:profile',id?'Profilku':'My profile','')+`<button data-dlogout><span>${id?'Keluar':'Log out'}</span><span></span></button>`
          : it('login',id?'Masuk':'Log in',id?'Untuk klien yang sudah punya akun':'For clients with an account'));
 }
 function drawBookAcct(){
@@ -2087,6 +2087,10 @@ drawTabbar=function(){
 { const _ab=acctBody; acctBody=function(id,unread,visits){ if(SUB==='trends'){ if(STORIES===null) loadStories(); return trendsHtml(id); } return _ab(id,unread,visits); }; }
 { const _la=loadAccount; loadAccount=async function(q){ const r=await _la(q); loadStories(); return r; }; }
 
+document.addEventListener('click',e=>{ const g=e.target.closest('[data-achgo]'); if(!g)return; e.preventDefault(); e.stopPropagation();
+ if(VIEW!=='account') show('account');
+ if(g.dataset.achgo==='feedback'){ openSheet('feedback'); return; }
+ closeSheet(); SUB='girl'; renderAcct(); window.scrollTo(0,0); },true);
 // ----- the + button (Chat, Feedback, Letters, Love notes, Notes for my nail artist)
 function drawFab(){
  let f=$('#nfab');
