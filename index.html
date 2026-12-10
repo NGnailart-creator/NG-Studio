@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <script>
 /* new version check: when a newer website is live, reload once so clients never get stuck on an old copy */
-(function(){ var B='20261210175755';
+(function(){ var B='20261210180231';
  function check(){ try{ fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
   var m=t.match(/var B='(\d{14})'/); if(!m||m[1]===B)return; var k='ngReloaded-'+m[1]; if(sessionStorage.getItem(k))return; sessionStorage.setItem(k,'1'); location.reload(); }).catch(function(){}); }catch(e){} }
  window.addEventListener('load',function(){ setTimeout(check,1500); });
@@ -1414,7 +1414,7 @@ function bookHtml(id){
   if(!BK.full) bkCheckFull();
   h+=`<h2 class="bkh">${id?'Pilih nail artist & treatment':'Your nail artist & treatment'}</h2>
    <div class="bkarts">${S.artists.map(a=>`<button class="bkav${a.id===BK.artist.id?' on':''}" data-bkartist="${a.id}">${avatar(teamPhoto(a.photo),a.name,40)}<span>${esc(artName(a))}</span><small${BK.full&&BK.full[a.id]?' style="color:#b0525c"':''}>${BK.full&&BK.full[a.id]?(id?'Penuh':'Fully booked'):'DP '+rp(S.dp[a.tier]).replace('Rp ','')}</small></button>`).join('')}</div>
-   ${BK.full&&BK.full[BK.artist.id]?`<div class="info" style="margin-top:10px;font-size:12px">${id?`Jadwal ${esc(artName(BK.artist))} bulan ini sudah penuh. Kamu tetap bisa lanjut untuk masuk daftar tunggu, atau pilih nail artist lain.`:`${esc(artName(BK.artist))} is fully booked this month. You can still continue to join the waiting list, or pick another nail artist.`}</div>`:''}
+   ${BK.full&&BK.full[BK.artist.id]?`<div style="margin-top:-8px">${bkFullHelp(id,BK.artist)}</div><div class="bkhelp" style="margin-top:20px"></div>`:''}
    ${grp('base','check',id?'Treatment':'Treatment',BK.mix?(id?'Pilih 2 treatment yang mau dicampur. Waktunya ikut yang paling lama.':'Pick the 2 treatments to mix. Time follows the longer one.'):'')}
    ${off.some(s=>s.group==='base')?`<button class="link" style="margin:6px 0 0;font-size:11px" data-bkmix>${BK.mix?(id?'← Cukup satu treatment':'← Just one treatment'):(id?'+ Mix 2 treatment':'+ Mix 2 treatments')}</button>`:''}
    ${grp('removal','radio',id?'Remove kuku lama':'Remove old nails',id?'Hanya bersama treatment di atas.':'Only together with a treatment above.')}
@@ -1498,16 +1498,18 @@ async function bkCheckFull(){
  if(!WL){ const w=await sb.rpc('ngd_client_waitlist_status'); WL=Array.isArray(w.data)?w.data:[]; }
  if(SUB==='book'&&BK.step===2) renderAcct();
 }
-function bkFullHelp(id){
- const S=BK.setup, full=S.artists.filter(a=>BK.full[a.id]), nm=a=>a.tier==='owner'?'Gisel':a.name;
+function bkFullHelp(id,only){
+ const S=BK.setup, full=S.artists.filter(a=>BK.full[a.id]&&(!only||a.id===only.id)), nm=a=>a.tier==='owner'?'Gisel':a.name;
  const on=(a,k)=>(WL||[]).some(w=>w.artist_id===a.id&&w.kind===k);
  return `<div class="bkhelp">
-  <div class="bkhelp-t">${full.length===S.artists.length?(id?'Semua nail artist sudah penuh':'All nail artists are fully booked'):(id?`${full.map(nm).join(' & ')} sudah penuh`:`${full.map(nm).join(' & ')} ${full.length>1?'are':'is'} fully booked`)}</div>
+  <div class="bkhelp-t">${only?(id?`Jadwal ${nm(only)} bulan ini sudah penuh`:`${nm(only)} is fully booked this month`):full.length===S.artists.length?(id?'Semua nail artist sudah penuh':'All nail artists are fully booked'):(id?`${full.map(nm).join(' & ')} sudah penuh`:`${full.map(nm).join(' & ')} ${full.length>1?'are':'is'} fully booked`)}</div>
   <p class="note" style="text-align:center;margin:4px 0 10px;font-size:11.5px">${id?'Mau dikabari? Tulis request-mu (opsional), lalu pilih.':'Want us to let you know? Add a request (optional), then choose.'}</p>
   <textarea id="wlNote" maxlength="500" style="min-height:52px" placeholder="${id?'Request kamu (opsional), mis. hari Sabtu pagi':'Your request (optional), e.g. any Saturday morning'}">${esc(BK.wlNote||'')}</textarea>
   ${full.map(a=>`${full.length>1?`<div class="bklbl" style="margin-top:14px">${esc(nm(a))}</div>`:''}
    <button class="bkwl${on(a,'cancel')?' on':''}" data-wl="cancel" data-wlartist="${a.id}"><b>${on(a,'cancel')?'✓ ':''}${id?`Masuk daftar tunggu ${esc(nm(a))}`:`Join ${esc(nm(a))}'s waiting list`}</b><small>${on(a,'cancel')?(id?'Sudah masuk daftar tunggu':"You're on the waiting list"):(id?'Kami kabari lewat DM kalau ada yang cancel':"We'll DM you if someone cancels")}</small></button>
    <button class="bkwl${on(a,'next_month')?' on':''}" data-wl="next_month" data-wlartist="${a.id}"><b>${on(a,'next_month')?'✓ ':''}${id?`Ingatkan saat jadwal ${nextMonthName(id)} dibuka`:`Remind me when ${nextMonthName(id)} slots open`}</b><small>${on(a,'next_month')?(id?'Kami akan ingatkan kamu':"We'll remind you"):(id?'Kami tag kamu di Instagram':"We'll tag you on Instagram")}</small></button>`).join('')}
+  ${only&&S.artists.some(a=>a.id!==only.id&&!BK.full[a.id])?`<div class="bklbl" style="margin-top:16px">${id?'Atau booking dengan nail artist lain':'Or book with another nail artist'}</div><div class="bkchips">${S.artists.filter(a=>a.id!==only.id&&!BK.full[a.id]).map(a=>`<button class="bkchip" data-bkartist="${a.id}">${esc(nm(a))}<small>${id?'masih ada jadwal':'has free times'}</small></button>`).join('')}</div>`:''}
+  ${only?`<p class="note" style="text-align:center;margin-top:12px;font-size:11px">${id?'Atau pilih treatment di bawah untuk lihat semua jamnya.':'Or choose a treatment below to see all her times.'}</p>`:''}
  </div>`;
 }
 function nextMonthName(id){ const d=new Date(); const m=new Date(d.getFullYear(),d.getMonth()+1,1); return m.toLocaleDateString(id?'id-ID':'en-GB',{month:'long'}); }
