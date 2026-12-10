@@ -565,6 +565,8 @@ textarea:focus,select:focus,.sheet input:focus{outline:0;border-color:var(--ink)
 #sendFb,#postSend,#loveSend,#saveNote,[data-stgo]{display:flex;align-items:center;justify-content:center;gap:10px;padding:16px!important;font-size:11px}
 #sendFb:after,#postSend:after,#loveSend:after,[data-stgo]:after{content:"";width:16px;height:16px;background:var(--cream);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M21 3 10 14'/%3E%3Cpath d='M21 3l-7 18-4-7-7-4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M21 3 10 14'/%3E%3Cpath d='M21 3l-7 18-4-7-7-4z'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s}
 #sendFb:active:after,#postSend:active:after,#loveSend:active:after,[data-stgo]:active:after{transform:translate(3px,-3px)}
+.fbchips{display:flex;flex-wrap:wrap;gap:8px}.fbchips button{height:40px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--white);color:var(--ink);font:400 12.5px Montserrat,sans-serif;letter-spacing:.04em;cursor:pointer;box-shadow:0 2px 0 var(--line);transition:transform .1s}
+.fbchips button:active{transform:translateY(2px);box-shadow:none}.fbchips button.on{background:var(--ink);color:var(--cream);border-color:var(--ink);box-shadow:0 2px 0 #000}
 </style>
 </head>
 <body>
@@ -682,7 +684,7 @@ textarea:focus,select:focus,.sheet input:focus{outline:0;border-color:var(--ink)
     <p class="note" style="text-align:center" data-t="colorNote"></p>
   </section>
   <section id="love">
-    <h2>Love Notes</h2>
+    <h2>Girl Talk</h2>
     <div class="sub" data-t="loveSub"></div>
     <div id="loveWall"></div>
   </section>
@@ -752,7 +754,7 @@ loginLead:{id:'Masuk untuk melihat loyalty card, riwayat treatment, kupon, dan p
 copied:{id:'Disalin',en:'Copied'},
 previewOnly:{id:'Login belum aktif di preview',en:'Login is not active in this preview'}
 };
-const NAV=[['studio',{id:'Studio',en:'Studio'}],['menu',{id:'Menu',en:'Menu'}],['book',{id:'Booking',en:'Booking'}],['colors',{id:'Warna',en:'Colors'}],['love',{id:'Love Notes',en:'Love Notes'}]];
+const NAV=[['studio',{id:'Studio',en:'Studio'}],['menu',{id:'Menu',en:'Menu'}],['book',{id:'Booking',en:'Booking'}],['colors',{id:'Warna',en:'Colors'}],['love',{id:'Girl Talk',en:'Girl Talk'}]];
 
 const F='FAV';
 let PRICE={
@@ -1285,9 +1287,9 @@ async function reloadLove(){ const r=await sb.rpc('ngd_public_love_notes'); LOVE
 function fillLoveAvatars(){ document.querySelectorAll('[data-lvph]').forEach(async s=>{ if(s.dataset.done)return; s.dataset.done='1'; const b=await cachedImage('ngd-client-photos',s.dataset.lvph); if(b) s.style.backgroundImage=`url(${URL.createObjectURL(b)})`; else s.remove(); }); }
 function renderLove(){
  const el=$('#loveWall'); if(!el)return; setTimeout(fillLoveAvatars,0);
- const lid=L==='id', cta=`<div class="card" style="text-align:center;margin-bottom:16px"><div class="tag">${lid?'Tulis love note':'Write a love note'}</div>
-  <p class="note" style="margin:8px 0 12px">${lid?'Ceritakan pengalamanmu di NG Nailart. Love note tampil di sini setelah dicek studio, dengan nama lengkap, nama depan, atau inisial saja.':'Share your NG Nailart experience. Love notes appear here after the studio checks them, with your full name, first name or just your initials.'}</p>
-  <button class="btn" data-writelove>${lid?'Tulis love note ♡':'Write a love note ♡'}</button></div>`;
+ const lid=L==='id', cta=`<div class="card" style="text-align:center;margin-bottom:16px"><div class="tag">${lid?'Tulis cerita':'Write a note'}</div>
+  <p class="note" style="margin:8px 0 12px">${lid?'Ceritakan pengalamanmu di NG Nailart. Ceritamu tampil di sini setelah dicek studio, dengan nama lengkap, nama depan, atau inisial saja.':'Share your NG Nailart experience. Notes appear here after the studio checks them, with your full name, first name or just your initials.'}</p>
+  <button class="btn" data-writelove>${lid?'Tulis cerita ♡':'Write a note ♡'}</button></div>`;
  el.innerHTML=cta+(LOVE.length?loveItemsHtml()
   :`<p class="note" style="text-align:center;margin-top:20px">${L==='id'?'Segera hadir.':'Coming soon.'}</p>`);
 }
@@ -1510,12 +1512,12 @@ function acctPart(SUB,id,unread,visits){
   ${(ME.saved_rewards||[]).filter(r=>r.use_by>visits).map(r=>{const t=TIERS.find(x=>x[0]===r.cycle);return `<div class="info" style="text-align:center;margin-bottom:10px">🎁 ${id?`Hadiah tersimpan: <b>Kunjungan ${r.cycle}</b>${t?' — '+t[1].id:''}<br><span style="font-size:11px;color:var(--muted)">Bisa dipakai sampai kunjungan ke-${r.use_by}. Satu hadiah per kunjungan.</span>`:`Saved reward: <b>Visit ${r.cycle}</b>${t?' — '+t[1].en:''}<br><span style="font-size:11px;color:var(--muted)">Use it by visit ${r.use_by}. One reward per visit.</span>`}</div>`}).join('')}
   ${next?`<div class="info" style="text-align:center">${id?`${next[0]-v10} kunjungan lagi menuju <b>Kunjungan ${next[0]}</b>: ${next[1].id}`:`${next[0]-v10} more visit(s) to <b>Visit ${next[0]}</b>: ${next[1].en}`}</div>`:''}
   <!--TIERS--><div class="tiers">${TIERS.map(([n,d])=>`<div class="row"><span class="n"><b>${id?'Kunjungan':'Visit'} ${n}</b>${n<=v10?`<br><i style="font-size:10px;color:var(--muted)">${id?'sudah tercapai':'reached'}</i>`:''}</span><span class="p" style="white-space:normal;max-width:58%">${d[L]}</span></div>`).join('')}</div></div>`;
-  const ACH=[['ig_follow',{id:'Follow & tag kami di Instagram',en:'Following and tagging us on Instagram'}],['share_look',{id:'Menulis love note tentang kunjunganmu di Girl Talk wall kami',en:'Writing a love note about your visit on our Girl Talk wall'}],['google_review',{id:'Review dengan foto di Google',en:'Leaving a thoughtful review with photos on Google'}],['referral',{id:'Mereferensikan kami ke teman',en:'Referring us to a friend who would love our work'}],['new_design',{id:'Mencoba omakase nail treatment kami',en:'Trying our omakase nail treatment'}],['feedback',{id:'Memberi kami feedback',en:'Giving us feedback'}]];
+  const ACH=[['ig_follow',{id:'Follow & tag kami di Instagram',en:'Following and tagging us on Instagram'}],['share_look',{id:'Menulis cerita tentang kunjunganmu di Girl Talk',en:'Writing a note about your visit on Girl Talk'}],['google_review',{id:'Review dengan foto di Google',en:'Leaving a thoughtful review with photos on Google'}],['referral',{id:'Mereferensikan kami ke teman',en:'Referring us to a friend who would love our work'}],['new_design',{id:'Mencoba omakase nail treatment kami',en:'Trying our omakase nail treatment'}],['feedback',{id:'Memberi kami feedback',en:'Giving us feedback'}]];
   const A=ME.achievements||{};
   h+=`<!--ACH--><div class="card"><div class="tag" style="text-align:center">${id?'Dukung perjalanan kami':'Support our growth'}</div>
    <p class="note" style="text-align:center">${id?'Kami mengundangmu menikmati lebih banyak sambil mendukung perkembangan kami dengan:':'We invite you to enjoy more as you support our growth by:'}</p>
    <ul class="ach" style="margin-top:6px">${ACH.map(([k,t])=>{const rq=(ME.ach_requests||{})[k];
-     return `<li><span class="bx${A[k]?' on':''}">${A[k]?'✓':''}</span><span style="flex:1">${t[L]}${A[k]?'':k==='share_look'?`<span class="achst">${id?'Otomatis tercentang setelah kamu menulis love note':'Ticks itself once you write a love note'} · <u data-achgo="love">${id?'Tulis sekarang':'Write one'}</u></span>`:k==='feedback'?`<span class="achst">${id?'Otomatis tercentang setelah kamu memberi feedback (tidak anonim)':'Ticks itself once you send feedback (not anonymous)'} · <u data-achgo="feedback">${id?'Beri feedback':'Give feedback'}</u></span>`:k==='new_design'?`<span class="achst">${id?'Otomatis tercentang setelah treatment omakase-mu':'Ticks itself after your omakase treatment'}</span>`:rq?`<span class="achst">${id?'Menunggu dicek tim':'Waiting for our team to check'} · <u data-achcancel="${k}">${id?'batalkan':'cancel'}</u></span>`:`<span class="achst"><u data-achreq="${k}">${id?'Sudah? Minta dicentang':'Done this? Ask us to tick it'}</u></span>`}
+     return `<li><span class="bx${A[k]?' on':''}">${A[k]?'✓':''}</span><span style="flex:1">${t[L]}${A[k]?'':k==='share_look'?`<span class="achst">${id?'Otomatis tercentang setelah kamu menulis di Girl Talk':'Ticks itself once you write on Girl Talk'} · <u data-achgo="love">${id?'Tulis sekarang':'Write one'}</u></span>`:k==='feedback'?`<span class="achst">${id?'Otomatis tercentang setelah kamu memberi feedback (tidak anonim)':'Ticks itself once you send feedback (not anonymous)'} · <u data-achgo="feedback">${id?'Beri feedback':'Give feedback'}</u></span>`:k==='new_design'?`<span class="achst">${id?'Otomatis tercentang setelah treatment omakase-mu':'Ticks itself after your omakase treatment'}</span>`:rq?`<span class="achst">${id?'Menunggu dicek tim':'Waiting for our team to check'} · <u data-achcancel="${k}">${id?'batalkan':'cancel'}</u></span>`:`<span class="achst"><u data-achreq="${k}">${id?'Sudah? Minta dicentang':'Done this? Ask us to tick it'}</u></span>`}
       ${!A[k]&&!rq&&ACHOPEN===k&&!['share_look','feedback','new_design'].includes(k)?`<span class="achf"><input id="achNote" maxlength="200" placeholder="${id?'Info untuk dicek (opsional, mis. username IG / nama di review)':'Something to help us check (optional, e.g. your IG username / review name)'}"><button class="btn" data-achsend="${k}">${id?'Kirim':'Send'}</button></span>`:''}</span></li>`}).join('')}</ul>
    ${ME.vip_since?`<div class="info" style="text-align:center">✦ ${id?`Semua selesai. Kamu VIP client sejak ${fmtDate(ME.vip_since)} ♡`:`All 5 done. You're a VIP client since ${fmtDate(ME.vip_since)} ♡`}</div>`:`<div class="info" style="text-align:center">✦ ${id?'Selesaikan keenamnya dan capai 10 kunjungan untuk jadi <b>VIP client</b>: diskon 5% setiap tahun, plus kode 5% untuk teman setiap bulan.':'Finish all 6 and reach 10 visits to become a <b>VIP client</b>: 5% off every year, plus a 5% code for a friend every month.'}</div>`}
    <p class="note" style="text-align:center">${id?'Sudah melakukannya? Minta dicentang, lalu tim kami akan mengecek. Tetap terhubung dan jadi bagian dari perjalanan kreatif kami.':'Done one of these? Ask us to tick it and our team will check. Stay connected and be part of our creative journey.'}</p></div>`;
@@ -1537,34 +1539,34 @@ function acctPart(SUB,id,unread,visits){
  }
  if(SUB==='chat'){
   const tos=['Studio',...ARTISTS.map(a=>a.name).filter(n=>n!=='Studio')];
-  h+=`<div class="chatmode"><button class="${CHATMODE==='chat'?'on':''}" data-chatmode="chat">${id?'💬 Pesan':'💬 Message'}</button><button class="${CHATMODE==='love'?'on':''}" data-chatmode="love">♡ Love Note</button></div>`;
+  h+=`<div class="chatmode"><button class="${CHATMODE==='chat'?'on':''}" data-chatmode="chat">${id?'💬 Pesan':'💬 Message'}</button><button class="${CHATMODE==='love'?'on':''}" data-chatmode="love">♡ Girl Talk</button></div>`;
   if(CHATMODE==='love'){
    const mine=POSTS.filter(p=>p.allow_public);
-   h+=`<div class="card"><div class="tag">${id?'Tulis love note':'Write a love note'}</div>
-    <textarea id="loveBody" style="margin-top:4px" maxlength="600" placeholder="${id?'Tulis love note-mu…':'Write your love note…'}"></textarea>
+   h+=`<div class="card"><div class="tag">${id?'Tulis cerita':'Write a note'}</div>
+    <textarea id="loveBody" style="margin-top:4px" maxlength="600" placeholder="${id?'Tulis ceritamu…':'Write your note…'}"></textarea>
     <label class="field">${id?'Nama yang ditampilkan':'Show my name as'}</label>
     ${(()=>{const parts=String(ME.name||'').trim().split(/\s+/),short=parts[0]+(parts[1]?' '+parts[1][0]+'.':''),ini=parts.map(w=>w[0].toUpperCase()+'.').join('');
       return [['full',id?'Nama lengkap':'Full name',ME.name],['short',id?'Nama depan + inisial':'First name + initial',short],['initials',id?'Inisial saja':'Initials only',ini]]
       .map(([v,l,ex])=>`<label class="chk"><input type="radio" name="loveMode" value="${v}" ${v==='short'?'checked':''}> <span>${l} <span style="color:var(--muted)">— ${esc(ex)}</span></span></label>`).join('')})()}
     <p class="note" style="margin-top:6px">${id?'Tampil di wall setelah kami cek ♡':'Shows on the wall after we check it ♡'}</p>
-    ${ME.photo_path?`<label class="chk" style="margin-top:8px"><input type="checkbox" id="lovePhoto" checked> <span>${id?'Tampilkan foto profilku di love note ini (hanya terlihat oleh klien yang login)':'Show my profile photo with this note (only logged-in clients can see it)'}</span></label>`:''}
-    <button class="btn" style="width:100%;margin-top:12px" id="loveSend">${id?'Kirim love note ♡':'Send love note ♡'}</button></div>`+
-    (mine.length?`<div class="tag" style="text-align:center;margin:18px 0 8px">${id?'Love note-mu':'Your love notes'}</div>`+mine.map(p=>`<div class="chatpost"><div class="tag">${fmtDate(String(p.created_at).slice(0,10))} · ${p.featured?(id?'★ Tampil di wall':'★ On the wall'):(id?'Menunggu dicek studio':'Waiting for the studio to check')}${p.name_mode==='full'?(id?' · nama lengkap':' · full name'):p.name_mode==='initials'?(id?' · inisial':' · initials'):''}</div><div class="bubble me">${esc(p.body)}${p.liked_by?`<div class="heart on" style="cursor:default">♥ ${esc(p.liked_by)}</div>`:''}</div>
-     <label class="chk" style="font-size:11px"><input type="checkbox" data-pubtoggle="${p.id}" checked> <span>${id?'Boleh ditampilkan di Love Notes wall (hapus centang untuk menarik)':'Allowed on the Love Notes wall (untick to withdraw)'}</span></label>
+    ${ME.photo_path?`<label class="chk" style="margin-top:8px"><input type="checkbox" id="lovePhoto" checked> <span>${id?'Tampilkan foto profilku di cerita ini (hanya terlihat oleh klien yang login)':'Show my profile photo with this note (only logged-in clients can see it)'}</span></label>`:''}
+    <button class="btn" style="width:100%;margin-top:12px" id="loveSend">${id?'Kirim ke Girl Talk ♡':'Post to Girl Talk ♡'}</button></div>`+
+    (mine.length?`<div class="tag" style="text-align:center;margin:18px 0 8px">${id?'Ceritamu':'Your notes'}</div>`+mine.map(p=>`<div class="chatpost"><div class="tag">${fmtDate(String(p.created_at).slice(0,10))} · ${p.featured?(id?'★ Tampil di wall':'★ On the wall'):(id?'Menunggu dicek studio':'Waiting for the studio to check')}${p.name_mode==='full'?(id?' · nama lengkap':' · full name'):p.name_mode==='initials'?(id?' · inisial':' · initials'):''}</div><div class="bubble me">${esc(p.body)}${p.liked_by?`<div class="heart on" style="cursor:default">♥ ${esc(p.liked_by)}</div>`:''}</div>
+     <label class="chk" style="font-size:11px"><input type="checkbox" data-pubtoggle="${p.id}" checked> <span>${id?'Boleh ditampilkan di Girl Talk (hapus centang untuk menarik)':'Allowed on the Girl Talk (untick to withdraw)'}</span></label>
      ${ME.photo_path&&p.name_mode!=='initials'?`<label class="chk" style="font-size:11px"><input type="checkbox" data-phtoggle="${p.id}" ${p.show_photo?'checked':''}> <span>${id?'Tampilkan foto profilku':'Show my profile photo'}</span></label>`:''}</div>`).join(''):'');
   } else {
   h+=`<div class="card">
    <label class="field" style="margin-top:0">${id?'Untuk':'To'}</label><select id="postTo">${tos.map(n=>`<option value="${esc(n)}">${esc(n==='Studio'?(id?'Studio (owner & admin)':'Studio (owner & admin)'):n)}</option>`).join('')}</select>
    <textarea id="postBody" style="margin-top:10px" placeholder="${id?'Tulis sesuatu…':'Write something…'}" maxlength="1000"></textarea>
-   <label class="chk"><input type="checkbox" id="postPublic"> <span>${id?'Boleh ditampilkan di Love Notes wall':'You may show this on the Love Notes wall'}</span></label>
+   <label class="chk"><input type="checkbox" id="postPublic"> <span>${id?'Boleh ditampilkan di Girl Talk':'You may show this on the Girl Talk'}</span></label>
    <label class="chk" id="anonPubRow" style="display:none;margin-left:24px"><input type="checkbox" id="postAnon"> <span>${id?'Tampilkan sebagai Anonymous (tanpa nama)':'Show as Anonymous (no name)'}</span></label>
    
    <button class="btn" style="width:100%;margin-top:12px" id="postSend">${id?'Kirim':'Send'}</button></div>`+
   (POSTS.length?POSTS.map(p=>`<div class="chatpost"><div class="tag">${id?'Untuk':'To'} ${esc(p.to)} · ${fmtDate(String(p.created_at).slice(0,10))}</div>
-   ${p.featured?`<div class="tag" style="color:#b0566a;margin-top:4px">★ ${id?'Tampil di Love Notes':'On the Love Notes wall'}${p.public_anonymous?' · Anonymous':''}</div>`:''}
+   ${p.featured?`<div class="tag" style="color:#b0566a;margin-top:4px">★ ${id?'Tampil di Girl Talk':'On Girl Talk'}${p.public_anonymous?' · Anonymous':''}</div>`:''}
    <div class="bubble me">${esc(p.body)}${p.liked_by?`<div class="heart on" style="cursor:default">♥ ${esc(p.liked_by)}</div>`:''}</div>
    ${(p.replies||[]).map(r=>r.from_client?`<div class="bubble me"><small>${id?'Kamu':'You'}</small>${esc(r.body)}</div>`:`<div class="bubble them"><small>${esc(r.author)}</small>${esc(r.body)}<br><button class="heart${r.liked?' on':''}" data-likereply="${r.id}">${r.liked?'♥':'♡'}</button></div>`).join('')}
-   <label class="chk" style="font-size:11px"><input type="checkbox" data-pubtoggle="${p.id}" ${p.allow_public?'checked':''}> <span>${id?'Boleh ditampilkan di Love Notes wall':'Allowed on the Love Notes wall'}</span></label>
+   <label class="chk" style="font-size:11px"><input type="checkbox" data-pubtoggle="${p.id}" ${p.allow_public?'checked':''}> <span>${id?'Boleh ditampilkan di Girl Talk':'Allowed on the Girl Talk'}</span></label>
    ${(p.replies||[]).length?`<div class="row" style="gap:6px;border:0;margin-top:8px"><input id="rep-${p.id}" placeholder="${id?'Balas…':'Reply…'}" style="flex:1;font:300 13px Montserrat,sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:10px"><button class="btn ghost" data-replypost="${p.id}">${id?'Balas':'Reply'}</button></div>`:''}</div>`).join(''):`<p class="note" style="text-align:center;margin-top:14px">${id?'Belum ada percakapan.':'No conversations yet.'}</p>`);
   }
  }
@@ -1615,12 +1617,12 @@ function acctPart(SUB,id,unread,visits){
  }
  if(SUB==='note'){
   h+=`<div class="card">
-  <textarea id="myNote" placeholder="${id?'mis. NG 03, kuku pendek, kulit sensitif':'e.g. NG 03, short nails, sensitive skin'}">${esc(ME.client_note)}</textarea><button class="btn" style="width:100%;margin-top:14px" id="saveNote">${id?'Simpan':'Save'}</button></div>`;
+  <textarea id="myNote" placeholder="${id?'Ex: NG 03, kuku pendek, kulit sensitif':'Ex: NG 03, short nails, sensitive skin'}">${esc(ME.client_note)}</textarea><button class="btn" style="width:100%;margin-top:14px" id="saveNote">${id?'Simpan':'Save'}</button></div>`;
  }
  if(SUB==='feedback'){
   h+=`<div class="card">
   <label class="field" style="margin-top:0">${id?'Siapa yang mengerjakan kukumu?':'Who did your nails?'}</label>
-  <select id="fbArtist">${(ARTISTS.length?ARTISTS:[{name:'Owner'}]).map(a=>`<option value="${esc(a.name)}">${esc(a.name)}</option>`).join('')}</select>
+  ${(()=>{const as=(ARTISTS.length?ARTISTS:[{name:'Owner'}]); return `<input type="hidden" id="fbArtist" value="${esc(as[0].name)}"><div class="fbchips">${as.map((a,i)=>`<button type="button" class="${i?'':'on'}" data-fbpick="${esc(a.name)}">${esc(a.name==='Owner'?'Gisel':a.name)}</button>`).join('')}</div>`;})()}
   <textarea id="fbText" style="margin-top:12px" placeholder="${id?'Apa yang kamu suka? Apa yang bisa lebih baik?':'What did you like? What could be better?'}"></textarea>
   <label class="chk" id="anonRow"><input type="checkbox" id="anon"> <span>${id?'Kirim sebagai anonim':'Send anonymously'}</span></label>
   <button class="btn" style="width:100%;margin-top:18px" id="sendFb">${id?'Kirim':'Send'}</button></div>`;
@@ -1659,9 +1661,9 @@ function acctBody(id,unread,visits){
   return topBanner+redoCard(id)+`<div class="mtiles">${T4.map(([k,t,ic,n])=>`<button data-msheet="${k}">${ic}<span>${t}</span>${n?`<span class="mb${String(n).includes('/')?' wide':''}">${n}</span>`:''}</button>`).join('')}</div>`;
  }
  if(SUB==='girl'){
-  return `<div class="ghead"><h2>Girl Talk</h2><p>${id?'Love notes dari klien NG. Baca, dan bagikan ceritamu.':'Love notes from the NG girls. Read them, and share yours.'}</p></div><div class="folds">`
-   +afold('write',id?'Tulis love note':'Write a love note',id?'Tampil di sini setelah dicek studio.':'It appears here once the studio has checked it.','',false,()=>noChatSwitch(withMode('love',()=>P('chat'))))
-   +`</div>`+(LOVE.length?loveItemsHtml():`<p class="note" style="text-align:center;margin-top:26px">${id?'Belum ada love note. Jadilah yang pertama.':'No love notes yet. Be the first.'}</p>`);
+  return `<div class="ghead"><h2>Girl Talk</h2><p>${id?'Cerita dari para NG girls. Baca, dan bagikan ceritamu.':'Notes from the NG girls. Read them, and share yours.'}</p></div><div class="folds">`
+   +afold('write',id?'Tulis cerita':'Write a note',id?'Tampil di sini setelah dicek studio.':'It appears here once the studio has checked it.','',false,()=>noChatSwitch(withMode('love',()=>P('chat'))))
+   +`</div>`+(LOVE.length?loveItemsHtml():`<p class="note" style="text-align:center;margin-top:26px">${id?'Belum ada cerita. Jadilah yang pertama.':'No notes yet. Be the first.'}</p>`);
  }
  if(SUB==='dear'){
   const un=MSG.filter(x=>!x.read).length;
@@ -1768,15 +1770,15 @@ document.addEventListener('click',async e=>{
   const pf=await sb.rpc('ngd_client_profile'); PROFILE=pf.data||PROFILE; if(PROFILE.birthday)ME.birthday=PROFILE.birthday;
   toast(id?'Profil tersimpan ♡':'Profile saved ♡'); renderAcct(); return; }
  const cm=e.target.closest('[data-chatmode]'); if(cm){CHATMODE=cm.dataset.chatmode;renderAcct();return}
- if(e.target.closest('[data-writelove]')){ if(!LOGGED){ toast(L==='id'?'Login dulu untuk menulis love note':'Log in first to write a love note'); show('login'); return } SUB='chat'; CHATMODE='love'; show('account'); renderAcct(); window.scrollTo(0,0); return }
+ if(e.target.closest('[data-writelove]')){ if(!LOGGED){ toast(L==='id'?'Login dulu untuk menulis di Girl Talk':'Log in first to write on Girl Talk'); show('login'); return } SUB='chat'; CHATMODE='love'; show('account'); renderAcct(); window.scrollTo(0,0); return }
  if(e.target.id==='loveSend'){
-  const body=$('#loveBody').value.trim(); if(!body)return toast(L==='id'?'Tulis love note-mu dulu':'Write your love note first');
+  const body=$('#loveBody').value.trim(); if(!body)return toast(L==='id'?'Tulis ceritamu dulu':'Write your note first');
   const mode=(document.querySelector('input[name="loveMode"]:checked')||{}).value||'short';
   const r=await sb.rpc('ngd_client_post',{p_to:'Studio',p_body:body,p_allow_public:true,p_anonymous:mode==='initials',p_name_mode:mode});
   if(r.error)return toast(r.error.message);
   const wantPh=!!($('#lovePhoto')&&$('#lovePhoto').checked&&mode!=='initials');
   let p=await sb.rpc('ngd_client_posts'); POSTS=p.data||[];
-  if(wantPh&&POSTS[0]&&POSTS[0].body===body){ await sb.rpc('ngd_client_set_post_photo',{p_post:POSTS[0].id,p_show:true}); p=await sb.rpc('ngd_client_posts'); POSTS=p.data||[]; } toast(L==='id'?'Terima kasih ♡ Love note-mu akan dicek studio':'Thank you ♡ The studio will check your love note'); renderAcct(); return;
+  if(wantPh&&POSTS[0]&&POSTS[0].body===body){ await sb.rpc('ngd_client_set_post_photo',{p_post:POSTS[0].id,p_show:true}); p=await sb.rpc('ngd_client_posts'); POSTS=p.data||[]; } toast(L==='id'?'Terima kasih ♡ Ceritamu akan dicek studio':'Thank you ♡ The studio will check your note'); renderAcct(); return;
  }
  if(e.target.id==='postSend'){
   const body=$('#postBody').value.trim(); if(!body)return;
@@ -1857,7 +1859,7 @@ function drawMenu(){
   +it('menu',id?'Harga & layanan':'Prices & services',id?'Price list, layanan, loyalty card':'Price list, services, loyalty card')
   +(LOGGED?'':it('book','Booking',id?'Cara booking & jadwal':'How to book & schedule'))
   +it('colors',id?'Warna':'Colors',id?'Pilihan warna gel':'Gel colour choices')
-  +(LOGGED?'':it('love','Love Notes',id?'Cerita dari klien':'Notes from our clients'))
+  +(LOGGED?'':it('love','Girl Talk',id?'Cerita dari klien':'Notes from our clients'))
   +`<a href="https://instagram.com/natasyagishelle.nailart" target="_blank" rel="noopener"><span>Instagram<br><small>@natasyagishelle.nailart</small></span><span style="font-size:14px;color:var(--muted)">↗</span></a>`
   +`<div class="dsec">${id?'Akun':'Account'}</div>`
   +(LOGGED? it('acct:profile',id?'Profilku':'My profile','')+`<button data-dlogout><span>${id?'Keluar':'Log out'}</span><span></span></button>`
@@ -1929,7 +1931,7 @@ function sheetHtml(k){ const [id,unread,visits]=window._acctArgs||[L==='id',fals
  if(k==='letters'){ if(OPEN)OPEN=null; return [id?'Surat untukmu':'Letters for you',P('letters')]; }
  if(k==='message') return [id?'Kirim pesan':'Send a message',`<p class="note" style="margin:0 0 10px">${id?'Kami akan membalas di sini.':'We reply right here.'}</p>`+noChatSwitch(withMode('chat',()=>P('chat')))];
  if(k==='feedback') return [id?'Masukan':'Share feedback',`<p class="note" style="margin:0 0 10px">${id?'Hanya dibaca owner. Boleh anonim.':'Only the owner reads this. You can stay anonymous.'}</p>`+P('feedback')];
- if(k==='note') return [id?'Catatan untuk nail artist':'Note for my nail artist',`<p class="note" style="margin:0 0 10px">${id?'Warna favoritmu, yang kamu suka, dan hal yang perlu kami tahu.':'Your favourite colours, what you like, and anything we should know.'}</p>`+P('note')];
+ if(k==='note') return [id?'Catatan untuk nail artist':'Note for my nail artist',`<p class="note" style="margin:0 0 10px">${id?'Ceritakan yang kamu suka. Nail artist-mu juga akan tahu ♡':'Tell us what you like. Your nail artist will know too ♡'}</p>`+P('note')];
  if(k==='profile') return [id?'Profilku':'My profile',`<button class="btn ghost" data-myphoto style="width:100%;margin:4px 0 6px">${id?'Ganti foto profil':'Change profile photo'}${(ME.visits||0)<10?' 🔒':''}</button>`+P('profile')];
  return ['',''];
 }
@@ -1973,7 +1975,7 @@ function qRow(k,id){
  const hasSet=SETS&&SETS.length;
  const t={profile:[id?'Lengkapi profilmu':'Complete your profile',id?'Ulang tahun, Instagram dan beberapa info kecil':'Birthday, Instagram and a few small details'],
   feedback:[id?'Kirim masukan':'Share your feedback',id?'Pakai namamu. Hanya Owner yang membacanya ♡':'Sent with your name. Only the owner reads it ♡'],
-  love:[id?'Tulis love note di Girl Talk':'Post a love note in Girl Talk',id?'Beberapa kata manis untuk sesama klien':'A few sweet words for the girls'],
+  love:[id?'Tulis di Girl Talk':'Post a note in Girl Talk',id?'Beberapa kata manis untuk sesama klien':'A few sweet words for the girls'],
   photo:[id?'Simpan foto Today\'s Set':'Save your Today\'s Set',hasSet?(id?'Download fotonya untuk di-post di IG':'Download a photo to post on your IG'):(id?'Muncul setelah kunjungan berikutnya ♡':'It arrives after your next visit ♡')]}[k];
  const done=QUEST&&QUEST.tasks&&QUEST.tasks[k];
  return `<div class="qtask${done?' done':''}" ${done?'':`data-qgo="${k}"`}><span class="qck">${done?'✓':''}</span><div class="qt">${t[0]}<small>${t[1]}</small></div>${done?'':`<span class="qgo">${id?'Buka':'Go'} ›</span>`}</div>`;
@@ -2003,7 +2005,7 @@ async function questClaim(){
 }
 function questPop(key){
  const id=L==='id', all=QUEST.complete, fn=callName();
- const what={profile:id?'Profil':'Profile',feedback:id?'Masukan':'Feedback',love:'Love note',photo:id?'Foto':'Photo'}[key]||'';
+ const what={profile:id?'Profil':'Profile',feedback:id?'Masukan':'Feedback',love:'Girl Talk',photo:id?'Foto':'Photo'}[key]||'';
  document.querySelectorAll('.qpop').forEach(x=>x.remove());
  const ov=document.createElement('div'); ov.className='qpop';
  ov.innerHTML=`<div class="qbox"><div style="font-size:36px;line-height:1">${all?'🎁':'♡'}</div>
@@ -2114,6 +2116,9 @@ document.addEventListener('click',e=>{ const g=e.target.closest('[data-achgo]');
  if(VIEW!=='account') show('account');
  if(g.dataset.achgo==='feedback'){ openSheet('feedback'); return; }
  closeSheet(); SUB='girl'; renderAcct(); window.scrollTo(0,0); },true);
+document.addEventListener('click',e=>{ const c=e.target.closest('[data-fbpick]'); if(!c)return; const v=c.dataset.fbpick, inp=$('#fbArtist'); if(!inp)return; inp.value=v;
+ c.parentNode.querySelectorAll('[data-fbpick]').forEach(b=>b.classList.toggle('on',b===c));
+ const r=$('#anonRow'); if(r){ r.style.display=v==='Owner'?'flex':'none'; if(v!=='Owner')$('#anon').checked=false; } });
 // ----- the + button (Chat, Feedback, Letters, Love notes, Notes for my nail artist)
 function drawFab(){
  let f=$('#nfab');
@@ -2123,7 +2128,7 @@ function drawFab(){
  const open=f.classList.contains('open');
  const ic=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">${d}</svg>`;
  const B=[['note',id?'Catatan untuk nail artist':'Notes for my nail artist',ic('<path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h3"/>'),false],
-  ['love','Love notes',ic('<path d="M12 20s-7-4.4-7-9.5A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.5C19 15.6 12 20 12 20z"/>'),false],
+  ['love','Girl Talk',ic('<path d="M12 20s-7-4.4-7-9.5A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.5C19 15.6 12 20 12 20z"/>'),false],
   ['letters',id?'Surat':'Letters',ic('<rect x="3" y="6" width="18" height="13" rx="1.5"/><path d="M3 7l9 6 9-6"/>'),un],
   ['feedback',id?'Masukan':'Feedback',ic('<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>'),false],
   ['chat','Chat',ic('<path d="M4 5h16v11H9l-5 4z"/>'),false]];
