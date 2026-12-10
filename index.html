@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <script>
 /* new version check: when a newer website is live, reload once so clients never get stuck on an old copy */
-(function(){ var B='20261210061902';
+(function(){ var B='20261210082018';
  function check(){ try{ fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
   var m=t.match(/var B='(\d{14})'/); if(!m||m[1]===B)return; var k='ngReloaded-'+m[1]; if(sessionStorage.getItem(k))return; sessionStorage.setItem(k,'1'); location.reload(); }).catch(function(){}); }catch(e){} }
  window.addEventListener('load',function(){ setTimeout(check,1500); });
@@ -418,8 +418,8 @@ body.logged main{padding-bottom:150px!important}
 .bookstart{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 
 /* My Card quick tiles + sheet */
-.mtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:20px}
-.mtiles button{border:1px solid var(--line);background:var(--white);border-radius:18px;padding:14px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;font:400 10px Montserrat,sans-serif;letter-spacing:.03em;color:var(--ink);cursor:pointer;position:relative;line-height:1.25;text-align:center}
+.mtiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:20px}
+.mtiles button{border:1px solid var(--line);background:var(--white);border-radius:16px;padding:16px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;font:400 10px Montserrat,sans-serif;letter-spacing:.03em;color:var(--ink);cursor:pointer;position:relative;line-height:1.25;text-align:center}
 .mtiles svg{width:24px;height:24px}
 .mtiles .mb{position:absolute;top:6px;right:8px;min-width:16px;height:16px;border-radius:8px;background:var(--ink);color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center;padding:0 4px}
 .sheet{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,20,20,.3);opacity:0;transition:opacity .25s}
@@ -520,6 +520,11 @@ body:not(.logged) #nfab{display:none}
 .stv-chips button.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}
 .stv-lab{display:flex;flex-direction:column;gap:6px;font-size:9px;letter-spacing:.3em;color:var(--muted)}
 .stv-lab input{height:46px;border-radius:14px;border:1px solid var(--line);background:var(--white);padding:0 14px;font:300 14px Montserrat,sans-serif;color:var(--ink);letter-spacing:.02em}
+.mtiles .mb.wide{right:4px;top:5px;font-size:8.5px;letter-spacing:0}
+.bkminis{display:flex;flex-direction:column;gap:8px}
+.bkmini{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:1px solid var(--line);background:var(--white);border-radius:14px;padding:10px 14px;font:300 12px Montserrat,sans-serif;color:var(--muted);cursor:pointer;text-align:left}
+.bkmini .chip{flex:none;font-size:9px}
+.lsheet{margin:0 -4px}
 </style>
 </head>
 <body>
@@ -1294,7 +1299,8 @@ function bookHtml(id){
    <p class="note" style="margin:10px 0 14px">${id?'Pilih nail artist, treatment dan jam. Setelah itu transfer DP dan upload buktinya dalam 12 jam.':'Choose your nail artist, treatment and time. Then transfer the DP and upload the proof within 12 hours.'}</p>
    <button class="btn" data-bkstart>${id?'Buat booking':'Book now'}</button></div>`;
   const past=BOOKINGS.filter(b=>!mine.includes(b));
-  if(past.length) h+=`<div class="tag" style="margin:18px 0 8px;text-align:center">${id?'Sebelumnya':'Earlier'}</div>`+past.map(b=>bookingCard(b,id)).join('');
+  if(past.length) h+=`<div class="tag" style="margin:18px 0 8px;text-align:center">${id?'Sebelumnya':'Earlier'}</div><div class="bkminis">`+past.map(b=>{ const st=BST[b.status]||{en:b.status,id:b.status};
+    return BKOPEN.has(b.id)?`<div data-bkmini="${b.id}" style="cursor:pointer">${bookingCard(b,id)}</div>`:`<button class="bkmini" data-bkmini="${b.id}"><span>${dLong(b.date,id)} · ${b.time} · ${esc(b.artist||'')}</span><span class="chip ${b.status}">${st[L]}</span></button>`; }).join('')+`</div>`;
   return h;
  }
  const S=BK.setup; if(!S) return `<div class="card"><p class="note" style="text-align:center">${id?'Memuat…':'Loading…'}</p></div>`;
@@ -1606,14 +1612,17 @@ function acctBody(id,unread,visits){
   const act=CPN.filter(x=>x.status==='active').length;
   const ch=P('card'), i1=ch.indexOf('<!--TIERS-->'), i2=ch.indexOf('<!--ACH-->');
   const main=ch.slice(0,i1)+'</div>', tiers=ch.slice(i1,i2).replace(/<\/div>\s*$/,''), ach=ch.slice(i2);
+  const LC='<div class="card"><div class="tag" style="text-align:center">Loyalty Card</div>', li=main.indexOf(LC);
+  const topBanner=li>0?main.slice(0,li):'', loyalty=li>=0?'<div class="lsheet">'+main.slice(li+LC.length):main;
+  const v10=visits%10===0&&visits>0?10:visits%10;
   const A=ME.achievements||{}, nA=Object.keys(A).filter(k=>A[k]).length;
   window._acctArgs=[id,unread,visits];
-  const T4=[['coupons',id?'Kupon':'Coupons','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3.5 8.5V6.5h17v2a2.5 2.5 0 0 0 0 5v2h-17v-2a2.5 2.5 0 0 0 0-5z"/><path d="M14 7v10" stroke-dasharray="1.6 1.6"/></svg>',act],
+  const T4=[['loyalty',id?'Kartu loyalty':'Loyalty card','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="5.5" width="18" height="13" rx="2"/><circle cx="8" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="16" cy="12" r="1.6"/></svg>',v10+'/10'],['coupons',id?'Kupon':'Coupons','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3.5 8.5V6.5h17v2a2.5 2.5 0 0 0 0 5v2h-17v-2a2.5 2.5 0 0 0 0-5z"/><path d="M14 7v10" stroke-dasharray="1.6 1.6"/></svg>',act],
    ['history',id?'Kunjungan':'Visits','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',0],
    ['rewards',id?'Hadiah':'Rewards','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S9 9 12 9zm0 0c2-4 6-4 6-1.5S15 9 12 9z"/></svg>',0],
    ['support',id?'Dukung kami':'Support us','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',0]];
-  window._cardParts={tiers,ach};
-  return main+redoCard(id)+`<div class="mtiles">${T4.map(([k,t,ic,n])=>`<button data-msheet="${k}">${ic}<span>${t}</span>${n?`<span class="mb">${n}</span>`:''}</button>`).join('')}</div>`;
+  window._cardParts={tiers,ach,loyalty};
+  return topBanner+redoCard(id)+`<div class="mtiles">${T4.map(([k,t,ic,n])=>`<button data-msheet="${k}">${ic}<span>${t}</span>${n?`<span class="mb${String(n).includes('/')?' wide':''}">${n}</span>`:''}</button>`).join('')}</div>`;
  }
  if(SUB==='girl'){
   return `<div class="ghead"><h2>Girl Talk</h2><p>${id?'Love notes dari klien NG. Baca, dan bagikan ceritamu.':'Love notes from the NG girls. Read them, and share yours.'}</p></div><div class="folds">`
@@ -1880,6 +1889,7 @@ let SHEET=null;
 function sheetHtml(k){ const [id,unread,visits]=window._acctArgs||[L==='id',false,0]; const P=x=>acctPart(x,id,unread,visits);
  if(k==='coupons') return [id?'Kuponku':'My coupons',P('coupons')];
  if(k==='history') return [id?'Riwayat kunjungan':'My visits',P('history')];
+ if(k==='loyalty') return [id?'Kartu loyalty':'Loyalty card',(window._cardParts||{}).loyalty||''];
  if(k==='rewards') return [id?'Hadiah loyalty':'Loyalty rewards',`<div class="card">${(window._cardParts||{}).tiers||''}</div>`];
  if(k==='support') return [id?'Dukung perjalanan kami':'Support our growth',((window._cardParts||{}).ach||'').replace('<!--ACH-->','')];
  if(k==='letters'){ if(OPEN)OPEN=null; return [id?'Surat untukmu':'Letters for you',P('letters')]; }
@@ -1919,7 +1929,7 @@ function qRow(k,id){
 }
 function qLeft(id){ const r=(QUEST.total||4)-(QUEST.done||0); return r?(id?`${r} lagi`:`${r} more to go`):(id?'Semua selesai ♡':'All done ♡'); }
 function questBanner(id){
- if(!questOn())return '';
+ if(!questOn()||SUB!=='card')return '';
  const n=QUEST.done||0, all=QUEST.complete;
  return `<div class="setbanner qban" data-msheet="quest" style="cursor:pointer"><span style="font-size:20px">🎁</span><div style="flex:1"><b>${all?(id?'Satu hadiah lagi menunggumu ♡':'One more gift is ready ♡'):(id?'Buka satu hadiah lagi':'Unlock one more gift')}</b><small>${all?(id?'Ketuk untuk klaim hadiahmu':'Tap to claim your present'):(id?`4 hal kecil. ${n} dari 4 selesai.`:`4 little things. ${n} of 4 done.`)}</small><div class="qbar"><i style="width:${n*25}%"></i></div></div></div>`;
 }
@@ -2133,6 +2143,10 @@ function bindStory(ov){
    ov.querySelector('.stv-sheet').remove(); toast(id?'Terkirim ke chat-mu dengan studio ♡':'Sent to your chat with the studio ♡'); window._stT=setTimeout(()=>storyStep(1),2500); return; }
  });
 }
+
+// earlier bookings: small rows, tap to see details
+var BKOPEN=new Set();
+document.addEventListener('click',e=>{ const m=e.target.closest('[data-bkmini]'); if(!m||e.target.closest('a,[data-bkcx],[data-bkproof],[data-copy]'))return; const k=m.dataset.bkmini; BKOPEN.has(k)?BKOPEN.delete(k):BKOPEN.add(k); renderAcct(); });
 
 try{const s=localStorage.getItem('ng-lang');if(s)L=s}catch(_){}
 render();show(location.hash.slice(1)||'studio');
