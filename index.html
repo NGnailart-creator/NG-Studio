@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <script>
 /* new version check: when a newer website is live, reload once so clients never get stuck on an old copy */
-(function(){ var B='20261210082018';
+(function(){ var B='20261210162009';
  function check(){ try{ fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
   var m=t.match(/var B='(\d{14})'/); if(!m||m[1]===B)return; var k='ngReloaded-'+m[1]; if(sessionStorage.getItem(k))return; sessionStorage.setItem(k,'1'); location.reload(); }).catch(function(){}); }catch(e){} }
  window.addEventListener('load',function(){ setTimeout(check,1500); });
@@ -567,6 +567,7 @@ textarea:focus,select:focus,.sheet input:focus{outline:0;border-color:var(--ink)
 #sendFb:active:after,#postSend:active:after,#loveSend:active:after,[data-stgo]:active:after{transform:translate(3px,-3px)}
 .fbchips{display:flex;flex-wrap:wrap;gap:8px}.fbchips button{height:40px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--white);color:var(--ink);font:400 12.5px Montserrat,sans-serif;letter-spacing:.04em;cursor:pointer;box-shadow:0 2px 0 var(--line);transition:transform .1s}
 .fbchips button:active{transform:translateY(2px);box-shadow:none}.fbchips button.on{background:var(--ink);color:var(--cream);border-color:var(--ink);box-shadow:0 2px 0 #000}
+.stci{overflow:hidden}.stci img,.stv-av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.stv-av{overflow:hidden}
 </style>
 </head>
 <body>
@@ -2087,13 +2088,13 @@ function markStorySeen(id){ const s=storySeen(); if(s.has(id))return; s.add(id);
 function storyGroups(){
  const g={}; (STORIES||[]).forEach(x=>{ (g[x.artist]=g[x.artist]||[]).push(x); });
  const seen=storySeen();
- return Object.keys(g).map(a=>({artist:a, items:g[a].slice().sort((p,q)=>p.at<q.at?-1:1), fresh:g[a].some(x=>!seen.has(x.id)), last:g[a].reduce((m,x)=>x.at>m?x.at:m,'')}))
+ return Object.keys(g).map(a=>({artist:a, photo:(g[a].find(x=>x.artist_photo)||{}).artist_photo||null, items:g[a].slice().sort((p,q)=>p.at<q.at?-1:1), fresh:g[a].some(x=>!seen.has(x.id)), last:g[a].reduce((m,x)=>x.at>m?x.at:m,'')}))
   .sort((p,q)=>(q.fresh-p.fresh)||(p.last<q.last?1:-1));
 }
 async function loadStories(){ if(!LOGGED)return; const r=await sb.rpc('ngd_story_sets'); if(!r.error){ STORIES=r.data||[]; drawTabbar(); if(VIEW==='account'&&SUB==='trends') renderAcct(); } }
 function trendsHtml(id){
  const gs=storyGroups();
- const circles=gs.map((g,i)=>`<button class="stc${g.fresh?'':' seen'}" data-story="${i}" aria-label="${esc(g.artist)}"><span class="stcr"><span class="stci">${esc(g.artist[0]||'N')}</span></span><span class="stcn">${esc(g.artist)}</span></button>`).join('');
+ const circles=gs.map((g,i)=>`<button class="stc${g.fresh?'':' seen'}" data-story="${i}" aria-label="${esc(g.artist)}"><span class="stcr"><span class="stci">${g.photo?`<img src="${esc(teamPhoto(g.photo))}" alt="" loading="lazy">`:esc(g.artist[0]||'N')}</span></span><span class="stcn">${esc(g.artist)}</span></button>`).join('');
  return `<div class="ghead"><h2>Trends</h2><p>${id?'Hasil terbaru dari studio.':'Fresh from the studio.'}</p></div>
   ${STORIES===null?`<p class="note" style="text-align:center">…</p>`:gs.length?`<div class="strow">${circles}</div>`:`<p class="note" style="text-align:center;margin-top:14px">${id?'Hasil nail art terbaru muncul di sini setelah setiap kunjungan.':'The newest sets show up here after each visit.'}</p>`}
   <div class="tsoon"><span class="tsb1"></span><span class="tsb2"></span><div class="tsc"><span class="tsbadge">${id?'SEGERA':'SOON'}</span><b>${id?'Trend bulan ini':'Trend picks'}</b><small>${id?'Setiap bulan, look yang paling banyak dicari. Swipe untuk simpan favoritmu.':'Every month, the looks everyone asks for. Swipe to save your favourites.'}</small></div></div>`;
@@ -2166,7 +2167,7 @@ async function drawStory(){
  const id=L==='id', G=STV.gs[STV.g], it=G.items[STV.i];
  markStorySeen(it.id);
  ov.innerHTML=`<div class="stv-bars">${G.items.map((x,k)=>`<span><i class="${k<STV.i?'full':''}"></i></span>`).join('')}</div>
-  <div class="stv-top"><span class="stv-av">${esc(G.artist[0])}</span><span class="stv-who"><b>${esc(G.artist)}</b><small>${ago(it.at)}</small></span><button class="stv-x" data-stx aria-label="${id?'Tutup':'Close'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
+  <div class="stv-top"><span class="stv-av">${G.photo?`<img src="${esc(teamPhoto(G.photo))}" alt="">`:esc(G.artist[0])}</span><span class="stv-who"><b>${esc(G.artist)}</b><small>${ago(it.at)}</small></span><button class="stv-x" data-stx aria-label="${id?'Tutup':'Close'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
   <div class="stv-ph"><div class="stv-load"></div><img alt="" id="stvImg"><div class="stv-cap"><b>${esc(it.initials||'')}</b><small>${id?'Nail art oleh ':'Nail art by '}${esc(G.artist)}</small></div>
    ${(it.look||[]).length?`<button class="stv-look" data-stlook>✦ ${id?'Lihat detailnya':'See the details'}</button>`:''}
    <button class="stv-prev" data-stp aria-label="${id?'Sebelumnya':'Previous'}"></button><button class="stv-next" data-stn aria-label="${id?'Berikutnya':'Next'}"></button></div>
