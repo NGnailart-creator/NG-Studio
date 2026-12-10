@@ -537,6 +537,34 @@ body:not(.logged) #nfab{display:none}
 .bkmini{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:1px solid var(--line);background:var(--white);border-radius:14px;padding:10px 14px;font:300 12px Montserrat,sans-serif;color:var(--muted);cursor:pointer;text-align:left}
 .bkmini .chip{flex:none;font-size:9px}
 .lsheet{margin:0 -4px}
+
+/* ---- more defined buttons & forms (10 Dec) ---- */
+.btn{box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 4px 12px -4px rgba(17,17,17,.45);transition:transform .12s,box-shadow .12s,background .15s}
+.btn:active{transform:scale(.97);box-shadow:0 1px 4px -2px rgba(17,17,17,.4)}
+.btn.ghost{background:var(--white);border:1.5px solid var(--ink);box-shadow:0 3px 0 -1px var(--soft),0 3px 0 0 var(--line)}
+.btn.ghost:active{box-shadow:none}
+textarea,select{background:var(--white);border:1.5px solid var(--line);transition:border-color .15s,box-shadow .15s}
+textarea:focus,select:focus,.sheet input:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 4px var(--soft)}
+.field{color:var(--ink);font-weight:500}
+.field:before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:#b0525c;margin-right:8px;vertical-align:2px}
+.chk input{width:17px;height:17px;margin-top:1px}
+.sheet .sh{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
+.sheet .sh b:after{content:"";display:block;width:26px;height:2px;border-radius:2px;background:#b0525c;margin-top:6px}
+.sheet .sc .card{background:var(--white);box-shadow:0 8px 24px -16px rgba(17,17,17,.25);margin-top:10px}
+.chatmode button.on{box-shadow:0 3px 10px -4px rgba(17,17,17,.5)}
+.bubble.me{background:var(--ink);color:var(--cream)}.bubble.me small{color:rgba(255,247,239,.65)}
+.bubble.them{background:var(--white);border:1px solid var(--line);box-shadow:0 4px 12px -8px rgba(17,17,17,.25)}
+.lovenote.team{background:var(--ink);color:var(--cream);border-color:var(--ink)}.lovenote.team:before{color:rgba(255,247,239,.25)}
+.lovenote.team .who{color:rgba(255,247,239,.75)}.lvteam{width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:-6px;margin-right:6px}
+.tmtag{display:inline-block;font-size:9px;letter-spacing:.18em;text-transform:uppercase;border:1px solid rgba(255,247,239,.5);border-radius:999px;padding:2px 8px}
+
+/* 3D press-me buttons, still black / cream */
+.btn:not(.ghost):not(.qclaim){background:linear-gradient(180deg,#3a3634 0%,#161514 55%,#0b0b0b 100%);border-color:#000;box-shadow:0 1px 0 rgba(255,255,255,.22) inset,0 4px 0 #000,0 10px 18px -8px rgba(17,17,17,.55);transform:translateY(0)}
+.btn:not(.ghost):not(.qclaim):active{transform:translateY(3px);box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 1px 0 #000,0 3px 8px -4px rgba(17,17,17,.5)}
+.btn.ghost{box-shadow:0 3px 0 var(--ink);transform:translateY(0)}.btn.ghost:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+#sendFb,#postSend,#loveSend,#saveNote,[data-stgo]{display:flex;align-items:center;justify-content:center;gap:10px;padding:16px!important;font-size:11px}
+#sendFb:after,#postSend:after,#loveSend:after,[data-stgo]:after{content:"";width:16px;height:16px;background:var(--cream);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M21 3 10 14'/%3E%3Cpath d='M21 3l-7 18-4-7-7-4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M21 3 10 14'/%3E%3Cpath d='M21 3l-7 18-4-7-7-4z'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s}
+#sendFb:active:after,#postSend:active:after,#loveSend:active:after,[data-stgo]:active:after{transform:translate(3px,-3px)}
 </style>
 </head>
 <body>
@@ -1252,7 +1280,7 @@ async function downloadSet(id){
   const a=document.createElement('a'); a.href=url; a.download='ng-nailart-todays-set.png'; document.body.appendChild(a); a.click(); a.remove(); await count();
  }catch(err){ el.style.borderRadius=''; if(err&&err.name==='AbortError')return; toast(L==='id'?'Gagal membuat gambar, coba lagi':'Could not create the image, please try again'); }
 }
-function loveItemsHtml(){ const lid=L==='id'; const r=LOVE.map(n=>`<div class="lovenote"><div class="body">${esc(n.body)}</div><div class="who">${n.photo?`<span class="lvav" data-lvph="${esc(n.photo)}"></span>`:''}— ${esc(n.name)}${n.visits?` · <span class="visits">♡ ${n.visits}${lid?'× di NG Nailart':' visits at NG Nailart'}</span>`:''}${n.since?` · ${lid?'klien sejak':'client since'} ${new Date(n.since+'T00:00:00').toLocaleDateString(lid?'id-ID':'en-GB',{month:'short',year:'numeric'})}`:''} · ${fmtDate(n.date)}${n.liked_by?` · <span style="color:#b0566a">♥ ${esc(n.liked_by)}</span>`:''}</div>${n.reply?`<div class="rep"><b>${esc(n.reply.author)}:</b> ${esc(n.reply.body)}</div>`:''}</div>`).join(''); setTimeout(fillLoveAvatars,0); return r; }
+function loveItemsHtml(){ const lid=L==='id'; const r=LOVE.map(n=>n.team?`<div class="lovenote team"><div class="body">${esc(n.body)}</div><div class="who">${n.photo?`<img class="lvteam" alt="" src="${esc(sb.storage.from('ngd-team-photos').getPublicUrl(n.photo).data.publicUrl)}">`:''}— ${esc(n.name)} · <span class="tmtag">NG team · ${esc(n.role==='Owner'?'Owner':n.role==='Admin'?'Admin':(lid?'Nail artist':'Nail artist'))}</span> · ${fmtDate(n.date)}</div></div>`:`<div class="lovenote"><div class="body">${esc(n.body)}</div><div class="who">${n.photo?`<span class="lvav" data-lvph="${esc(n.photo)}"></span>`:''}— ${esc(n.name)}${n.visits?` · <span class="visits">♡ ${n.visits}${lid?'× di NG Nailart':' visits at NG Nailart'}</span>`:''}${n.since?` · ${lid?'klien sejak':'client since'} ${new Date(n.since+'T00:00:00').toLocaleDateString(lid?'id-ID':'en-GB',{month:'short',year:'numeric'})}`:''} · ${fmtDate(n.date)}${n.liked_by?` · <span style="color:#b0566a">♥ ${esc(n.liked_by)}</span>`:''}</div>${n.reply?`<div class="rep"><b>${esc(n.reply.author)}:</b> ${esc(n.reply.body)}</div>`:''}</div>`).join(''); setTimeout(fillLoveAvatars,0); return r; }
 async function reloadLove(){ const r=await sb.rpc('ngd_public_love_notes'); LOVE=r.data||[]; renderLove(); }
 function fillLoveAvatars(){ document.querySelectorAll('[data-lvph]').forEach(async s=>{ if(s.dataset.done)return; s.dataset.done='1'; const b=await cachedImage('ngd-client-photos',s.dataset.lvph); if(b) s.style.backgroundImage=`url(${URL.createObjectURL(b)})`; else s.remove(); }); }
 function renderLove(){
@@ -1513,26 +1541,24 @@ function acctPart(SUB,id,unread,visits){
   if(CHATMODE==='love'){
    const mine=POSTS.filter(p=>p.allow_public);
    h+=`<div class="card"><div class="tag">${id?'Tulis love note':'Write a love note'}</div>
-    <p class="note">${id?'Ceritakan pengalamanmu, nail art favoritmu, atau pesan manis untuk tim. Love note tampil di Love Notes wall setelah dicek studio.':'Tell us about your experience, your favorite set, or a sweet message for the team. Love notes appear on the Love Notes wall after the studio checks them.'}</p>
-    <textarea id="loveBody" style="margin-top:10px" maxlength="600" placeholder="${id?'Tulis love note-mu…':'Write your love note…'}"></textarea>
+    <textarea id="loveBody" style="margin-top:4px" maxlength="600" placeholder="${id?'Tulis love note-mu…':'Write your love note…'}"></textarea>
     <label class="field">${id?'Nama yang ditampilkan':'Show my name as'}</label>
     ${(()=>{const parts=String(ME.name||'').trim().split(/\s+/),short=parts[0]+(parts[1]?' '+parts[1][0]+'.':''),ini=parts.map(w=>w[0].toUpperCase()+'.').join('');
       return [['full',id?'Nama lengkap':'Full name',ME.name],['short',id?'Nama depan + inisial':'First name + initial',short],['initials',id?'Inisial saja':'Initials only',ini]]
       .map(([v,l,ex])=>`<label class="chk"><input type="radio" name="loveMode" value="${v}" ${v==='short'?'checked':''}> <span>${l} <span style="color:var(--muted)">— ${esc(ex)}</span></span></label>`).join('')})()}
-    <p class="note" style="margin-top:6px">${id?'Jumlah kunjunganmu di NG Nailart juga ikut tampil, sebagai tanda terima kasih kami ♡':'Your number of visits at NG Nailart is shown too, as our little thank-you ♡'}</p>
+    <p class="note" style="margin-top:6px">${id?'Tampil di wall setelah kami cek ♡':'Shows on the wall after we check it ♡'}</p>
     ${ME.photo_path?`<label class="chk" style="margin-top:8px"><input type="checkbox" id="lovePhoto" checked> <span>${id?'Tampilkan foto profilku di love note ini (hanya terlihat oleh klien yang login)':'Show my profile photo with this note (only logged-in clients can see it)'}</span></label>`:''}
     <button class="btn" style="width:100%;margin-top:12px" id="loveSend">${id?'Kirim love note ♡':'Send love note ♡'}</button></div>`+
     (mine.length?`<div class="tag" style="text-align:center;margin:18px 0 8px">${id?'Love note-mu':'Your love notes'}</div>`+mine.map(p=>`<div class="chatpost"><div class="tag">${fmtDate(String(p.created_at).slice(0,10))} · ${p.featured?(id?'★ Tampil di wall':'★ On the wall'):(id?'Menunggu dicek studio':'Waiting for the studio to check')}${p.name_mode==='full'?(id?' · nama lengkap':' · full name'):p.name_mode==='initials'?(id?' · inisial':' · initials'):''}</div><div class="bubble me">${esc(p.body)}${p.liked_by?`<div class="heart on" style="cursor:default">♥ ${esc(p.liked_by)}</div>`:''}</div>
      <label class="chk" style="font-size:11px"><input type="checkbox" data-pubtoggle="${p.id}" checked> <span>${id?'Boleh ditampilkan di Love Notes wall (hapus centang untuk menarik)':'Allowed on the Love Notes wall (untick to withdraw)'}</span></label>
      ${ME.photo_path&&p.name_mode!=='initials'?`<label class="chk" style="font-size:11px"><input type="checkbox" data-phtoggle="${p.id}" ${p.show_photo?'checked':''}> <span>${id?'Tampilkan foto profilku':'Show my profile photo'}</span></label>`:''}</div>`).join(''):'');
   } else {
-  h+=`<div class="card"><div class="tag">${id?'Kirim pesan ke studio':'Say something to the studio'}</div>
-   <p class="note">${id?'Pesanmu dibaca owner, admin, dan nail artist yang kamu pilih. Mereka bisa membalas dan memberi ♡.':'Your message is read by the owner, admin and the nail artist you choose. They can reply and ♡ it.'}</p>
-   <label class="field">${id?'Untuk':'To'}</label><select id="postTo">${tos.map(n=>`<option value="${esc(n)}">${esc(n==='Studio'?(id?'Studio (owner & admin)':'Studio (owner & admin)'):n)}</option>`).join('')}</select>
+  h+=`<div class="card">
+   <label class="field" style="margin-top:0">${id?'Untuk':'To'}</label><select id="postTo">${tos.map(n=>`<option value="${esc(n)}">${esc(n==='Studio'?(id?'Studio (owner & admin)':'Studio (owner & admin)'):n)}</option>`).join('')}</select>
    <textarea id="postBody" style="margin-top:10px" placeholder="${id?'Tulis sesuatu…':'Write something…'}" maxlength="1000"></textarea>
    <label class="chk"><input type="checkbox" id="postPublic"> <span>${id?'Boleh ditampilkan di Love Notes wall':'You may show this on the Love Notes wall'}</span></label>
    <label class="chk" id="anonPubRow" style="display:none;margin-left:24px"><input type="checkbox" id="postAnon"> <span>${id?'Tampilkan sebagai Anonymous (tanpa nama)':'Show as Anonymous (no name)'}</span></label>
-   <p class="note" id="pubHint" style="display:none;margin-left:24px">${id?'Kalau tidak dicentang, yang tampil hanya nama depan + inisial.':'If unticked, only your first name + initial is shown.'}</p>
+   
    <button class="btn" style="width:100%;margin-top:12px" id="postSend">${id?'Kirim':'Send'}</button></div>`+
   (POSTS.length?POSTS.map(p=>`<div class="chatpost"><div class="tag">${id?'Untuk':'To'} ${esc(p.to)} · ${fmtDate(String(p.created_at).slice(0,10))}</div>
    ${p.featured?`<div class="tag" style="color:#b0566a;margin-top:4px">★ ${id?'Tampil di Love Notes':'On the Love Notes wall'}${p.public_anonymous?' · Anonymous':''}</div>`:''}
@@ -1588,17 +1614,14 @@ function acctPart(SUB,id,unread,visits){
    :`<div class="card"><p class="note" style="text-align:center">${id?'Belum ada pesan.':'No messages yet.'}</p></div>`;
  }
  if(SUB==='note'){
-  h+=`<div class="card"><div class="tag">${id?'Catatan Pribadi':'Personal Notes'}</div>
-  <div class="info">${id?'Catatan ini juga dibaca oleh nail artist kami, supaya kami bisa mengingat preferensimu dan terus melakukan yang lebih baik.':'Our nail artists can also read these notes, so we can remember your preferences and keep improving.'}</div>
-  <p class="note">${id?'Contoh: warna favorit (mis. NG 03), layanan yang biasa kamu ambil, special request, dan alergi atau kulit sensitif (penting untuk keamanan treatment-mu).':'For example: favorite colors (e.g. NG 03), services you usually get, special requests, and any allergies or sensitive skin (important for a safe treatment).'}</p>
-  <textarea id="myNote" style="margin-top:10px">${esc(ME.client_note)}</textarea><button class="btn" style="width:100%;margin-top:14px" id="saveNote">${id?'Simpan':'Save'}</button></div>`;
+  h+=`<div class="card">
+  <textarea id="myNote" placeholder="${id?'mis. NG 03, kuku pendek, kulit sensitif':'e.g. NG 03, short nails, sensitive skin'}">${esc(ME.client_note)}</textarea><button class="btn" style="width:100%;margin-top:14px" id="saveNote">${id?'Simpan':'Save'}</button></div>`;
  }
  if(SUB==='feedback'){
-  h+=`<div class="card"><div class="tag">${id?'Masukan & Komplain':'Feedback & Complaints'}</div>
-  <div class="info">${id?'Masukan ini hanya dibaca oleh Owner.':'This feedback is read by the Owner only.'}</div>
-  <label class="field">${id?'Treatment oleh':'Treatment by'}</label>
+  h+=`<div class="card">
+  <label class="field" style="margin-top:0">${id?'Siapa yang mengerjakan kukumu?':'Who did your nails?'}</label>
   <select id="fbArtist">${(ARTISTS.length?ARTISTS:[{name:'Owner'}]).map(a=>`<option value="${esc(a.name)}">${esc(a.name)}</option>`).join('')}</select>
-  <label class="field">${id?'Pesanmu':'Your message'}</label><textarea id="fbText" placeholder="${id?'Ceritakan pengalamanmu…':'Tell us about your experience…'}"></textarea>
+  <textarea id="fbText" style="margin-top:12px" placeholder="${id?'Apa yang kamu suka? Apa yang bisa lebih baik?':'What did you like? What could be better?'}"></textarea>
   <label class="chk" id="anonRow"><input type="checkbox" id="anon"> <span>${id?'Kirim sebagai anonim':'Send anonymously'}</span></label>
   <button class="btn" style="width:100%;margin-top:18px" id="sendFb">${id?'Kirim':'Send'}</button></div>`;
  }
@@ -1788,7 +1811,7 @@ document.addEventListener('click',async e=>{
  }
 });
 document.addEventListener('change',async e=>{
- if(e.target.id==='postPublic'){$('#anonPubRow').style.display=e.target.checked?'flex':'none';$('#pubHint').style.display=e.target.checked?'':'none';if(!e.target.checked)$('#postAnon').checked=false;return}
+ if(e.target.id==='postPublic'){$('#anonPubRow').style.display=e.target.checked?'flex':'none';if(!e.target.checked)$('#postAnon').checked=false;return}
  if(e.target.dataset&&e.target.dataset.phtoggle){const r=await sb.rpc('ngd_client_set_post_photo',{p_post:e.target.dataset.phtoggle,p_show:e.target.checked});if(r.error)return toast(r.error.message);const p=await sb.rpc('ngd_client_posts');POSTS=p.data||[];reloadLove();renderAcct();return}
  if(e.target.dataset&&e.target.dataset.pubtoggle){const r=await sb.rpc('ngd_client_set_public',{p_post_id:e.target.dataset.pubtoggle,p_allow:e.target.checked});if(r.error)return toast(r.error.message);const p=await sb.rpc('ngd_client_posts');POSTS=p.data||[];renderAcct();return}
  if(e.target.id==='fbArtist'){const r=$('#anonRow');r.style.display=e.target.value==='Owner'?'flex':'none';if(e.target.value!=='Owner')$('#anon').checked=false}
@@ -1904,9 +1927,9 @@ function sheetHtml(k){ const [id,unread,visits]=window._acctArgs||[L==='id',fals
  if(k==='rewards') return [id?'Hadiah loyalty':'Loyalty rewards',`<div class="card">${(window._cardParts||{}).tiers||''}</div>`];
  if(k==='support') return [id?'Dukung perjalanan kami':'Support our growth',((window._cardParts||{}).ach||'').replace('<!--ACH-->','')];
  if(k==='letters'){ if(OPEN)OPEN=null; return [id?'Surat untukmu':'Letters for you',P('letters')]; }
- if(k==='message') return [id?'Kirim pesan':'Send a message',`<p class="note" style="margin:0 0 10px">${id?'Ngobrol langsung dengan studio atau nail artist-mu.':'Talk to the studio or your nail artist.'}</p>`+noChatSwitch(withMode('chat',()=>P('chat')))];
- if(k==='feedback') return [id?'Masukan':'Share feedback',`<p class="note" style="margin:0 0 10px">${id?'Hanya dibaca Owner. Bisa anonim.':'Read by the Owner only. Can be anonymous.'}</p>`+P('feedback')];
- if(k==='note') return [id?'Catatan untuk nail artist':'Note for my nail artist',`<p class="note" style="margin:0 0 10px">${id?'Warna favorit, request & alergi.':'Favourite colours, requests and allergies.'}</p>`+P('note')];
+ if(k==='message') return [id?'Kirim pesan':'Send a message',`<p class="note" style="margin:0 0 10px">${id?'Kami akan membalas di sini.':'We reply right here.'}</p>`+noChatSwitch(withMode('chat',()=>P('chat')))];
+ if(k==='feedback') return [id?'Masukan':'Share feedback',`<p class="note" style="margin:0 0 10px">${id?'Hanya dibaca owner. Boleh anonim.':'Only the owner reads this. You can stay anonymous.'}</p>`+P('feedback')];
+ if(k==='note') return [id?'Catatan untuk nail artist':'Note for my nail artist',`<p class="note" style="margin:0 0 10px">${id?'Warna favoritmu, yang kamu suka, dan hal yang perlu kami tahu.':'Your favourite colours, what you like, and anything we should know.'}</p>`+P('note')];
  if(k==='profile') return [id?'Profilku':'My profile',`<button class="btn ghost" data-myphoto style="width:100%;margin:4px 0 6px">${id?'Ganti foto profil':'Change profile photo'}${(ME.visits||0)<10?' 🔒':''}</button>`+P('profile')];
  return ['',''];
 }
