@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <script>
 /* new version check: when a newer website is live, reload once so clients never get stuck on an old copy */
-(function(){ var B='20261210172801';
+(function(){ var B='20261210175755';
  function check(){ try{ fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
   var m=t.match(/var B='(\d{14})'/); if(!m||m[1]===B)return; var k='ngReloaded-'+m[1]; if(sessionStorage.getItem(k))return; sessionStorage.setItem(k,'1'); location.reload(); }).catch(function(){}); }catch(e){} }
  window.addEventListener('load',function(){ setTimeout(check,1500); });
@@ -1400,7 +1400,7 @@ function bookHtml(id){
   h+=steps(1);
   if(!BK.artist){
    h+=`<h2 class="bkh">${id?'Siapa yang mengerjakan kukumu?':"Who's doing your nails?"}</h2><div class="bkpick">`+
-    S.artists.map(a=>`<button class="bkopt bkart" data-bkartist="${a.id}">${avatar(teamPhoto(a.photo),a.name,46)}<span><b>${esc(a.tier==='owner'?'Gisel (Owner)':a.name)}</b><small>${a.tier==='owner'?'By NG':a.tier==='senior'?'Senior team':'Junior team'}</small></span><em class="bkdp">${BK.full&&BK.full[a.id]?(id?'Penuh':'Fully booked'):'DP '+rp(S.dp[a.tier])}</em></button>`).join('')+`</div>`+(BK.full&&S.artists.some(a=>BK.full[a.id])?`<p class="note" style="margin-top:10px;font-size:11px">${id?'Nail artist yang penuh tetap bisa dipilih untuk daftar tunggu atau pengingat bulan depan.':'You can still pick a fully booked nail artist to join the waiting list or get a reminder for next month.'}</p>`:'');
+    S.artists.map(a=>`<button class="bkopt bkart" data-bkartist="${a.id}">${avatar(teamPhoto(a.photo),a.name,46)}<span><b>${esc(a.tier==='owner'?'Gisel (Owner)':a.name)}</b><small>${a.tier==='owner'?'By NG':a.tier==='senior'?'Senior team':'Junior team'}</small></span><em class="bkdp">${BK.full&&BK.full[a.id]?(id?'Penuh':'Fully booked'):'DP '+rp(S.dp[a.tier])}</em></button>`).join('')+`</div>`+(BK.full&&S.artists.some(a=>BK.full[a.id])?bkFullHelp(id):'');
    if(!BK.full) bkCheckFull();
    return h;
   }
@@ -1497,6 +1497,18 @@ async function bkCheckFull(){
   BK.full[a.id]=!r.data.days.some(d=>!d.late&&d.slots.some(x=>x.state==='ok')); }));
  if(!WL){ const w=await sb.rpc('ngd_client_waitlist_status'); WL=Array.isArray(w.data)?w.data:[]; }
  if(SUB==='book'&&BK.step===2) renderAcct();
+}
+function bkFullHelp(id){
+ const S=BK.setup, full=S.artists.filter(a=>BK.full[a.id]), nm=a=>a.tier==='owner'?'Gisel':a.name;
+ const on=(a,k)=>(WL||[]).some(w=>w.artist_id===a.id&&w.kind===k);
+ return `<div class="bkhelp">
+  <div class="bkhelp-t">${full.length===S.artists.length?(id?'Semua nail artist sudah penuh':'All nail artists are fully booked'):(id?`${full.map(nm).join(' & ')} sudah penuh`:`${full.map(nm).join(' & ')} ${full.length>1?'are':'is'} fully booked`)}</div>
+  <p class="note" style="text-align:center;margin:4px 0 10px;font-size:11.5px">${id?'Mau dikabari? Tulis request-mu (opsional), lalu pilih.':'Want us to let you know? Add a request (optional), then choose.'}</p>
+  <textarea id="wlNote" maxlength="500" style="min-height:52px" placeholder="${id?'Request kamu (opsional), mis. hari Sabtu pagi':'Your request (optional), e.g. any Saturday morning'}">${esc(BK.wlNote||'')}</textarea>
+  ${full.map(a=>`${full.length>1?`<div class="bklbl" style="margin-top:14px">${esc(nm(a))}</div>`:''}
+   <button class="bkwl${on(a,'cancel')?' on':''}" data-wl="cancel" data-wlartist="${a.id}"><b>${on(a,'cancel')?'✓ ':''}${id?`Masuk daftar tunggu ${esc(nm(a))}`:`Join ${esc(nm(a))}'s waiting list`}</b><small>${on(a,'cancel')?(id?'Sudah masuk daftar tunggu':"You're on the waiting list"):(id?'Kami kabari lewat DM kalau ada yang cancel':"We'll DM you if someone cancels")}</small></button>
+   <button class="bkwl${on(a,'next_month')?' on':''}" data-wl="next_month" data-wlartist="${a.id}"><b>${on(a,'next_month')?'✓ ':''}${id?`Ingatkan saat jadwal ${nextMonthName(id)} dibuka`:`Remind me when ${nextMonthName(id)} slots open`}</b><small>${on(a,'next_month')?(id?'Kami akan ingatkan kamu':"We'll remind you"):(id?'Kami tag kamu di Instagram':"We'll tag you on Instagram")}</small></button>`).join('')}
+ </div>`;
 }
 function nextMonthName(id){ const d=new Date(); const m=new Date(d.getFullYear(),d.getMonth()+1,1); return m.toLocaleDateString(id?'id-ID':'en-GB',{month:'long'}); }
 function bkHelpHtml(id,noneFree){
@@ -1798,9 +1810,10 @@ document.addEventListener('click',async e=>{
  const sw=e.target.closest('[data-bkswitch]'); if(sw){const na=BK.setup.artists.find(a=>a.id===sw.dataset.bkswitch); if(!na)return; BK.svc=BK.svc.filter(k=>{const v=BK.setup.services.find(x=>x.key===k);return v&&v.min[na.tier]!=null}); BK.artist=na; BK.time=null;
    const hasBase=BK.svc.some(k=>(BK.setup.services.find(x=>x.key===k)||{}).group==='base'); if(hasBase){BK.step=3;bkLoadAvail();} else {BK.step=2;renderAcct();} window.scrollTo(0,0); return}
  const wl=e.target.closest('[data-wl]'); if(wl){const id=L==='id', k=wl.dataset.wl, n=$('#wlNote'); if(n)BK.wlNote=n.value;
-   const ex=(WL||[]).find(w=>w.artist_id===BK.artist.id&&w.kind===k);
+   const art=wl.dataset.wlartist?BK.setup.artists.find(a=>a.id===wl.dataset.wlartist):BK.artist; if(!art)return;
+   const ex=(WL||[]).find(w=>w.artist_id===art.id&&w.kind===k);
    const S=BK.setup, sum=BK.svc.map(x=>S.services.find(y=>y.key===x)).filter(Boolean).map(v=>svcName(v,false)).join(' + ');
-   const r=ex?await sb.rpc('ngd_client_waitlist_cancel',{p_id:ex.id}):await sb.rpc('ngd_client_waitlist',{p_artist:BK.artist.id,p_kind:k,p_summary:sum,p_note:BK.wlNote||null});
+   const r=ex?await sb.rpc('ngd_client_waitlist_cancel',{p_id:ex.id}):await sb.rpc('ngd_client_waitlist',{p_artist:art.id,p_kind:k,p_summary:sum,p_note:BK.wlNote||null});
    if(r.error)return toast(r.error.message); WL=Array.isArray(r.data)?r.data:[]; renderAcct();
    if(!ex) toast(k==='cancel'?(id?'Siap ♡ Kami kabari kalau ada yang cancel.':"Done ♡ We'll let you know if someone cancels."):(id?`Siap ♡ Kami ingatkan saat jadwal ${nextMonthName(true)} dibuka.`:`Done ♡ We'll remind you when ${nextMonthName(false)} opens.`));
    return}
