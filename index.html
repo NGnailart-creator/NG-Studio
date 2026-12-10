@@ -509,6 +509,18 @@ body:not(.logged) #nfab{display:none}
 .stv-cap b{font:400 30px 'Abhaya Libre',Georgia,serif;line-height:1}.stv-cap small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.9}
 .stv-prev,.stv-next{position:absolute;top:0;bottom:0;border:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}.stv-prev{left:0;width:35%}.stv-next{right:0;width:65%}
 .stv-bot{display:flex;gap:10px;align-items:center}
+#bdPop{position:fixed;inset:0;z-index:9992;display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;transition:opacity .2s}#bdPop.on{opacity:1}
+.bdp-bg{position:absolute;inset:0;background:rgba(17,17,17,.4)}
+.bdp{position:relative;width:100%;max-width:320px;background:var(--cream);color:var(--ink);border-radius:24px;padding:24px 22px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;animation:bdpin .35s cubic-bezier(.3,1.3,.5,1)}@keyframes bdpin{from{transform:scale(.85);opacity:0}}
+.bdp-ic{width:56px;height:56px;border-radius:50%;background:var(--white);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:26px}
+.bdp h4{font:400 24px 'Abhaya Libre',Georgia,serif;margin:2px 0 0}.bdp p{font-size:12.5px;color:var(--muted);margin:0;line-height:1.5}
+.bdp input{width:100%;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--white);padding:0 14px;font:400 14px Montserrat,sans-serif;color:var(--ink);margin-top:6px}
+.bdp small{font-size:10.5px;color:var(--muted);margin-top:-4px}
+.bdp-later{border:0;background:transparent;color:var(--muted);font:400 12px Montserrat,sans-serif;padding:8px;cursor:pointer}
+.stv-look{position:absolute;right:14px;bottom:18px;z-index:2;display:flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:rgba(17,17,17,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;font:400 11px Montserrat,sans-serif;letter-spacing:.06em;cursor:pointer;animation:stvlk .5s ease-out}
+.stv-look:active{transform:scale(.95)}@keyframes stvlk{from{opacity:0;transform:translateY(6px)}}
+.stv-lk{display:flex;flex-direction:column;gap:6px}.stv-lk span{font-size:9px;letter-spacing:.3em;color:var(--muted);text-transform:uppercase}
+.stv-lk div{display:flex;flex-wrap:wrap;gap:6px}.stv-lk i{font-style:normal;font-size:12px;padding:7px 12px;border-radius:999px;background:var(--white);border:1px solid var(--line);color:var(--ink)}
 .stv-send{flex:1;height:50px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;font:300 13px Montserrat,sans-serif;text-align:left;padding:0 20px;cursor:pointer}
 .stv-book{width:50px;height:50px;border-radius:50%;border:0;background:var(--cream);color:#111;display:flex;align-items:center;justify-content:center;cursor:pointer}.stv-book svg{width:18px;height:18px}
 .stv-sheet{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;z-index:2}
@@ -1469,7 +1481,6 @@ function acctPart(SUB,id,unread,visits){
   <p class="progress">${id?'Total kunjungan: ':'Total visits: '}<b style="font-weight:500">${visits}</b></p>
   ${(ME.saved_rewards||[]).filter(r=>r.use_by>visits).map(r=>{const t=TIERS.find(x=>x[0]===r.cycle);return `<div class="info" style="text-align:center;margin-bottom:10px">🎁 ${id?`Hadiah tersimpan: <b>Kunjungan ${r.cycle}</b>${t?' — '+t[1].id:''}<br><span style="font-size:11px;color:var(--muted)">Bisa dipakai sampai kunjungan ke-${r.use_by}. Satu hadiah per kunjungan.</span>`:`Saved reward: <b>Visit ${r.cycle}</b>${t?' — '+t[1].en:''}<br><span style="font-size:11px;color:var(--muted)">Use it by visit ${r.use_by}. One reward per visit.</span>`}</div>`}).join('')}
   ${next?`<div class="info" style="text-align:center">${id?`${next[0]-v10} kunjungan lagi menuju <b>Kunjungan ${next[0]}</b>: ${next[1].id}`:`${next[0]-v10} more visit(s) to <b>Visit ${next[0]}</b>: ${next[1].en}`}</div>`:''}
-  ${ME.birthday?'':`<div class="info" style="margin-top:14px">🎂 ${id?'Isi tanggal ulang tahunmu untuk mendapat hadiah ulang tahun dari kami:':'Add your birthday to receive a birthday gift from us:'}<div class="row" style="gap:8px;margin-top:8px;border:0;padding:0"><input type="date" id="bdayIn" style="flex:1;font:400 13px Montserrat,sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--white)"><button class="btn" id="bdaySave">${id?'Simpan':'Save'}</button></div><p class="note" style="margin-top:6px">${id?'Hanya bisa diisi sekali.':'This can only be set once.'}</p></div>`}
   <!--TIERS--><div class="tiers">${TIERS.map(([n,d])=>`<div class="row"><span class="n"><b>${id?'Kunjungan':'Visit'} ${n}</b>${n<=v10?`<br><i style="font-size:10px;color:var(--muted)">${id?'sudah tercapai':'reached'}</i>`:''}</span><span class="p" style="white-space:normal;max-width:58%">${d[L]}</span></div>`).join('')}</div></div>`;
   const ACH=[['ig_follow',{id:'Follow & tag kami di Instagram',en:'Following and tagging us on Instagram'}],['share_look',{id:'Membagikan nail look & pengalamanmu',en:'Sharing your nail looks and experience with us'}],['google_review',{id:'Review dengan foto di Google',en:'Leaving a thoughtful review with photos on Google'}],['referral',{id:'Mereferensikan kami ke teman',en:'Referring us to a friend who would love our work'}],['new_design',{id:'Mencoba desain atau koleksi baru kami',en:'Trying our new designs or collections'}]];
   const A=ME.achievements||{};
@@ -1903,7 +1914,24 @@ function openSheet(k){ SHEET=k; let el=$('#acctSheet'); const [t,h]=sheetHtml(k)
  if(!el){ el=document.createElement('div'); el.id='acctSheet'; el.className='sheet'; document.body.appendChild(el); requestAnimationFrame(()=>el.classList.add('on')); }
  el.innerHTML=`<div class="sb"><div class="sh"><b>${t}</b><button class="ibtn" data-sclose aria-label="Close">✕</button></div><div class="sc">${h}</div></div>`; }
 function closeSheet(){ SHEET=null; const el=$('#acctSheet'); if(!el)return; el.classList.remove('on'); setTimeout(()=>el.remove(),250); }
-const _renderAcct1=renderAcct; renderAcct=function(){ _renderAcct1(); if(SHEET&&LOGGED){ const sc=$('#acctSheet .sc'), st=sc?sc.scrollTop:0; openSheet(SHEET); const n=$('#acctSheet .sc'); if(n) n.scrollTop=st; } };
+// birthday: a small one-time pop-up instead of a box on the loyalty card; gone for good once the birthday is saved
+function bdayPop(){
+ if(!LOGGED||!ME||ME.birthday||(PROFILE&&PROFILE.birthday)||$('#bdPop')||window._bdShown)return;
+ try{ if(+localStorage.getItem('ngBdayLater')>Date.now())return; }catch(_){}
+ window._bdShown=1; const id=L==='id', d=document.createElement('div'); d.id='bdPop';
+ d.innerHTML=`<div class="bdp-bg" data-bdlater></div><div class="bdp"><div class="bdp-ic">🎂</div><h4>${id?'Kapan ulang tahunmu?':'When is your birthday?'}</h4>
+  <p>${id?'Kami mau kasih hadiah kecil di hari spesialmu ♡':'We would love to send you a little treat on your special day ♡'}</p>
+  <input type="date" id="bdpIn"><small>${id?'Hanya bisa diisi sekali.':'This can only be set once.'}</small>
+  <button class="btn" data-bdsave style="width:100%;padding:14px">${id?'Simpan':'Save'}</button><button class="bdp-later" data-bdlater>${id?'Nanti saja':'Maybe later'}</button></div>`;
+ document.body.appendChild(d); requestAnimationFrame(()=>d.classList.add('on'));
+ d.addEventListener('click',async e=>{
+  if(e.target.closest('[data-bdlater]')){ try{ localStorage.setItem('ngBdayLater',String(Date.now()+3*864e5)); }catch(_){} d.classList.remove('on'); setTimeout(()=>d.remove(),200); return; }
+  const b=e.target.closest('[data-bdsave]'); if(!b)return; const v=$('#bdpIn').value; if(!v)return toast(id?'Pilih tanggalnya dulu':'Pick the date first');
+  b.disabled=true; const r=await sb.rpc('ngd_client_set_birthday',{p_date:v}); b.disabled=false; if(r.error)return toast(r.error.message);
+  ME.birthday=v; if(PROFILE)PROFILE.birthday=v; d.classList.remove('on'); setTimeout(()=>d.remove(),200); toast(id?'Ulang tahun tersimpan 🎂':'Birthday saved 🎂'); renderAcct();
+ });
+}
+const _renderAcct1=renderAcct; renderAcct=function(){ _renderAcct1(); if(VIEW==='account') setTimeout(bdayPop,900); if(SHEET&&LOGGED){ const sc=$('#acctSheet .sc'), st=sc?sc.scrollTop:0; openSheet(SHEET); const n=$('#acctSheet .sc'); if(n) n.scrollTop=st; } };
 document.addEventListener('click',e=>{
  const m=e.target.closest('[data-msheet]'); if(m){ openSheet(m.dataset.msheet); return; }
  if(e.target.closest('[data-sclose]')||e.target.id==='acctSheet'){ closeSheet(); return; }
@@ -2108,6 +2136,7 @@ async function drawStory(){
  ov.innerHTML=`<div class="stv-bars">${G.items.map((x,k)=>`<span><i class="${k<STV.i?'full':''}"></i></span>`).join('')}</div>
   <div class="stv-top"><span class="stv-av">${esc(G.artist[0])}</span><span class="stv-who"><b>${esc(G.artist)}</b><small>${ago(it.at)}</small></span><button class="stv-x" data-stx aria-label="${id?'Tutup':'Close'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
   <div class="stv-ph"><div class="stv-load"></div><img alt="" id="stvImg"><div class="stv-cap"><b>${esc(it.initials||'')}</b><small>${id?'Nail art oleh ':'Nail art by '}${esc(G.artist)}</small></div>
+   ${(it.look||[]).length?`<button class="stv-look" data-stlook>✦ ${id?'Lihat detailnya':'See the details'}</button>`:''}
    <button class="stv-prev" data-stp aria-label="${id?'Sebelumnya':'Previous'}"></button><button class="stv-next" data-stn aria-label="${id?'Berikutnya':'Next'}"></button></div>
   <div class="stv-bot"><button class="stv-send" data-stsend>${id?'Kirim ke studio…':'Send to studio…'}</button><button class="stv-book" data-stbook aria-label="Booking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button></div>`;
  const want=it.id, u=await storyUrl(it.photo); if(!STV||STV.gs[STV.g].items[STV.i].id!==want)return;
@@ -2127,6 +2156,14 @@ function bindStory(ov){
   if(e.target.closest('[data-stn]')) return storyStep(1);
   if(e.target.closest('[data-stp]')) return storyStep(-1);
   if(e.target.closest('[data-stbook]')){ closeStory(); SUB='book'; show('account'); renderAcct(); window.scrollTo(0,0); return; }
+  if(e.target.closest('[data-stlook]')){ clearTimeout(window._stT); const id=L==='id', it=STV.gs[STV.g].items[STV.i];
+   const GN={Base:id?'Dasar':'Base',Design:id?'Desain':'Design','Omakase Design':id?'Desain':'Design','Add-On':'Add-on'}, groups=[];
+   (it.look||[]).forEach(x=>{ const n=GN[x.k]||(id?'Lainnya':'Extras'), lab=x.k==='Omakase Design'?'Omakase · '+x.l:x.l; let g=groups.find(y=>y.n===n); if(!g)groups.push(g={n,l:[]}); if(!g.l.includes(lab))g.l.push(lab); });
+   const sh=document.createElement('div'); sh.className='stv-sheet';
+   sh.innerHTML=`<button class="stv-shbg" data-stshx aria-label="${id?'Tutup':'Close'}"></button><div class="stv-shb"><h4>${esc(it.title||(id?'Set ini':'This set'))}</h4><small>${id?'Yang dipakai di set ini':'What went into this set'} · ${esc(it.initials||'')}</small>
+    ${groups.map(g=>`<div class="stv-lk"><span>${esc(g.n)}</span><div>${g.l.map(l=>`<i>${esc(l)}</i>`).join('')}</div></div>`).join('')}
+    <button class="btn" data-stbook style="width:100%;padding:15px;margin-top:4px">${id?'Booking look ini':'Book this look'}</button></div>`;
+   ov.appendChild(sh); return; }
   if(e.target.closest('[data-stsend]')){ clearTimeout(window._stT); const id=L==='id', sh=document.createElement('div'); sh.className='stv-sheet';
    sh.innerHTML=`<button class="stv-shbg" data-stshx aria-label="${id?'Tutup':'Close'}"></button><div class="stv-shb"><h4>${id?'Kirim ke studio':'Send to studio'}</h4><small>${id?'Disimpan untuk kunjunganmu berikutnya':'Kept for your next visit'}</small>
     <div class="stv-chips"><button class="on" data-stchip>${id?'Aku mau ini next time':'I want this next time'}</button><button data-stchip>${id?'Warna lain?':'Other colour?'}</button></div>
