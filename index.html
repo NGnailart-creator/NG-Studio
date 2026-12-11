@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <script>
 /* new version check: when a newer website is live, reload once so clients never get stuck on an old copy */
-(function(){ var B='20261210180231';
+(function(){ var B='20261211155820';
  function check(){ try{ fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
   var m=t.match(/var B='(\d{14})'/); if(!m||m[1]===B)return; var k='ngReloaded-'+m[1]; if(sessionStorage.getItem(k))return; sessionStorage.setItem(k,'1'); location.reload(); }).catch(function(){}); }catch(e){} }
  window.addEventListener('load',function(){ setTimeout(check,1500); });
@@ -612,8 +612,12 @@ body.bkflow #nfab{display:none}
 .bkhelp-t{font:600 20px 'Abhaya Libre',serif;text-align:center}
 .bkwl{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;margin-top:8px;border:1.5px solid var(--line);background:var(--white);border-radius:14px;padding:12px 14px;font:500 12.5px Montserrat,sans-serif;color:var(--ink);cursor:pointer}
 .bkwl small{font-weight:400;font-size:10.5px;color:var(--muted)}.bkwl.on{border-color:var(--ink);background:var(--ink);color:var(--cream)}.bkwl.on small{color:#d9d2cb}
+
+/* Christmas: warm glow (auto 11 Dec – 6 Jan, preview with ?xmas=1) */
+html.xmas .mtiles button{box-shadow:0 0 5px 1px rgba(255,214,160,.85),0 0 10px 1px rgba(255,214,160,.35);border-color:rgba(255,255,255,.95)}
+html.xmas .nfab-main{box-shadow:0 0 8px 2px rgba(255,214,160,.9),0 0 18px 4px rgba(255,204,146,.45),0 8px 20px rgba(17,17,17,.18)}
 </style>
-</head>
+<script>(function(){try{var d=new Date(),k=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();var on=(k>=20261211&&k<=20270106)||/[?&]xmas=1/.test(location.search);if(on)document.documentElement.classList.add('xmas')}catch(e){}})();</script></head>
 <body>
 <header>
   <div class="wrap top2">
