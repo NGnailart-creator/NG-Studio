@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <script>
 /* new version check: when a newer website is live, reload once so clients never get stuck on an old copy */
-(function(){ var B='20261211155820';
+(function(){ var B='20261215073530';
  function check(){ try{ fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
   var m=t.match(/var B='(\d{14})'/); if(!m||m[1]===B)return; var k='ngReloaded-'+m[1]; if(sessionStorage.getItem(k))return; sessionStorage.setItem(k,'1'); location.reload(); }).catch(function(){}); }catch(e){} }
  window.addEventListener('load',function(){ setTimeout(check,1500); });
@@ -475,6 +475,19 @@ body.logged main{padding-bottom:150px!important}
 .tsoon{position:relative;margin:30px 6px 10px;height:190px}
 .tsb1,.tsb2{position:absolute;inset:10px 8px -6px;border:1px solid var(--line);border-radius:18px;background:var(--soft);transform:rotate(3deg)}
 .tsb2{inset:5px 4px -3px;background:var(--white);transform:rotate(-2.5deg)}
+.tfhead{display:flex;align-items:flex-end;justify-content:space-between;margin:28px 2px 12px}.tfhead{gap:10px}.tfhead h3{font:400 24px 'Abhaya Libre',Georgia,serif;margin:0;letter-spacing:.04em;text-transform:none;white-space:nowrap}
+.tfseg{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--white)}.tfseg button{white-space:nowrap;border:0;background:none;padding:7px 13px;border-radius:999px;font:400 11px Montserrat,sans-serif;color:var(--muted);cursor:pointer}.tfseg button.on{background:var(--ink);color:var(--cream)}
+.tpost{background:var(--white);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:18px}
+.tph{position:relative;aspect-ratio:4/5;background:var(--soft);user-select:none;-webkit-user-select:none}.tph img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.tcredit{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.88);border-radius:999px;padding:4px 10px;font-size:10px;color:var(--ink)}
+.tpop{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;color:#fff;opacity:0;pointer-events:none;filter:drop-shadow(0 4px 14px rgba(0,0,0,.25))}.tpop.go{animation:tpop .8s ease}
+@keyframes tpop{0%{opacity:0;transform:scale(.4)}25%{opacity:1;transform:scale(1.1)}60%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+.tbar{display:flex;align-items:center;gap:10px;padding:12px 14px 4px}.tsave{width:40px;height:40px;border:0;background:none;padding:6px;cursor:pointer;color:var(--ink)}.tsave svg{width:26px;height:26px}.tsave.on{color:#b0525c}.tsave.on path{fill:#b0525c}
+.twant{margin-left:auto;height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--cream);font:400 10px Montserrat,sans-serif;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}.twant.sent{background:var(--white);color:var(--ink)}
+.tcap{margin:4px 16px 0;font-size:13px;line-height:1.6;color:var(--ink);white-space:pre-wrap}.trec{display:flex;flex-wrap:wrap;gap:6px;margin:10px 16px 0}.trec span{font-size:10px;background:var(--soft);border-radius:999px;padding:5px 10px;color:var(--ink)}
+.tby{margin:8px 16px 16px;font-size:10.5px;color:var(--muted)}
+.tempty{text-align:center;color:var(--muted);font-size:12px;line-height:1.7;padding:30px 20px;border:1px dashed var(--line);border-radius:18px}
+.twimg{display:flex;gap:12px;align-items:center}.twimg img{width:56px;height:70px;object-fit:cover;border-radius:10px}.twimg div{font-size:12px;line-height:1.5}
 .tsc{position:absolute;inset:0;border:1px solid var(--line);border-radius:18px;background:var(--white);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:22px}
 .tsc b{font:400 26px 'Abhaya Libre',Georgia,serif}.tsc small{font-size:12px;color:var(--muted);line-height:1.6;max-width:260px}
 .tsbadge{font:500 9px Montserrat,sans-serif;letter-spacing:.3em;background:var(--ink);color:var(--cream);padding:5px 12px;border-radius:999px;transform:rotate(-3deg)}
@@ -2266,7 +2279,67 @@ function trendsHtml(id){
  const circles=pc+gs.map((g,i)=>`<button class="stc${g.fresh?'':' seen'}" data-story="${i}" aria-label="${esc(g.artist)}"><span class="stcr"><span class="stci">${g.photo?`<img src="${esc(teamPhoto(g.photo))}" alt="" loading="lazy">`:esc(g.artist[0]||'N')}</span></span><span class="stcn">${esc(g.artist)}</span></button>`).join('');
  return `<div class="ghead"><h2>Trends</h2><p>${id?'Hasil terbaru dari studio.':'Fresh from the studio.'}</p></div>
   ${STORIES===null&&!pc?`<p class="note" style="text-align:center">…</p>`:(gs.length||pc)?`<div class="strow">${circles}</div>`:`<p class="note" style="text-align:center;margin-top:14px">${id?'Hasil nail art terbaru muncul di sini setelah setiap kunjungan.':'The newest sets show up here after each visit.'}</p>`}
-  <div class="tsoon"><span class="tsb1"></span><span class="tsb2"></span><div class="tsc"><span class="tsbadge">${id?'SEGERA':'SOON'}</span><b>${id?'Trend bulan ini':'Trend picks'}</b><small>${id?'Setiap bulan, look yang paling banyak dicari. Swipe untuk simpan favoritmu.':'Every month, the looks everyone asks for. Swipe to save your favourites.'}</small></div></div>`;
+  ${trendFeedHtml(id)}`;
+}
+// ---- trend picks: Instagram-like posts from the studio, save ♡, "I want this look" → chat with the nail artist
+let TRENDS=null, TF_SAVED=false;
+const TREC={builder:['Builder','Builder'],overlay:['Overlay','Overlay'],extension:['Extension','Extension'],detail:['Detail nails','Detail nails']};
+let trUrl=p=>sb.storage.from('ngd-colors').getPublicUrl(p).data.publicUrl;
+const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>';
+async function loadTrendFeed(){ if(!LOGGED)return; const r=await sb.rpc('ngd_client_trends'); TRENDS=r.error?[]:(r.data||[]); if(VIEW==='account'&&SUB==='trends') renderAcct(); }
+function trendPostHtml(t,id){
+ const recs=(t.recs||[]).filter(k=>TREC[k]);
+ return `<article class="tpost" data-tpost="${t.id}"><div class="tph" data-trph="${t.id}"><img src="${esc(trUrl(t.photo))}" alt="" loading="lazy">${t.credit?`<span class="tcredit">${esc(t.credit)}</span>`:''}<span class="tpop">${HEART.replace('fill="none"','fill="#fff"')}</span></div>
+  <div class="tbar"><button class="tsave${t.saved?' on':''}" data-trsave="${t.id}" aria-label="${id?'Simpan':'Save'}">${HEART}</button><button class="twant${t.sent?' sent':''}" data-trwant="${t.id}">${t.sent?(id?'Terkirim ♡':'Sent ♡'):(id?'Aku mau look ini':'I want this look')}</button></div>
+  ${t.caption?`<p class="tcap">${esc(t.caption)}</p>`:''}
+  ${recs.length?`<div class="trec">${recs.map(k=>`<span>${TREC[k][id?1:0]}</span>`).join('')}</div>`:''}
+  <div class="tby">${(t.artists||[]).length?(id?'Bisa dikerjakan: ':'Done by: ')+t.artists.map(a=>esc(a.name)).join(', '):(id?'Rekomendasi studio':'Studio pick')}</div></article>`;
+}
+function trendFeedHtml(id){
+ if(TRENDS===null){ loadTrendFeed(); return ''; }
+ if(!TRENDS.length) return `<div class="tsoon"><span class="tsb1"></span><span class="tsb2"></span><div class="tsc"><span class="tsbadge">${id?'SEGERA':'SOON'}</span><b>${id?'Trend bulan ini':'Trend picks'}</b><small>${id?'Setiap bulan, look yang paling banyak dicari. Simpan favoritmu ♡':'Every month, the looks everyone asks for. Save your favourites ♡'}</small></div></div>`;
+ const nS=TRENDS.filter(t=>t.saved).length, list=TF_SAVED?TRENDS.filter(t=>t.saved):TRENDS;
+ return `<div class="tfhead"><h3>${id?'Trend picks':'Trend picks'}</h3><div class="tfseg"><button class="${TF_SAVED?'':'on'}" data-tfseg="all">${id?'Semua':'All'}</button><button class="${TF_SAVED?'on':''}" data-tfseg="saved">${id?'Favorit':'Saved'} ♡ ${nS||''}</button></div></div>
+  ${list.length?list.map(t=>trendPostHtml(t,id)).join(''):`<div class="tempty">${id?'Belum ada yang disimpan.<br>Tap ♡ atau double-tap foto untuk menyimpan look favoritmu.':'Nothing saved yet.<br>Tap ♡ or double-tap a photo to save the looks you love.'}</div>`}`;
+}
+async function trendSave(tid,on,pop){
+ const t=(TRENDS||[]).find(x=>x.id===tid); if(!t)return; if(t.saved===on){ if(pop)trendPop(tid); return; }
+ t.saved=on; trendPaint(tid); if(pop&&on)trendPop(tid);
+ const r=await sb.rpc('ngd_client_trend_save',{p_trend:tid,p_on:on}); if(r.error){ t.saved=!on; trendPaint(tid); toast(r.error.message); }
+}
+function trendPop(tid){ const el=document.querySelector(`[data-trph="${tid}"] .tpop`); if(!el)return; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); }
+function trendPaint(tid){
+ const t=(TRENDS||[]).find(x=>x.id===tid), b=document.querySelector(`[data-trsave="${tid}"]`); if(b&&t) b.classList.toggle('on',!!t.saved);
+ const sb2=document.querySelector('[data-tfseg="saved"]'); if(sb2) sb2.textContent=(L==='id'?'Favorit':'Saved')+' ♡ '+((TRENDS||[]).filter(x=>x.saved).length||'');
+ if(TF_SAVED&&t&&!t.saved){ const a=document.querySelector(`[data-tpost="${tid}"]`); if(a){ a.remove(); if(!document.querySelector('.tpost')) renderAcct(); } }
+}
+function trendWantSheet(tid){
+ const t=(TRENDS||[]).find(x=>x.id===tid); if(!t)return; const id=L==='id', arts=t.artists||[];
+ const ov=document.createElement('div'); ov.className='stv-sheet'; ov.style.cssText='position:fixed;z-index:200';
+ ov.innerHTML=`<button class="stv-shbg" data-twx aria-label="${id?'Tutup':'Close'}"></button><div class="stv-shb"><h4>${id?'Aku mau look ini':'I want this look'}</h4><small>${id?'Masuk ke chat-mu dengan nail artist, untuk kunjungan berikutnya':'Goes to your chat with the nail artist, for your next visit'}</small>
+  <div class="twimg"><img src="${esc(trUrl(t.photo))}" alt=""><div>${esc(t.caption||'')}</div></div>
+  ${arts.length>1?`<div class="stv-lab">${id?'KIRIM KE':'SEND TO'}</div><div class="stv-chips">${arts.map((a,i)=>`<button class="${i?'':'on'}" data-twart="${a.id}">${esc(a.name)}</button>`).join('')}</div>`:''}
+  <label class="stv-lab">${id?'TAMBAH CATATAN (OPSIONAL)':'ADD A NOTE (OPTIONAL)'}<input id="twNote" maxlength="300" placeholder="${id?'mis. warna sama tapi lebih pendek':'e.g. same look but shorter nails'}"></label>
+  <button class="btn" data-twgo style="width:100%;padding:15px">${id?'Kirim':'Send'}</button></div>`;
+ document.body.appendChild(ov);
+ ov.addEventListener('click',async e=>{
+  if(e.target.closest('[data-twx]')){ ov.remove(); return; }
+  const c=e.target.closest('[data-twart]'); if(c){ ov.querySelectorAll('[data-twart]').forEach(x=>x.classList.toggle('on',x===c)); return; }
+  const g=e.target.closest('[data-twgo]'); if(!g)return;
+  const artist=(ov.querySelector('[data-twart].on')||{}).dataset?.twart||(arts[0]||{}).id||null;
+  g.disabled=true; const r=await sb.rpc('ngd_client_trend_want',{p_trend:t.id,p_artist:artist,p_note:(($('#twNote')||{}).value||'').trim()}); g.disabled=false;
+  if(r.error){ toast(r.error.message); return; }
+  ov.remove(); t.sent=true; t.saved=true; const w=document.querySelector(`[data-trwant="${t.id}"]`); if(w){ w.classList.add('sent'); w.textContent=id?'Terkirim ♡':'Sent ♡'; } trendPaint(t.id);
+  toast(id?`Terkirim ke chat-mu dengan ${r.data} ♡`:`Sent to your chat with ${r.data} ♡`);
+ });
+}
+{ let lastTap={id:null,t:0};
+ document.addEventListener('click',e=>{
+  const sg=e.target.closest('[data-tfseg]'); if(sg){ TF_SAVED=sg.dataset.tfseg==='saved'; renderAcct(); return; }
+  const sv=e.target.closest('[data-trsave]'); if(sv){ const t=(TRENDS||[]).find(x=>x.id===sv.dataset.trsave); if(t) trendSave(t.id,!t.saved,false); return; }
+  const w=e.target.closest('[data-trwant]'); if(w){ trendWantSheet(w.dataset.trwant); return; }
+  const ph=e.target.closest('[data-trph]'); if(ph){ const now=Date.now(), id=ph.dataset.trph; if(lastTap.id===id&&now-lastTap.t<350){ lastTap={id:null,t:0}; trendSave(id,true,true); } else lastTap={id,t:now}; }
+ });
 }
 // tab bar: My Card, Booking, Trends, Today's Set
 drawTabbar=function(){
