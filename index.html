@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <script>
 /* new version check: when a newer website is live, reload once so clients never get stuck on an old copy */
-(function(){ var B='20261215073530';
+(function(){ var B='20261215074410';
  function check(){ try{ fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
   var m=t.match(/var B='(\d{14})'/); if(!m||m[1]===B)return; var k='ngReloaded-'+m[1]; if(sessionStorage.getItem(k))return; sessionStorage.setItem(k,'1'); location.reload(); }).catch(function(){}); }catch(e){} }
  window.addEventListener('load',function(){ setTimeout(check,1500); });
@@ -487,6 +487,25 @@ body.logged main{padding-bottom:150px!important}
 .tcap{margin:4px 16px 0;font-size:13px;line-height:1.6;color:var(--ink);white-space:pre-wrap}.trec{display:flex;flex-wrap:wrap;gap:6px;margin:10px 16px 0}.trec span{font-size:10px;background:var(--soft);border-radius:999px;padding:5px 10px;color:var(--ink)}
 .tby{margin:8px 16px 16px;font-size:10.5px;color:var(--muted)}
 .tempty{text-align:center;color:var(--muted);font-size:12px;line-height:1.7;padding:30px 20px;border:1px dashed var(--line);border-radius:18px}
+.tdwrap{margin-bottom:24px}.tdstack{position:relative;height:min(calc(125vw - 50px),calc(100svh - 300px),560px);margin:0 4px}
+.tdstack .tsb1,.tdstack .tsb2{inset:10px 8px -6px}.tdstack .tsb2{inset:5px 4px -3px}
+.tdcard{position:absolute;inset:0;border-radius:18px;overflow:hidden;background:var(--white);box-shadow:0 10px 26px rgba(17,17,17,.10);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;will-change:transform}
+.tdcard img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
+.tdcard:after{content:'';position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(transparent,rgba(17,17,17,.62));pointer-events:none}
+.tdbars{position:absolute;top:10px;left:12px;right:12px;display:flex;gap:4px;z-index:2}.tdbars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.45)}.tdbars i.on{background:#fff}
+.tdside{position:absolute;right:12px;bottom:84px;display:flex;flex-direction:column;gap:10px;z-index:3}.tdside button{width:44px;height:44px;border-radius:999px;border:0;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink);padding:0}.tdside svg{width:19px;height:19px}.tdside .on{color:#b0525c}.tdside .on path{fill:#b0525c}
+.tdinfo{position:absolute;left:16px;right:70px;bottom:16px;z-index:2;color:#fff;display:flex;flex-direction:column;gap:6px}.tdinfo b{font:400 20px 'Abhaya Libre',Georgia,serif;line-height:1.2}.tdinfo span{align-self:flex-start;font-size:10px;background:rgba(255,255,255,.22);border-radius:999px;padding:3px 9px}
+.tdst{position:absolute;top:28px;z-index:4;font:500 12px Montserrat,sans-serif;letter-spacing:.25em;padding:8px 14px;border-radius:999px;opacity:0;pointer-events:none}.tdst.like{left:16px;background:#b0525c;color:#fff;transform:rotate(-8deg)}.tdst.nope{right:16px;background:#fff;color:var(--ink);transform:rotate(8deg)}
+.tdhint{position:absolute;left:50%;top:45%;margin-left:-22px;width:44px;height:44px;border-radius:999px;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;z-index:4;pointer-events:none;animation:tdhint 2.2s ease-in-out 3}
+@keyframes tdhint{0%,100%{transform:translateX(-18px) rotate(-8deg);opacity:0}20%,70%{opacity:1}50%{transform:translateX(22px) rotate(8deg)}}
+.tdmeta{margin:16px 6px 0;display:flex;flex-direction:column;gap:8px}.tdmeta .trec{margin:0}.tdmeta .tby{margin:0}
+.tdbtns{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:16px}.tdbtns button{border-radius:999px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.tdno{width:56px;height:56px;border:1px solid var(--line);background:var(--white);color:var(--muted)}.tdyes{width:66px;height:66px;border:0;background:var(--ink);color:#fff}.tdbtns svg{width:24px;height:24px}
+.tdend{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:26px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.tdend small{font-size:9px;letter-spacing:.3em;color:var(--muted)}.tdend b{font:400 24px 'Abhaya Libre',Georgia,serif}.tdend p{margin:0;font-size:12px;color:var(--muted);line-height:1.6}
+.tdthumbs{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.tdthumbs img{width:62px;height:78px;object-fit:cover;border-radius:10px}
+.tdend .btn{width:100%}.tdagain{width:48px;height:48px;border-radius:999px;border:1px solid var(--line);background:var(--white);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.tdcard.tdbump .tdside [data-tdlike]{animation:tdbump .4s}@keyframes tdbump{40%{transform:scale(1.25) rotate(-6deg)}}
 .twimg{display:flex;gap:12px;align-items:center}.twimg img{width:56px;height:70px;object-fit:cover;border-radius:10px}.twimg div{font-size:12px;line-height:1.5}
 .tsc{position:absolute;inset:0;border:1px solid var(--line);border-radius:18px;background:var(--white);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:22px}
 .tsc b{font:400 26px 'Abhaya Libre',Georgia,serif}.tsc small{font-size:12px;color:var(--muted);line-height:1.6;max-width:260px}
@@ -2283,7 +2302,7 @@ function trendsHtml(id){
 }
 // ---- trend picks: Instagram-like posts from the studio, save ♡, "I want this look" → chat with the nail artist
 let TRENDS=null, TF_SAVED=false;
-const TREC={builder:['Builder','Builder'],overlay:['Overlay','Overlay'],extension:['Extension','Extension'],detail:['Detail nails','Detail nails']};
+const TREC={overlay:['Overlay','Overlay'],real:['Real nails','Kuku asli'],extension:['Extension','Extension'],press_on:['Press on','Press on']};
 let trUrl=p=>sb.storage.from('ngd-colors').getPublicUrl(p).data.publicUrl;
 const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>';
 async function loadTrendFeed(){ if(!LOGGED)return; const r=await sb.rpc('ngd_client_trends'); TRENDS=r.error?[]:(r.data||[]); if(VIEW==='account'&&SUB==='trends') renderAcct(); }
@@ -2299,15 +2318,15 @@ function trendFeedHtml(id){
  if(TRENDS===null){ loadTrendFeed(); return ''; }
  if(!TRENDS.length) return `<div class="tsoon"><span class="tsb1"></span><span class="tsb2"></span><div class="tsc"><span class="tsbadge">${id?'SEGERA':'SOON'}</span><b>${id?'Trend bulan ini':'Trend picks'}</b><small>${id?'Setiap bulan, look yang paling banyak dicari. Simpan favoritmu ♡':'Every month, the looks everyone asks for. Save your favourites ♡'}</small></div></div>`;
  const nS=TRENDS.filter(t=>t.saved).length, list=TF_SAVED?TRENDS.filter(t=>t.saved):TRENDS;
- return `<div class="tfhead"><h3>${id?'Trend picks':'Trend picks'}</h3><div class="tfseg"><button class="${TF_SAVED?'':'on'}" data-tfseg="all">${id?'Semua':'All'}</button><button class="${TF_SAVED?'on':''}" data-tfseg="saved">${id?'Favorit':'Saved'} ♡ ${nS||''}</button></div></div>
-  ${list.length?list.map(t=>trendPostHtml(t,id)).join(''):`<div class="tempty">${id?'Belum ada yang disimpan.<br>Tap ♡ atau double-tap foto untuk menyimpan look favoritmu.':'Nothing saved yet.<br>Tap ♡ or double-tap a photo to save the looks you love.'}</div>`}`;
+ return `<div class="tfhead"><h3>${id?'Trend picks':'Trend picks'}</h3><div class="tfseg"><button class="${TF_SAVED?'':'on'}" data-tfseg="all">${id?'Swipe':'Swipe'}</button><button class="${TF_SAVED?'on':''}" data-tfseg="saved">${id?'Favorit':'Saved'} ♡ ${nS||''}</button></div></div>
+  ${!TF_SAVED?`<div class="tdwrap">${deckInner(id)}</div>`:list.length?list.map(t=>trendPostHtml(t,id)).join(''):`<div class="tempty">${id?'Belum ada yang disimpan.<br>Tap ♡ atau double-tap foto untuk menyimpan look favoritmu.':'Nothing saved yet.<br>Tap ♡ or double-tap a photo to save the looks you love.'}</div>`}`;
 }
 async function trendSave(tid,on,pop){
  const t=(TRENDS||[]).find(x=>x.id===tid); if(!t)return; if(t.saved===on){ if(pop)trendPop(tid); return; }
  t.saved=on; trendPaint(tid); if(pop&&on)trendPop(tid);
  const r=await sb.rpc('ngd_client_trend_save',{p_trend:tid,p_on:on}); if(r.error){ t.saved=!on; trendPaint(tid); toast(r.error.message); }
 }
-function trendPop(tid){ const el=document.querySelector(`[data-trph="${tid}"] .tpop`); if(!el)return; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); }
+function trendPop(tid){ const el=document.querySelector(`[data-trph="${tid}"] .tpop`)||document.querySelector(`#tdCard[data-tdid="${tid}"] .tpop`); if(!el)return; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); }
 function trendPaint(tid){
  const t=(TRENDS||[]).find(x=>x.id===tid), b=document.querySelector(`[data-trsave="${tid}"]`); if(b&&t) b.classList.toggle('on',!!t.saved);
  const sb2=document.querySelector('[data-tfseg="saved"]'); if(sb2) sb2.textContent=(L==='id'?'Favorit':'Saved')+' ♡ '+((TRENDS||[]).filter(x=>x.saved).length||'');
@@ -2329,8 +2348,64 @@ function trendWantSheet(tid){
   const artist=(ov.querySelector('[data-twart].on')||{}).dataset?.twart||(arts[0]||{}).id||null;
   g.disabled=true; const r=await sb.rpc('ngd_client_trend_want',{p_trend:t.id,p_artist:artist,p_note:(($('#twNote')||{}).value||'').trim()}); g.disabled=false;
   if(r.error){ toast(r.error.message); return; }
-  ov.remove(); t.sent=true; t.saved=true; const w=document.querySelector(`[data-trwant="${t.id}"]`); if(w){ w.classList.add('sent'); w.textContent=id?'Terkirim ♡':'Sent ♡'; } trendPaint(t.id);
+  ov.remove(); t.sent=true; t.saved=true; const w=document.querySelector(`.twant[data-trwant="${t.id}"]`); if(w){ w.classList.add('sent'); w.textContent=id?'Terkirim ♡':'Sent ♡'; } trendPaint(t.id);
   toast(id?`Terkirim ke chat-mu dengan ${r.data} ♡`:`Sent to your chat with ${r.data} ♡`);
+ });
+}
+
+// ---- swipe deck: right = save ♡, left = skip; remembers what was swiped on this phone
+function tdSwiped(){ try{ return new Set(JSON.parse(localStorage.getItem('ngTrSwiped')||'[]')); }catch(_){ return new Set(); } }
+function tdMark(tid){ const s=tdSwiped(); s.add(tid); try{ localStorage.setItem('ngTrSwiped',JSON.stringify([...s].slice(-300))); }catch(_){} }
+const ICAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>';
+const ISEND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>';
+const IX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+function deckInner(id){
+ const sw=tdSwiped(), all=TRENDS||[], left=all.filter(t=>!sw.has(t.id));
+ if(!left.length){ const sv=all.filter(t=>t.saved);
+  return `<div class="tdend"><small>${id?'GAYA KUKUMU':'YOUR NAIL STYLE'}</small>
+   ${sv.length?`<div class="tdthumbs">${sv.slice(0,6).map(t=>`<img src="${esc(trUrl(t.photo))}" alt="">`).join('')}</div><b>${id?`${sv.length} look tersimpan`:`${sv.length} saved look${sv.length>1?'s':''}`}</b><p>${id?'Kirim "Aku mau look ini" ke nail artist, atau langsung booking.':'Send "I want this look" to your nail artist, or book right away.'}</p>
+   <button class="btn" data-tfseg="saved">${id?'Lihat favoritku ♡':'See my saved looks ♡'}</button>`:`<b>${id?'Sudah semua ✦':'All caught up ✦'}</b><p>${id?'Belum ada yang disimpan. Look baru muncul di sini setiap bulan.':'Nothing saved yet. New looks show up here every month.'}</p>`}
+   <button class="btn" data-tdbook style="background:var(--white);color:var(--ink)">${id?'Booking':'Book my look'}</button>
+   <button class="tdagain" data-tdagain aria-label="${id?'Swipe lagi':'Swipe again'}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4"/></svg></button></div>`; }
+ const t=left[0], pos=all.length-left.length, recs=(t.recs||[]).filter(k=>TREC[k]);
+ let hint=false; try{ hint=!localStorage.getItem('ngTrHint'); }catch(_){}
+ return `<div class="tdstack"><span class="tsb1"></span><span class="tsb2"></span>
+  <div class="tdcard" id="tdCard" data-tdid="${t.id}"><img src="${esc(trUrl(t.photo))}" alt="">
+   <div class="tdbars">${all.map((_,i)=>`<i class="${i<=pos?'on':''}"></i>`).join('')}</div>
+   <div class="tdside"><button data-tdlike class="${t.saved?'on':''}" aria-label="${id?'Simpan':'Save'}">${HEART}</button><button data-tdbook aria-label="Booking">${ICAL}</button><button data-trwant="${t.id}" aria-label="${id?'Aku mau look ini':'I want this look'}">${ISEND}</button></div>
+   <div class="tdinfo">${t.caption?`<b>${esc(t.caption)}</b>`:''}${t.credit?`<span>${esc(t.credit)}</span>`:''}</div>
+   <span class="tdst like">${id?'SIMPAN ♡':'SAVE ♡'}</span><span class="tdst nope">${id?'LEWATI':'SKIP'}</span>
+   ${hint?`<span class="tdhint"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L4 15.5a1.6 1.6 0 0 1 2.4-2L9 15.5"/></svg></span>`:''}
+   <span class="tpop">${HEART.replace('fill="none"','fill="#fff"')}</span></div></div>
+  <div class="tdmeta">${recs.length?`<div class="trec">${recs.map(k=>`<span>${TREC[k][id?1:0]}</span>`).join('')}</div>`:''}<div class="tby">${(t.artists||[]).length?(id?'Bisa dikerjakan: ':'Done by: ')+t.artists.map(a=>esc(a.name)).join(', '):(id?'Rekomendasi studio':'Studio pick')}</div></div>
+  <div class="tdbtns"><button class="tdno" data-tdskip aria-label="${id?'Lewati':'Skip'}">${IX}</button><button class="tdyes" data-tdlike aria-label="${id?'Simpan':'Save'}">${HEART}</button></div>`;
+}
+function tdRedraw(){ const w=document.querySelector('.tdwrap'); if(w) w.innerHTML=deckInner(L==='id'); }
+function tdGo(dir){
+ const c=document.getElementById('tdCard'); if(!c||c.dataset.busy)return; c.dataset.busy='1'; const tid=c.dataset.tdid;
+ try{ localStorage.setItem('ngTrHint','1'); }catch(_){}
+ if(dir>0){ trendSave(tid,true,true); }
+ c.style.transition='transform .32s ease, opacity .32s'; c.style.transform=`translateX(${dir*130}%) rotate(${dir*14}deg)`; c.style.opacity='.4';
+ const st=c.querySelector(dir>0?'.tdst.like':'.tdst.nope'); if(st) st.style.opacity=1;
+ setTimeout(()=>{ tdMark(tid); tdRedraw(); }, dir>0?420:300);
+}
+{ let D=null;
+ document.addEventListener('pointerdown',e=>{ const c=e.target.closest('#tdCard'); if(!c||e.target.closest('button'))return; D={c,x:e.clientX,y:e.clientY,dx:0,on:false}; });
+ document.addEventListener('pointermove',e=>{ if(!D)return; const dx=e.clientX-D.x, dy=e.clientY-D.y;
+  if(!D.on){ if(Math.abs(dx)<8)return; if(Math.abs(dy)>Math.abs(dx)){ D=null; return; } D.on=true; D.c.style.transition='none'; try{ D.c.setPointerCapture(e.pointerId); }catch(_){} }
+  D.dx=dx; D.c.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;
+  const k=Math.min(1,Math.abs(dx)/90); D.c.querySelector('.tdst.like').style.opacity=dx>0?k:0; D.c.querySelector('.tdst.nope').style.opacity=dx<0?k:0; });
+ const end=()=>{ if(!D)return; const d=D; D=null; if(!d.on)return;
+  if(Math.abs(d.dx)>90) tdGo(d.dx>0?1:-1);
+  else { d.c.style.transition='transform .25s cubic-bezier(.3,1.4,.5,1)'; d.c.style.transform=''; d.c.querySelectorAll('.tdst').forEach(x=>x.style.opacity=0); } };
+ document.addEventListener('pointerup',end); document.addEventListener('pointercancel',end);
+ let lt={id:null,t:0};
+ document.addEventListener('click',e=>{
+  if(e.target.closest('[data-tdskip]')){ tdGo(-1); return; }
+  const lk=e.target.closest('[data-tdlike]'); if(lk){ const c=document.getElementById('tdCard'); if(c){ const t=(TRENDS||[]).find(x=>x.id===c.dataset.tdid); if(t&&t.saved&&lk.closest('.tdside')){ trendSave(t.id,false,false); lk.classList.remove('on'); return; } tdGo(1); } return; }
+  if(e.target.closest('[data-tdbook]')){ SUB='book'; renderAcct(); window.scrollTo(0,0); return; }
+  if(e.target.closest('[data-tdagain]')){ try{ localStorage.removeItem('ngTrSwiped'); }catch(_){} tdRedraw(); return; }
+  const c=e.target.closest('#tdCard'); if(c&&!e.target.closest('button')){ const now=Date.now(); if(lt.id===c.dataset.tdid&&now-lt.t<350){ lt={id:null,t:0}; tdGo(1); } else lt={id:c.dataset.tdid,t:now}; }
  });
 }
 { let lastTap={id:null,t:0};
