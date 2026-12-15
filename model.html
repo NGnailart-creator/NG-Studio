@@ -10,6 +10,7 @@
 <style>
 :root{--cream:#FFF7EF;--white:#FFFFFF;--ink:#111111;--muted:#6f6a66;--line:#e9e0d6;--soft:#f6ece2;--rose:#B0566A}
 *{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
 body{background:var(--cream);color:var(--ink);font-family:Montserrat,system-ui,sans-serif;font-weight:300;font-size:14px;line-height:1.7;letter-spacing:.02em;-webkit-font-smoothing:antialiased}
 .wrap{max-width:520px;margin:0 auto;padding:18px 20px 60px}
 header{display:flex;align-items:center;justify-content:space-between;padding:4px 0 10px}
@@ -49,6 +50,8 @@ input:focus,textarea:focus{border-color:var(--ink)}
 .day .m{font-size:10.5px}
 .day.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}.day.on .w{color:#d8cfc6}
 .day .c{font-size:9.5px;color:var(--rose);font-weight:500;margin-top:2px;line-height:1.2}.day.on .c{color:#f3c9d2}
+.sbbtn{width:100%;margin-top:14px;background:none;border:1px dashed var(--ink);border-radius:14px;padding:12px;font:500 12px Montserrat,sans-serif;color:var(--ink);cursor:pointer;text-align:center;line-height:1.5}.sbbtn small{display:block;font-weight:300;color:var(--muted);font-size:11px}
+.avail{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.av{border:1px solid var(--line);border-radius:12px;padding:9px 4px;background:var(--cream);cursor:pointer;font:500 12px Montserrat,sans-serif;color:var(--ink);text-align:center}.av small{display:block;font-weight:300;font-size:10.5px;color:var(--muted)}.av.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}.av.on small{color:#d8cfc6}
 .stats{display:flex;gap:8px;margin:0 0 12px}.stats div{flex:1;background:var(--soft);border-radius:12px;padding:8px 10px;text-align:center}.stats b{display:block;font-family:'Abhaya Libre',serif;font-size:22px;font-weight:400;line-height:1.1}.stats span{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .day[disabled]{opacity:.35;cursor:not-allowed;text-decoration:line-through}
 .times{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
@@ -124,6 +127,13 @@ footer{text-align:center;color:var(--muted);font-size:10.5px;letter-spacing:.2em
   <div id="stats" class="stats"></div>
   <div id="days" class="days"></div>
   <div id="times" class="times"></div>
+  <div id="sbBox" hidden>
+    <div class="hint" data-t="sb_hint" style="margin-top:4px"></div>
+    <div class="avail" id="avail"></div>
+    <label class="f" for="avNote" data-t="sb_noteL" style="margin-top:14px"></label>
+    <input type="text" id="avNote" maxlength="200">
+  </div>
+  <button type="button" class="sbbtn" id="sbToggle"></button>
 </section>
 
 <section class="card">
@@ -179,14 +189,14 @@ en:{
  h_you:'About you', l_name:'Full name', l_wa:'WhatsApp number', l_ig:'Instagram username', l_th:'Threads username',
  h_treat:'Treatment', l_color:'Preferred colour', h_color:'One plain colour, e.g. nude pink, milky white, red. Final shade from our collection.',
  treats:{overlay:['Overlay gel','Hands'],extension:['Extension','Hands'],pedicure:['Pedicure','Feet'],callus:['Callus treatment','Feet']},
- h_date:'Date & time', h_dateHint:'One model per day. Mon, Wed & Thu: 08.00 or 10.00 · Tue: 11.00. Applying doesn\'t lock a date: it closes only once we confirm a model, so you can still apply for a date others chose.',
+ h_date:'Date & time', sb_btn:'None of these dates work for me?<small>Join the standby list and we\'ll contact you when a slot fits.</small>', sb_back:'Back to choosing a date', sb_title:'Standby list', sb_hint:'Tick every slot you\'re usually free for. We\'ll contact you when one opens up.', sb_noteL:'Anything else about your schedule? (optional)', sb_ph:'e.g. free from 5 January, not on the last week of the month', e_avail:'Please tick at least one slot you\'re usually free for.', sb_done:'You\'re on the standby list. We\'ll contact you via WhatsApp, Instagram or Threads when a slot that fits you opens up.', s_av:'Usually free', h_dateHint:'One model per day. Mon, Wed & Thu: 08.00 or 10.00 · Tue: 11.00. Applying doesn\'t lock a date: it closes only once we confirm a model, so you can still apply for a date others chose.',
  h_photo:'Photo of your nails', h_photoHint:'1–3 clear photos of the nails to be done (hands or feet), in good light.', add:'Add photo', l_note:'Anything we should know? (optional)',
  h_agree:'Confirm', c_follow:'I already follow @natasyagishelle.nailart on Instagram and Threads.', c_agree:'I have read and agree to all the terms above, including no cancellation once confirmed.',
  submit:'Send my sign-up', sending:'Sending…', uploading:'Uploading photos…',
  wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], mo:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], till:'until about', app:n=>n===1?'1 applicant':n+' applicants', taken:'Booked', totalL:'Applied so far', openL:'Dates open', note2:'Applying doesn\'t lock a date. A date closes only once we confirm a model.',
  pickDay:'Pick a date first.', noDays:'No dates are open right now. Please check back soon.', closedMsg:'Model sign-ups are closed for now. Thank you for your interest!',
  e:{name:'Please fill in your name.', wa:'Please fill in a valid WhatsApp number.', social:'Please fill in your Instagram and Threads usernames.', treat:'Please choose a treatment.', slot:'Please choose a date and time.', photo:'Please add at least 1 photo of your nails.', follow:'Please follow us on Instagram and Threads, then tick the box.', agree:'Please tick that you agree to the terms.',
-  TAKEN:'Sorry, that date was just taken. Please choose another date.', ALREADY:'This WhatsApp number already has a sign-up waiting. We\'ll contact you soon.', CLOSED:'Model sign-ups are closed for now.', FULL:'We\'ve received a lot of sign-ups. Please try again in a few days.', SLOT:'That date isn\'t available. Please choose another.', generic:'Something went wrong. Please try again.'},
+  TAKEN:'Sorry, that date was just taken. Please choose another date.', ALREADY:'This WhatsApp number already has a sign-up waiting. We\'ll contact you soon.', CLOSED:'Model sign-ups are closed for now.', FULL:'We\'ve received a lot of sign-ups. Please try again in a few days.', SLOT:'That date isn\'t available. Please choose another.', AVAIL:'Please tick at least one slot you\'re usually free for.', generic:'Something went wrong. Please try again.'},
  d_eyebrow:'Thank you', d_title:'Sign-up received', d_lead:'We\'ll check your details and contact you via WhatsApp, Instagram or Threads. Your slot is confirmed only after we reach out.',
  s:{name:'Name',treat:'Treatment',date:'Date',time:'Time'}
 },
@@ -208,21 +218,22 @@ id:{
  h_you:'Data diri', l_name:'Nama lengkap', l_wa:'Nomor WhatsApp', l_ig:'Username Instagram', l_th:'Username Threads',
  h_treat:'Treatment', l_color:'Warna pilihan', h_color:'Satu warna polos, misalnya nude pink, milky white, merah. Shade akhir dari koleksi kami.',
  treats:{overlay:['Overlay gel','Tangan'],extension:['Extension','Tangan'],pedicure:['Pedicure','Kaki'],callus:['Callus treatment','Kaki']},
- h_date:'Tanggal & jam', h_dateHint:'Satu model per hari. Senin, Rabu & Kamis: 08.00 atau 10.00 · Selasa: 11.00. Mendaftar tidak langsung mengunci tanggal: tanggal baru tertutup setelah kami konfirmasi modelnya, jadi kamu tetap bisa daftar di tanggal yang sudah dipilih orang lain.',
+ h_date:'Tanggal & jam', sb_btn:'Tidak ada tanggal yang cocok?<small>Masuk daftar tunggu, nanti kami hubungi kalau ada slot yang pas.</small>', sb_back:'Kembali pilih tanggal', sb_title:'Daftar tunggu', sb_hint:'Centang semua slot yang biasanya kamu selalu bisa. Kami akan menghubungimu kalau ada yang kosong.', sb_noteL:'Ada keterangan lain soal jadwalmu? (opsional)', sb_ph:'misalnya bisa mulai 5 Januari, tidak bisa minggu terakhir tiap bulan', e_avail:'Centang minimal satu slot yang biasanya kamu bisa.', sb_done:'Kamu sudah masuk daftar tunggu. Kami akan menghubungimu lewat WhatsApp, Instagram, atau Threads kalau ada slot yang cocok.', s_av:'Biasanya bisa', h_dateHint:'Satu model per hari. Senin, Rabu & Kamis: 08.00 atau 10.00 · Selasa: 11.00. Mendaftar tidak langsung mengunci tanggal: tanggal baru tertutup setelah kami konfirmasi modelnya, jadi kamu tetap bisa daftar di tanggal yang sudah dipilih orang lain.',
  h_photo:'Foto kukumu', h_photoHint:'1–3 foto jelas kuku yang akan dikerjakan (tangan atau kaki), dengan cahaya yang cukup.', add:'Tambah foto', l_note:'Ada yang perlu kami tahu? (opsional)',
  h_agree:'Konfirmasi', c_follow:'Saya sudah follow @natasyagishelle.nailart di Instagram dan Threads.', c_agree:'Saya sudah membaca dan setuju dengan semua ketentuan di atas, termasuk tidak boleh cancel setelah dikonfirmasi.',
  submit:'Kirim pendaftaran', sending:'Mengirim…', uploading:'Mengunggah foto…',
  wd:['Min','Sen','Sel','Rab','Kam','Jum','Sab'], mo:['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'], till:'sampai sekitar', app:n=>n+' pendaftar', taken:'Terisi', totalL:'Sudah mendaftar', openL:'Tanggal tersedia', note2:'Mendaftar tidak langsung mengunci tanggal. Tanggal baru tertutup setelah kami konfirmasi modelnya.',
  pickDay:'Pilih tanggal dulu.', noDays:'Belum ada tanggal yang dibuka. Cek lagi nanti ya.', closedMsg:'Pendaftaran model sedang ditutup. Terima kasih atas minatmu!',
  e:{name:'Isi nama kamu.', wa:'Isi nomor WhatsApp yang valid.', social:'Isi username Instagram dan Threads kamu.', treat:'Pilih treatment.', slot:'Pilih tanggal dan jam.', photo:'Tambahkan minimal 1 foto kukumu.', follow:'Follow kami di Instagram dan Threads, lalu centang kotaknya.', agree:'Centang bahwa kamu setuju dengan ketentuannya.',
-  TAKEN:'Maaf, tanggal itu baru saja terisi. Pilih tanggal lain ya.', ALREADY:'Nomor WhatsApp ini sudah punya pendaftaran yang menunggu. Kami akan segera menghubungimu.', CLOSED:'Pendaftaran model sedang ditutup.', FULL:'Pendaftaran sedang banyak. Coba lagi beberapa hari lagi ya.', SLOT:'Tanggal itu tidak tersedia. Pilih tanggal lain.', generic:'Ada yang salah. Coba lagi ya.'},
+  TAKEN:'Maaf, tanggal itu baru saja terisi. Pilih tanggal lain ya.', ALREADY:'Nomor WhatsApp ini sudah punya pendaftaran yang menunggu. Kami akan segera menghubungimu.', CLOSED:'Pendaftaran model sedang ditutup.', FULL:'Pendaftaran sedang banyak. Coba lagi beberapa hari lagi ya.', SLOT:'Tanggal itu tidak tersedia. Pilih tanggal lain.', AVAIL:'Centang minimal satu slot yang biasanya kamu bisa.', generic:'Ada yang salah. Coba lagi ya.'},
  d_eyebrow:'Terima kasih', d_title:'Pendaftaran diterima', d_lead:'Kami akan cek datamu dan menghubungi lewat WhatsApp, Instagram, atau Threads. Jadwalmu baru terkonfirmasi setelah kami menghubungimu.',
  s:{name:'Nama',treat:'Treatment',date:'Tanggal',time:'Jam'}
 }};
 const HOURS = {'08:00':'08.00 – ±13.00','10:00':'10.00 – ±15.00','11:00':'11.00 – ±16.00'};
 
 let L = 'en'; try{ const q=new URLSearchParams(location.search).get('lang'); if(q==='id'||q==='en') L=q; else { const s=localStorage.getItem('ng-model-lang'); if(s) L=s; } }catch(_){}
-const st = { treat:null, day:null, time:null, photos:[], info:null };
+const st = { treat:null, day:null, time:null, photos:[], info:null, standby:false, avail:[] };
+const AV=[['mon08',1,'08.00'],['mon10',1,'10.00'],['tue11',2,'11.00'],['wed08',3,'08.00'],['wed10',3,'10.00'],['thu08',4,'08.00'],['thu10',4,'10.00']];
 const $ = id => document.getElementById(id);
 const t = k => T[L][k];
 
@@ -239,10 +250,19 @@ $('treats').addEventListener('click', e=>{ const b=e.target.closest('[data-tr]')
 
 const iso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function slotsFor(d){ const w=d.getDay(); return (w===1||w===3||w===4)?['08:00','10:00']:(w===2?['11:00']:[]); }
+function renderSb(){
+  const on=st.standby; $('sbBox').hidden=!on; $('days').hidden=on; $('times').hidden=on; $('stats').hidden=on;
+  $('sbToggle').innerHTML = on ? t('sb_back') : t('sb_btn');
+  $('avNote').placeholder=t('sb_ph');
+  $('avail').innerHTML = AV.map(([k,w,h])=>`<button type="button" class="av${st.avail.includes(k)?' on':''}" data-av="${k}">${t('wd')[w]}<small>${h}</small></button>`).join('');
+}
+$('sbToggle').onclick=()=>{ st.standby=!st.standby; renderSb(); };
+$('avail').addEventListener('click', e=>{ const b=e.target.closest('[data-av]'); if(!b) return; const k=b.dataset.av; st.avail=st.avail.includes(k)?st.avail.filter(x=>x!==k):[...st.avail,k]; renderSb(); });
 function renderDays(){
+  renderSb();
   const box=$('days'), tb=$('times');
   if(!st.info){ $('stats').innerHTML=''; box.innerHTML='<div class="closed">…</div>'; tb.innerHTML=''; return; }
-  if(!st.info.open){ $('stats').innerHTML=''; box.innerHTML='<div class="closed">'+t('closedMsg')+'</div>'; tb.innerHTML=''; return; }
+  if(!st.info.open){ $('sbToggle').hidden=true; $('stats').innerHTML=''; box.innerHTML='<div class="closed">'+t('closedMsg')+'</div>'; tb.innerHTML=''; return; }
   const from=new Date(st.info.from+'T00:00:00'), until=new Date(st.info.until+'T00:00:00');
   const closed=new Set(st.info.closed), taken=new Set(st.info.taken), cnt=st.info.counts||{}; let html='', any=false, openN=0;
   for(let d=new Date(from); d<=until; d.setDate(d.getDate()+1)){
@@ -287,7 +307,7 @@ $('f').addEventListener('submit', async e=>{
   if(wa.length<9||wa.length>15) return fail(E.wa);
   if(ig.length<2||th.length<2) return fail(E.social);
   if(!st.treat) return fail(E.treat);
-  if(!st.day||!st.time) return fail(E.slot);
+  if(st.standby){ if(!st.avail.length) return fail(t('e_avail')); } else if(!st.day||!st.time) return fail(E.slot);
   if(!st.photos.length) return fail(E.photo);
   if(!$('cFollow').checked) return fail(E.follow);
   if(!$('cAgree').checked) return fail(E.agree);
@@ -301,14 +321,16 @@ $('f').addEventListener('submit', async e=>{
       if(error) throw error; paths.push(path);
     }
     btn.textContent=t('sending');
-    const { error } = await sb.rpc('ngd_model_submit', { p:{ name, whatsapp:wa, instagram:ig, threads:th, treatment:st.treat, color:$('color').value, date:st.day, time:st.time, photos:paths, token:tok, note:$('note').value, lang:L, follow:true, agree:true, hp:$('hp').value } });
+    const { error } = await sb.rpc('ngd_model_submit', { p:{ name, whatsapp:wa, instagram:ig, threads:th, treatment:st.treat, color:$('color').value, kind:st.standby?'standby':'slot', availability:st.standby?st.avail:null, date:st.standby?null:st.day, time:st.standby?null:st.time, photos:paths, token:tok, note:[$('note').value.trim(), st.standby&&$('avNote').value.trim()?('Jadwal: '+$('avNote').value.trim()):''].filter(Boolean).join('\n'), lang:L, follow:true, agree:true, hp:$('hp').value } });
     if(error) throw error;
-    const d=new Date(st.day+'T00:00:00'), S=t('s');
-    $('sum').innerHTML = [[S.name,name],[S.treat,t('treats')[st.treat][0]],[S.date,`${t('wd')[d.getDay()]}, ${d.getDate()} ${t('mo')[d.getMonth()]} ${d.getFullYear()}`],[S.time,HOURS[st.time]]]
+    const S=t('s'); let rows;
+    if(st.standby){ rows=[[S.name,name],[S.treat,t('treats')[st.treat][0]],[t('s_av'),AV.filter(a=>st.avail.includes(a[0])).map(a=>t('wd')[a[1]]+' '+a[2]).join(', ')]]; $('doneView').querySelector('[data-t="d_lead"]').textContent=t('sb_done'); }
+    else { const d=new Date(st.day+'T00:00:00'); rows=[[S.name,name],[S.treat,t('treats')[st.treat][0]],[S.date,`${t('wd')[d.getDay()]}, ${d.getDate()} ${t('mo')[d.getMonth()]} ${d.getFullYear()}`],[S.time,HOURS[st.time]]]; }
+    $('sum').innerHTML = rows
       .map(([a,b])=>`<div><span>${a}</span><span>${b.replace(/[<>&]/g,'')}</span></div>`).join('');
     $('formView').hidden=true; $('doneView').hidden=false; window.scrollTo(0,0);
   }catch(err){
-    const code=((err&&err.message)||'').match(/TAKEN|ALREADY|CLOSED|FULL|SLOT/); fail(code?E[code[0]]:E.generic);
+    const code=((err&&err.message)||'').match(/TAKEN|ALREADY|CLOSED|FULL|SLOT|AVAIL/); fail(code?E[code[0]]:E.generic);
     if(code&&(code[0]==='TAKEN'||code[0]==='SLOT')){ st.day=null; st.time=null; await loadInfo(); }
   }finally{ btn.disabled=false; btn.textContent=t('submit'); }
 });
