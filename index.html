@@ -1395,6 +1395,27 @@ function bkEstimate(){const S=BK.setup;let lo=0,hi=0,any=false;if(!S||!BK.artist
  BK.svc.forEach(k=>{const s=S.services.find(x=>x.key===k);const p=s&&s.price&&s.price[bkTier()];if(p){lo+=p[0];hi+=p[1];any=true}});return any?[lo,hi]:null}
 const igRef=id=>`<a class="igref" href="${IG_DM}" target="_blank" rel="noopener">📷 ${id?'Kirim foto referensi lewat DM Instagram':'Send reference photos via Instagram DM'}</a><p class="note" style="margin-top:4px">${id?'Supaya file foto tetap tajam, referensi dikirim lewat Instagram @natasyagishelle.nailart, bukan diupload di sini.':'To keep your photos sharp, send references on Instagram @natasyagishelle.nailart instead of uploading them here.'}</p>`;
 function bkDuration(){const S=BK.setup;if(!S||!BK.artist)return 0;let base=0;const t=BK.svc.reduce((t,k)=>{const s=S.services.find(x=>x.key===k),m=(s&&s.min[bkTier()])||0;if(s&&s.group==='base'){base=Math.max(base,m);return t}return t+m},0);return t+base}
+// Add a booking to the client's own calendar (reminders: 1 week, 1 day, 30 min before)
+function addToCal(b,kind){
+ const id=L==='id', [y,mo,d]=String(b.date).split('-').map(Number), [hh,mm]=String(b.time).split(':').map(Number);
+ const start=new Date(Date.UTC(y,mo-1,d,hh-7,mm)), end=new Date(start.getTime()+((b.duration||120)*60000));
+ const f=t=>t.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+ const title='NG Nail Art'+(b.artist?' · '+b.artist:''), loc='NG Nail Art Studio — https://maps.app.goo.gl/stbt8p5nuJvAo73T9';
+ const desc=(b.summary||'')+(b.note?'\n“'+b.note+'”':'')+'\n\n'+(id?'Detail & reschedule: ':'Details & reschedule: ')+location.origin+location.pathname;
+ if(kind==='google'){
+  const u='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+'&dates='+f(start)+'/'+f(end)+'&ctz=Asia/Jakarta&location='+encodeURIComponent(loc)+'&details='+encodeURIComponent(desc);
+  window.open(u,'_blank','noopener'); return }
+ const e=x=>String(x).replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/([,;])/g,'\\$1');
+ const al=(tr,txt)=>['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+e(txt),'TRIGGER:'+tr,'END:VALARM'];
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//NG Nail Art//Booking//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',
+  'UID:ngbooking-'+b.id+'@ngnailart','DTSTAMP:'+f(new Date()),'DTSTART:'+f(start),'DTEND:'+f(end),'SUMMARY:'+e(title),'LOCATION:'+e(loc),'DESCRIPTION:'+e(desc),
+  ...al('-P7D',id?'Seminggu lagi nail appointment di NG ♡':'Your NG nail appointment is in 1 week ♡'),
+  ...al('-P1D',id?'Besok nail appointment di NG ♡':'Your NG nail appointment is tomorrow ♡'),
+  ...al('-PT30M',id?'30 menit lagi ke NG ♡':'See you at NG in 30 minutes ♡'),
+  'END:VEVENT','END:VCALENDAR'].join('\r\n');
+ const a=document.createElement('a'); a.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics); a.download='NG-booking-'+b.date+'.ics';
+ document.body.appendChild(a); a.click(); a.remove();
+}
 function bookingCard(b,id){
  const st=BST[b.status]||{en:b.status,id:b.status}, active=b.status==='awaiting_dp'||b.status==='awaiting_approval';
  let body='';
@@ -1412,6 +1433,7 @@ function bookingCard(b,id){
   <div class="note" style="margin-top:2px">${esc(b.summary||'')} · ±${durTxt(b.duration,id)}${b.est_min!=null?' · '+(id?'perkiraan ':'est. ')+rangeK(b.est_min,b.est_max):''}</div></div><span class="chip ${b.status}">${st[L]}</span></div>
   ${b.note?`<p class="note" style="margin-top:6px">“${esc(b.note)}”</p>`:''}${body}
   ${active||b.status==='confirmed'?`<a class="igref" href="${IG_DM}" target="_blank" rel="noopener" style="margin-top:12px">📷 ${id?'Kirim foto referensi lewat DM Instagram':'Send reference photos via Instagram DM'}</a>`:''}
+  ${b.status==='confirmed'||b.status==='awaiting_approval'?`<div class="note" style="margin-top:14px;text-align:center">${id?'Simpan ke kalender HP-mu — pengingat otomatis 1 minggu, 1 hari & 30 menit sebelumnya':'Save it to your phone calendar — reminders 1 week, 1 day & 30 minutes before'}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><button class="btn ghost" data-bkcal="${b.id}" data-cal="ics">${id?'iPhone / Kalender':'iPhone / Calendar'}</button><button class="btn ghost" data-bkcal="${b.id}" data-cal="google">Google Calendar</button></div>`:''}
   ${active||b.status==='confirmed'?`<button class="btn ghost" style="width:100%;margin-top:12px" data-bkcx="${b.id}">${id?'Cancel / Reschedule':'Cancel / Reschedule'}</button>`:''}</div>`;
 }
 function bookHtml(id){
@@ -1876,6 +1898,7 @@ document.addEventListener('click',async e=>{
   toast(id?'Booking dibuat ♡ Transfer DP & upload buktinya ya':'Booking created ♡ Please transfer the DP and upload the proof');return}
  const bp=e.target.closest('[data-bkproof]'); if(bp){bkUploadProof(bp.dataset.bkproof);return}
  const cx=e.target.closest('[data-bkcx]'); if(cx){openCancel(cx.dataset.bkcx);return}
+ const kc=e.target.closest('[data-bkcal]'); if(kc){const b=BOOKINGS.find(x=>String(x.id)===kc.dataset.bkcal); if(b)addToCal(b,kc.dataset.cal); return}
  const bx=e.target.closest('[data-bkcancel]'); if(bx){const id=L==='id';
   if(!confirm(id?'Batalkan booking ini? Kalau DP sudah ditransfer, DP tidak bisa dikembalikan.':'Cancel this booking? If you already paid the DP, it is non-refundable.'))return;
   const r=await sb.rpc('ngd_client_cancel_booking',{p_id:bx.dataset.bkcancel}); if(r.error)return toast(r.error.message);
@@ -2533,7 +2556,7 @@ function bindStory(ov){
 
 // earlier bookings: small rows, tap to see details
 var BKOPEN=new Set();
-document.addEventListener('click',e=>{ const m=e.target.closest('[data-bkmini]'); if(!m||e.target.closest('a,[data-bkcx],[data-bkproof],[data-copy]'))return; const k=m.dataset.bkmini; BKOPEN.has(k)?BKOPEN.delete(k):BKOPEN.add(k); renderAcct(); });
+document.addEventListener('click',e=>{ const m=e.target.closest('[data-bkmini]'); if(!m||e.target.closest('a,[data-bkcx],[data-bkcal],[data-bkproof],[data-copy]'))return; const k=m.dataset.bkmini; BKOPEN.has(k)?BKOPEN.delete(k):BKOPEN.add(k); renderAcct(); });
 
 try{const s=localStorage.getItem('ng-lang');if(s)L=s}catch(_){}
 render();show(location.hash.slice(1)||'studio');
