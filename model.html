@@ -48,6 +48,8 @@ input:focus,textarea:focus{border-color:var(--ink)}
 .day .d{font-family:'Abhaya Libre',serif;font-size:20px;line-height:1.2}
 .day .m{font-size:10.5px}
 .day.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}.day.on .w{color:#d8cfc6}
+.day .c{font-size:9.5px;color:var(--rose);font-weight:500;margin-top:2px;line-height:1.2}.day.on .c{color:#f3c9d2}
+.stats{display:flex;gap:8px;margin:0 0 12px}.stats div{flex:1;background:var(--soft);border-radius:12px;padding:8px 10px;text-align:center}.stats b{display:block;font-family:'Abhaya Libre',serif;font-size:22px;font-weight:400;line-height:1.1}.stats span{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .day[disabled]{opacity:.35;cursor:not-allowed;text-decoration:line-through}
 .times{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .time{flex:1;min-width:110px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--cream);cursor:pointer;font:500 13px Montserrat,sans-serif;color:var(--ink)}
@@ -119,6 +121,7 @@ footer{text-align:center;color:var(--muted);font-size:10.5px;letter-spacing:.2em
 <section class="card">
   <h2><span class="n">4</span><span data-t="h_date"></span></h2>
   <div class="hint" data-t="h_dateHint" style="margin-bottom:10px"></div>
+  <div id="stats" class="stats"></div>
   <div id="days" class="days"></div>
   <div id="times" class="times"></div>
 </section>
@@ -176,11 +179,11 @@ en:{
  h_you:'About you', l_name:'Full name', l_wa:'WhatsApp number', l_ig:'Instagram username', l_th:'Threads username',
  h_treat:'Treatment', l_color:'Preferred colour', h_color:'One plain colour, e.g. nude pink, milky white, red. Final shade from our collection.',
  treats:{overlay:['Overlay gel','Hands'],extension:['Extension','Hands'],pedicure:['Pedicure','Feet'],callus:['Callus treatment','Feet']},
- h_date:'Date & time', h_dateHint:'One model per day. Mon, Wed & Thu: 08.00 or 10.00 · Tue: 11.00.',
+ h_date:'Date & time', h_dateHint:'One model per day. Mon, Wed & Thu: 08.00 or 10.00 · Tue: 11.00. Applying doesn\'t lock a date: it closes only once we confirm a model, so you can still apply for a date others chose.',
  h_photo:'Photo of your nails', h_photoHint:'1–3 clear photos of the nails to be done (hands or feet), in good light.', add:'Add photo', l_note:'Anything we should know? (optional)',
  h_agree:'Confirm', c_follow:'I already follow @natasyagishelle.nailart on Instagram and Threads.', c_agree:'I have read and agree to all the terms above, including no cancellation once confirmed.',
  submit:'Send my sign-up', sending:'Sending…', uploading:'Uploading photos…',
- wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], mo:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], till:'until about',
+ wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], mo:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], till:'until about', app:n=>n===1?'1 applicant':n+' applicants', taken:'Booked', totalL:'Applied so far', openL:'Dates open', note2:'Applying doesn\'t lock a date. A date closes only once we confirm a model.',
  pickDay:'Pick a date first.', noDays:'No dates are open right now. Please check back soon.', closedMsg:'Model sign-ups are closed for now. Thank you for your interest!',
  e:{name:'Please fill in your name.', wa:'Please fill in a valid WhatsApp number.', social:'Please fill in your Instagram and Threads usernames.', treat:'Please choose a treatment.', slot:'Please choose a date and time.', photo:'Please add at least 1 photo of your nails.', follow:'Please follow us on Instagram and Threads, then tick the box.', agree:'Please tick that you agree to the terms.',
   TAKEN:'Sorry, that date was just taken. Please choose another date.', ALREADY:'This WhatsApp number already has a sign-up waiting. We\'ll contact you soon.', CLOSED:'Model sign-ups are closed for now.', FULL:'We\'ve received a lot of sign-ups. Please try again in a few days.', SLOT:'That date isn\'t available. Please choose another.', generic:'Something went wrong. Please try again.'},
@@ -205,11 +208,11 @@ id:{
  h_you:'Data diri', l_name:'Nama lengkap', l_wa:'Nomor WhatsApp', l_ig:'Username Instagram', l_th:'Username Threads',
  h_treat:'Treatment', l_color:'Warna pilihan', h_color:'Satu warna polos, misalnya nude pink, milky white, merah. Shade akhir dari koleksi kami.',
  treats:{overlay:['Overlay gel','Tangan'],extension:['Extension','Tangan'],pedicure:['Pedicure','Kaki'],callus:['Callus treatment','Kaki']},
- h_date:'Tanggal & jam', h_dateHint:'Satu model per hari. Senin, Rabu & Kamis: 08.00 atau 10.00 · Selasa: 11.00.',
+ h_date:'Tanggal & jam', h_dateHint:'Satu model per hari. Senin, Rabu & Kamis: 08.00 atau 10.00 · Selasa: 11.00. Mendaftar tidak langsung mengunci tanggal: tanggal baru tertutup setelah kami konfirmasi modelnya, jadi kamu tetap bisa daftar di tanggal yang sudah dipilih orang lain.',
  h_photo:'Foto kukumu', h_photoHint:'1–3 foto jelas kuku yang akan dikerjakan (tangan atau kaki), dengan cahaya yang cukup.', add:'Tambah foto', l_note:'Ada yang perlu kami tahu? (opsional)',
  h_agree:'Konfirmasi', c_follow:'Saya sudah follow @natasyagishelle.nailart di Instagram dan Threads.', c_agree:'Saya sudah membaca dan setuju dengan semua ketentuan di atas, termasuk tidak boleh cancel setelah dikonfirmasi.',
  submit:'Kirim pendaftaran', sending:'Mengirim…', uploading:'Mengunggah foto…',
- wd:['Min','Sen','Sel','Rab','Kam','Jum','Sab'], mo:['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'], till:'sampai sekitar',
+ wd:['Min','Sen','Sel','Rab','Kam','Jum','Sab'], mo:['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'], till:'sampai sekitar', app:n=>n+' pendaftar', taken:'Terisi', totalL:'Sudah mendaftar', openL:'Tanggal tersedia', note2:'Mendaftar tidak langsung mengunci tanggal. Tanggal baru tertutup setelah kami konfirmasi modelnya.',
  pickDay:'Pilih tanggal dulu.', noDays:'Belum ada tanggal yang dibuka. Cek lagi nanti ya.', closedMsg:'Pendaftaran model sedang ditutup. Terima kasih atas minatmu!',
  e:{name:'Isi nama kamu.', wa:'Isi nomor WhatsApp yang valid.', social:'Isi username Instagram dan Threads kamu.', treat:'Pilih treatment.', slot:'Pilih tanggal dan jam.', photo:'Tambahkan minimal 1 foto kukumu.', follow:'Follow kami di Instagram dan Threads, lalu centang kotaknya.', agree:'Centang bahwa kamu setuju dengan ketentuannya.',
   TAKEN:'Maaf, tanggal itu baru saja terisi. Pilih tanggal lain ya.', ALREADY:'Nomor WhatsApp ini sudah punya pendaftaran yang menunggu. Kami akan segera menghubungimu.', CLOSED:'Pendaftaran model sedang ditutup.', FULL:'Pendaftaran sedang banyak. Coba lagi beberapa hari lagi ya.', SLOT:'Tanggal itu tidak tersedia. Pilih tanggal lain.', generic:'Ada yang salah. Coba lagi ya.'},
@@ -238,15 +241,16 @@ const iso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+
 function slotsFor(d){ const w=d.getDay(); return (w===1||w===3||w===4)?['08:00','10:00']:(w===2?['11:00']:[]); }
 function renderDays(){
   const box=$('days'), tb=$('times');
-  if(!st.info){ box.innerHTML='<div class="closed">…</div>'; tb.innerHTML=''; return; }
-  if(!st.info.open){ box.innerHTML='<div class="closed">'+t('closedMsg')+'</div>'; tb.innerHTML=''; return; }
+  if(!st.info){ $('stats').innerHTML=''; box.innerHTML='<div class="closed">…</div>'; tb.innerHTML=''; return; }
+  if(!st.info.open){ $('stats').innerHTML=''; box.innerHTML='<div class="closed">'+t('closedMsg')+'</div>'; tb.innerHTML=''; return; }
   const from=new Date(st.info.from+'T00:00:00'), until=new Date(st.info.until+'T00:00:00');
-  const closed=new Set(st.info.closed), taken=new Set(st.info.taken); let html='', any=false;
+  const closed=new Set(st.info.closed), taken=new Set(st.info.taken), cnt=st.info.counts||{}; let html='', any=false, openN=0;
   for(let d=new Date(from); d<=until; d.setDate(d.getDate()+1)){
-    if(!slotsFor(d).length) continue; const k=iso(d); const off=closed.has(k)||taken.has(k); if(!off) any=true;
-    html+=`<button type="button" class="day${st.day===k?' on':''}" data-day="${k}" ${off?'disabled':''}><div class="w">${t('wd')[d.getDay()]}</div><div class="d">${d.getDate()}</div><div class="m">${t('mo')[d.getMonth()]}</div></button>`;
+    if(!slotsFor(d).length) continue; const k=iso(d); const off=closed.has(k)||taken.has(k); if(!off){ any=true; openN++; } const n=cnt[k]||0;
+    html+=`<button type="button" class="day${st.day===k?' on':''}" data-day="${k}" ${off?'disabled':''}><div class="w">${t('wd')[d.getDay()]}</div><div class="d">${d.getDate()}</div><div class="m">${t('mo')[d.getMonth()]}</div>${taken.has(k)?`<div class="c">${t('taken')}</div>`:(!off&&n?`<div class="c">${t('app')(n)}</div>`:'')}</button>`;
   }
   box.innerHTML = any ? html : '<div class="closed">'+t('noDays')+'</div>';
+  $('stats').innerHTML = `<div><b>${st.info.total||0}</b><span>${t('totalL')}</span></div><div><b>${openN}</b><span>${t('openL')}</span></div>`;
   if(!st.day){ tb.innerHTML=''; return; }
   const sl=slotsFor(new Date(st.day+'T00:00:00'));
   tb.innerHTML = sl.map(s=>`<button type="button" class="time${st.time===s?' on':''}" data-time="${s}">${s.replace(':','.')}<small>${t('till')} ${HOURS[s].split('±')[1]}</small></button>`).join('');
@@ -314,7 +318,7 @@ async function loadInfo(){
   st.info = error ? {open:true, from:iso(new Date(Date.now()+864e5)), until:iso(new Date(Date.now()+864e5*42)), closed:[], taken:[]} : data;
   renderDays();
 }
-paint(); loadInfo();
+paint(); loadInfo(); setInterval(()=>{ if(!$('formView').hidden) loadInfo(); }, 60000);
 </script>
 </body>
 </html>
