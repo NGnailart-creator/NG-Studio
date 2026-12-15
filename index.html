@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <script>
 /* new version check: when a newer website is live, reload once so clients never get stuck on an old copy */
-(function(){ var B='20261215074410';
+(function(){ var B='20261215075042';
  function check(){ try{ fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
   var m=t.match(/var B='(\d{14})'/); if(!m||m[1]===B)return; var k='ngReloaded-'+m[1]; if(sessionStorage.getItem(k))return; sessionStorage.setItem(k,'1'); location.reload(); }).catch(function(){}); }catch(e){} }
  window.addEventListener('load',function(){ setTimeout(check,1500); });
@@ -2308,7 +2308,7 @@ const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 async function loadTrendFeed(){ if(!LOGGED)return; const r=await sb.rpc('ngd_client_trends'); TRENDS=r.error?[]:(r.data||[]); if(VIEW==='account'&&SUB==='trends') renderAcct(); }
 function trendPostHtml(t,id){
  const recs=(t.recs||[]).filter(k=>TREC[k]);
- return `<article class="tpost" data-tpost="${t.id}"><div class="tph" data-trph="${t.id}"><img src="${esc(trUrl(t.photo))}" alt="" loading="lazy">${t.credit?`<span class="tcredit">${esc(t.credit)}</span>`:''}<span class="tpop">${HEART.replace('fill="none"','fill="#fff"')}</span></div>
+ return `<article class="tpost" data-tpost="${t.id}"><div class="tph" data-trph="${t.id}"><img src="${esc(trUrl(t.photo))}" alt="" loading="lazy">${t.ai?`<span class="tcredit">✦ Made by AI</span>`:t.credit?`<span class="tcredit">${esc(t.credit)}</span>`:''}<span class="tpop">${HEART.replace('fill="none"','fill="#fff"')}</span></div>
   <div class="tbar"><button class="tsave${t.saved?' on':''}" data-trsave="${t.id}" aria-label="${id?'Simpan':'Save'}">${HEART}</button><button class="twant${t.sent?' sent':''}" data-trwant="${t.id}">${t.sent?(id?'Terkirim ♡':'Sent ♡'):(id?'Aku mau look ini':'I want this look')}</button></div>
   ${t.caption?`<p class="tcap">${esc(t.caption)}</p>`:''}
   ${recs.length?`<div class="trec">${recs.map(k=>`<span>${TREC[k][id?1:0]}</span>`).join('')}</div>`:''}
@@ -2373,7 +2373,7 @@ function deckInner(id){
   <div class="tdcard" id="tdCard" data-tdid="${t.id}"><img src="${esc(trUrl(t.photo))}" alt="">
    <div class="tdbars">${all.map((_,i)=>`<i class="${i<=pos?'on':''}"></i>`).join('')}</div>
    <div class="tdside"><button data-tdlike class="${t.saved?'on':''}" aria-label="${id?'Simpan':'Save'}">${HEART}</button><button data-tdbook aria-label="Booking">${ICAL}</button><button data-trwant="${t.id}" aria-label="${id?'Aku mau look ini':'I want this look'}">${ISEND}</button></div>
-   <div class="tdinfo">${t.caption?`<b>${esc(t.caption)}</b>`:''}${t.credit?`<span>${esc(t.credit)}</span>`:''}</div>
+   <div class="tdinfo">${t.caption?`<b>${esc(t.caption)}</b>`:''}${t.ai?`<span>✦ Made by AI</span>`:t.credit?`<span>${esc(t.credit)}</span>`:''}</div>
    <span class="tdst like">${id?'SIMPAN ♡':'SAVE ♡'}</span><span class="tdst nope">${id?'LEWATI':'SKIP'}</span>
    ${hint?`<span class="tdhint"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L4 15.5a1.6 1.6 0 0 1 2.4-2L9 15.5"/></svg></span>`:''}
    <span class="tpop">${HEART.replace('fill="none"','fill="#fff"')}</span></div></div>
