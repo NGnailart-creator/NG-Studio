@@ -769,6 +769,11 @@ html.xmas .nfab-main{box-shadow:0 0 8px 2px rgba(255,214,160,.9),0 0 18px 4px rg
     <div class="sub" data-t="loveSub"></div>
     <div id="loveWall"></div>
   </section>
+  <section id="help">
+    <h2 id="helpT"></h2>
+    <div class="sub" id="helpS"></div>
+    <div class="folds" id="helpList"></div>
+  </section>
   <section id="login">
     <div class="login-wrap">
       <h2 data-t="loginTitle"></h2>
@@ -993,7 +998,7 @@ const CLIENT_EMAIL = u => `${u.trim().toLowerCase()}@client.ng-nailart.example`;
 let LOVE=[];
 let NOJR=false;
 let SETPANEL={}; let VIEW='studio', LOGGED=false, SUB='card', OPEN=null, ME=null, HIST=[], CPN=[], MSG=[], ARTISTS=[], POSTS=[], SETS=[], SETIMG={}, SETOPT={}, ACHOPEN=null;
-const SECTIONS=['studio','menu','book','colors','love','login','account'];
+const SECTIONS=['studio','menu','book','colors','love','help','login','account'];
 Object.assign(T,{
  menuTitle:{id:'Menu',en:'Menu'}, menuSub:{id:'Harga, layanan & loyalty',en:'Prices, services & loyalty'},
  f_rules:{id:'Aturan studio',en:'Studio rules'}, f_rules_h:{id:'Tanpa makanan dan hewan. Minuman boleh.',en:'No food, no pets. Drinks are welcome.'},
@@ -2048,6 +2053,7 @@ function drawMenu(){
   +(LOGGED?'':it('book','Booking',id?'Cara booking & jadwal':'How to book & schedule'))
   +it('colors',id?'Warna':'Colors',id?'Pilihan warna gel':'Gel colour choices')
   +(LOGGED?'':it('love','Girl Talk',id?'Cerita dari klien':'Notes from our clients'))
+  +it('help',id?'Cara pakai website':'How this website works',id?'Panduan singkat':'A quick guide')
   +`<a href="https://instagram.com/natasyagishelle.nailart" target="_blank" rel="noopener"><span>Instagram<br><small>@natasyagishelle.nailart</small></span><span style="font-size:14px;color:var(--muted)">↗</span></a>`
   +`<div class="dsec">${id?'Akun':'Account'}</div>`
   +(LOGGED? it('acct:profile',id?'Profilku':'My profile','')+`<button data-dlogout><span>${id?'Keluar':'Log out'}</span><span></span></button>`
@@ -2464,6 +2470,40 @@ document.addEventListener('click',e=>{ const g=e.target.closest('[data-achgo]');
 document.addEventListener('click',e=>{ const c=e.target.closest('[data-fbpick]'); if(!c)return; const v=c.dataset.fbpick, inp=$('#fbArtist'); if(!inp)return; inp.value=v;
  c.parentNode.querySelectorAll('[data-fbpick]').forEach(b=>b.classList.toggle('on',b===c));
  const r=$('#anonRow'); if(r){ r.style.display=v==='Owner'?'flex':'none'; if(v!=='Owner')$('#anon').checked=false; } });
+
+// ---------- Help page: a short guide to everything clients can do ----------
+const HELP=[
+ ['acct',{en:'Your account',id:'Akunmu'},{en:'Logging in and your PIN',id:'Masuk dan PIN'},
+  {en:['Log in with your username and the one-time code from your welcome card.','Then choose your own 6-digit PIN. Use it next time.','Forgot your PIN? DM us on Instagram and we\u2019ll reset it.'],
+   id:['Masuk pakai username dan kode sekali pakai dari welcome card-mu.','Lalu buat PIN 6 angka milikmu sendiri. Pakai PIN itu untuk login berikutnya.','Lupa PIN? DM kami di Instagram, nanti kami reset.']}],
+ ['card',{en:'My Card',id:'Kartuku'},{en:'Stamps and rewards',id:'Stamp dan hadiah'},
+  {en:['You get one stamp every visit.','Rewards: 2nd visit free design on 2 nails, 5th free design on 4 nails, 8th 15% off, 10th a free gel service.','You can save a reward for your next 2 visits. One reward per visit.','After 10 stamps the card starts again, but your total visits keep counting.'],
+   id:['Setiap kunjungan dapat satu stamp.','Hadiah: kunjungan ke-2 gratis desain 2 kuku, ke-5 gratis desain 4 kuku, ke-8 diskon 15%, ke-10 gratis gel service.','Hadiah bisa disimpan untuk 2 kunjungan berikutnya. Satu hadiah per kunjungan.','Setelah 10 stamp kartu mulai lagi, tapi total kunjunganmu tetap dihitung.']}],
+ ['book',{en:'Booking',id:'Booking'},{en:'Book, pay the deposit, reschedule',id:'Booking, DP, reschedule'},
+  {en:['Choose your nail artist, treatment, design and time. You\u2019ll see the estimated price right away.','Pay the deposit within 12 hours and upload the transfer proof, or your booking expires.','Online booking closes at 17:00 the day before. For today or tomorrow, DM us on Instagram.','Cancelling or rescheduling means the deposit is forfeited.','Tap \u201cAdd to calendar\u201d to get reminders 1 week, 1 day and 30 minutes before.'],
+   id:['Pilih nail artist, treatment, desain dan jam. Perkiraan harga langsung muncul.','Bayar DP maksimal 12 jam dan upload bukti transfer, kalau tidak booking-nya kedaluwarsa.','Booking online tutup jam 17.00 H-1. Untuk hari ini atau besok, DM kami di Instagram.','Cancel atau reschedule berarti DP hangus.','Ketuk \u201cAdd to calendar\u201d untuk pengingat 1 minggu, 1 hari dan 30 menit sebelumnya.']}],
+ ['sets',{en:"Today's Set",id:"Today's Set"},{en:'Photos of your nails',id:'Foto kukumu'},
+  {en:['After your treatment, your nail artist sends you a little photo receipt of your nails.','The photos stay for 7 days, so save them before then.'],
+   id:['Setelah treatment, nail artist-mu mengirim struk foto kecil dari kukumu.','Fotonya hanya ada 7 hari, jadi simpan sebelum itu.']}],
+ ['trends',{en:'Trends',id:'Trends'},{en:'Find your next look',id:'Cari look berikutnya'},
+  {en:['Tap \u2661 to save looks you like.','Tap \u201cI want this look\u201d to send it to your nail artist.'],
+   id:['Ketuk \u2661 untuk menyimpan look yang kamu suka.','Ketuk \u201cI want this look\u201d untuk mengirimnya ke nail artist-mu.']}],
+ ['plus',{en:'The + button',id:'Tombol +'},{en:'Chat, notes, letters, feedback',id:'Chat, catatan, surat, masukan'},
+  {en:['Chat: message the studio.','Notes for my nail artist: favourite colours, requests. Your nail artist reads these.','Letters: messages, coupons and gift cards from us. Show the code at your visit.','Love notes: a little note to the studio, shown on our wall if you allow it.','Feedback: only Gisel reads it. You can send it anonymously.'],
+   id:['Chat: kirim pesan ke studio.','Catatan untuk nail artist: warna favorit, permintaan. Nail artist-mu membacanya.','Surat: pesan, kupon dan gift card dari kami. Tunjukkan kodenya saat datang.','Love notes: catatan kecil untuk studio, tampil di dinding kami kalau kamu izinkan.','Masukan: hanya Gisel yang membaca. Boleh tanpa nama.']}],
+ ['extra',{en:'Little extras',id:'Bonus kecil'},{en:'Birthday, photo, VIP',id:'Ulang tahun, foto, VIP'},
+  {en:['Add your birthday to get 10% off, from 20 days before until 10 days after.','You can add a profile photo after 10 visits.','Finish all \u201cSupport our growth\u201d steps and reach 10 visits to become a VIP client.'],
+   id:['Isi tanggal ulang tahunmu untuk diskon 10%, dari 20 hari sebelum sampai 10 hari sesudahnya.','Foto profil bisa dipasang setelah 10 kunjungan.','Selesaikan semua langkah \u201cSupport our growth\u201d dan capai 10 kunjungan untuk jadi VIP client.']}],
+];
+function drawHelp(){
+ const id=L==='id', t=$('#helpT'), s2=$('#helpS'), el=$('#helpList'); if(!el)return;
+ t.textContent=id?'Cara pakai website':'How this website works';
+ s2.textContent=id?'Ketuk satu topik untuk membuka.':'Tap a topic to open it.';
+ const open=new Set([...el.querySelectorAll('.fold.open')].map(f=>f.dataset.k));
+ el.innerHTML=HELP.map(([k,title,hint,body])=>`<div class="fold${open.has(k)?' open':''}" data-k="${k}"><button class="frow" data-fold><span class="ft"><b>${title[L]}</b><i>${hint[L]}</i></span><span class="fa">\u203a</span></button><div class="foldb"><div class="card"><ul class="rlist" style="margin:0">${body[L].map(x=>`<li>${x}</li>`).join('')}</ul></div></div></div>`).join('')
+  +`<p class="note" style="text-align:center;margin-top:18px">${id?'Masih bingung?':'Still have a question?'} <a href="${IG_DM}" target="_blank" rel="noopener">${id?'DM kami di Instagram':'DM us on Instagram'}</a></p>`;
+}
+{ const _r=render; render=function(){ const out=_r.apply(this,arguments); try{ drawHelp(); }catch(_){} return out; }; }
 // ----- the + button (Chat, Feedback, Letters, Love notes, Notes for my nail artist)
 function drawFab(){
  let f=$('#nfab');
