@@ -1229,7 +1229,12 @@ async function cachedImage(bucket,path,seconds){
  try{ b=await (await fetch(r.data.signedUrl)).blob(); await cachePut(bucket,path,b); return b; }catch(_){ return null; } }
 async function loadMyPhoto(){ if(!ME||!ME.photo_path){MYPHOTO=null;MYPHOTO_PATH=null;return}
  if(MYPHOTO_PATH===ME.photo_path&&MYPHOTO)return;
- const b=await cachedImage('ngd-client-photos',ME.photo_path); MYPHOTO=b?URL.createObjectURL(b):null; MYPHOTO_PATH=ME.photo_path; renderAcct(); }
+ let b=null;
+ if(ME.photo_bucket==='ngd-team-photos'){ // NG team: same photo as in the dashboard (public bucket)
+   b=await cacheGet('ngd-team-photos',ME.photo_path);
+   if(!b){ try{ b=await (await fetch(sb.storage.from('ngd-team-photos').getPublicUrl(ME.photo_path).data.publicUrl)).blob(); await cachePut('ngd-team-photos',ME.photo_path,b); }catch(_){ b=null; } } }
+ else b=await cachedImage('ngd-client-photos',ME.photo_path);
+ MYPHOTO=b?URL.createObjectURL(b):null; MYPHOTO_PATH=ME.photo_path; renderAcct(); }
 async function squareJpeg(file,size){
  const url=URL.createObjectURL(file);
  try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url;});
@@ -1245,6 +1250,7 @@ function bdayWin(bday){
   if(d>=from&&d<=to){const iso=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`; return {from:iso(from),to:iso(to)};} }
  return null; }
 function pickMyPhoto(){
+ if(ME&&ME.team){ toast(L==='id'?'Foto akun NG Team sama dengan foto di dashboard. Ganti di dashboard → profilmu.':'Your NG Team photo is the same as your dashboard photo. Change it in the dashboard → your profile.'); return; }
  if((ME&&ME.visits||0)<10){ const id=L==='id'; const left=10-(ME&&ME.visits||0);
   toast(id?`Foto profil terbuka setelah 10 kunjungan · ${left} kunjungan lagi ♡`:`Profile photos unlock after 10 visits · ${left} more to go ♡`); return; }
  const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
