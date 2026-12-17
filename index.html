@@ -1460,8 +1460,9 @@ function bookHtml(id){
  if(BK.step===0){
   h+=mine.map(b=>bookingCard(b,id)).join('');
   h+=`<div class="card" style="text-align:center"><div class="tag">${id?'Booking baru':'New booking'}</div>
-   <p class="note" style="margin:10px 0 14px">${id?'Pilih nail artist, treatment dan jam. Setelah itu transfer DP dan upload buktinya dalam 10 menit.':'Choose your nail artist, treatment and time. Then transfer the DP and upload the proof within 12 hours.'}</p>
-   <button class="btn" data-bkstart>${id?'Buat booking':'Book now'}</button></div>`;
+   <p class="note" style="margin:10px 0 14px">${id?'Pilih nail artist, treatment dan jam. Setelah itu transfer DP dan upload buktinya dalam 10 menit.':'Choose your nail artist, treatment and time. Then transfer the DP and upload the proof within 10 minutes.'}</p>
+   <button class="btn" data-bkstart>${id?'Buat booking':'Book now'}</button>${bkEarlyLine(id)}</div>
+   <div class="info" style="margin-top:12px">💍 ${id?'<b>Booking untuk hari pernikahanmu?</b> DM kami di Instagram ya. Kami bisa menyimpan tanggalmu lebih awal, bahkan beberapa bulan sebelumnya.':'<b>Booking for your wedding day?</b> Please DM us on Instagram. We can save your date early, even months ahead.'} <a href="${IG_DM}" target="_blank" rel="noopener">${id?'DM Instagram':'DM on Instagram'}</a></div>`;
   const past=BOOKINGS.filter(b=>!mine.includes(b));
   if(past.length) h+=`<div class="tag" style="margin:18px 0 8px;text-align:center">${id?'Sebelumnya':'Earlier'}</div><div class="bkminis">`+past.map(b=>{ const st=BST[b.status]||{en:b.status,id:b.status};
     return BKOPEN.has(b.id)?`<div data-bkmini="${b.id}" style="cursor:pointer">${bookingCard(b,id)}</div>`:`<button class="bkmini" data-bkmini="${b.id}"><span>${dLong(b.date,id)} · ${b.time} · ${esc(b.artist||'')}</span><span class="chip ${b.status}">${st[L]}</span></button>`; }).join('')+`</div>`;
@@ -1506,6 +1507,7 @@ function bookHtml(id){
  if(BK.step===3){
   h+=steps(2);
   const A=BK.avail;
+  if(A&&A.early) h+=`<div class="info" style="margin:6px 0 8px;border-color:#b0566a">✦ ${A.early_vip?(id?'<b>Akses awal VIP.</b> Kamu bisa booking bulan depan 1 jam sebelum klien lain.':'<b>VIP early access.</b> You can book next month 1 hour before everyone else.'):(id?'<b>Akses awal ulang tahun.</b> Tanggal di sekitar ulang tahunmu (✦) terbuka untukmu 1 jam lebih awal.':'<b>Birthday early access.</b> Dates around your birthday (✦) open for you 1 hour early.')}</div>`;
   h+=`<div class="info" style="margin:6px 0 12px">${id?'⏱ Begitu kamu memilih jam, jam itu ditahan untukmu selama <b>10 menit</b>. Dalam waktu itu: cek booking-mu, tekan <b>Booking sekarang</b>, lalu transfer DP dan upload buktinya. Siapkan aplikasi bank-mu dulu ya. Kalau waktunya habis, jamnya terbuka lagi untuk klien lain.':'⏱ As soon as you pick a time, it is held for you for <b>10 minutes</b>. In that time: check your booking, tap <b>Book now</b>, then transfer the DP and upload the proof. Have your bank app ready. If time runs out, the slot opens again for other clients.'}</div>`;
   if(!A){h+=`<p class="note" style="text-align:center;margin-top:30px">${id?'Mencari jadwal…':'Finding times…'}</p>`;return h}
   const days=A.days, okDay=d=>!d.late&&d.slots.some(x=>x.state==='ok');
@@ -1515,7 +1517,7 @@ function bookHtml(id){
   h+=`<h2 class="bkh">${id?'Kapan kamu bisa?':'When suits you?'}</h2><p class="note" style="margin:0">${id?'Dengan':'With'} ${esc(artName(BK.artist))} · ±${durTxt(A.duration,id)}</p>
    ${BK.setup&&BK.setup.next_open?`<p class="note" style="margin:4px 0 0;font-size:11px">${(()=>{const n=new Date(BK.setup.next_open), mo=new Date(n.getFullYear(),n.getMonth()+1,1);
       return id?`Jadwal ${mo.toLocaleDateString('id-ID',{month:'long'})} dibuka ${n.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short'})}.`:`${mo.toLocaleDateString('en-GB',{month:'long'})} opens on ${n.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})}.`})()}</p>`:''}
-   ${days.length?`<div class="bkdays">${days.map(d=>{const q=dd(d.date);return `<button class="bkday${d.date===BK.date?' on':''}${okDay(d)?'':' full'}" data-bkdate="${d.date}">${q.w}<b>${q.n}</b>${d.late?'DM IG':q.m}${okDay(d)?'<i></i>':''}</button>`}).join('')}</div>`:`<p class="note" style="text-align:center;margin-top:16px">${id?'Belum ada jadwal yang dibuka. Jadwal baru dibuka setiap Selasa terakhir tiap bulan.':'No dates are open yet. New dates open on the last Tuesday of each month.'}</p>`}`;
+   ${days.length?`<div class="bkdays">${days.map(d=>{const q=dd(d.date);return `<button class="bkday${d.date===BK.date?' on':''}${okDay(d)?'':' full'}" data-bkdate="${d.date}">${q.w}<b>${q.n}</b>${d.late?'DM IG':q.m+(d.early?' ✦':'')}${okDay(d)?'<i></i>':''}</button>`}).join('')}</div>`:`<p class="note" style="text-align:center;margin-top:16px">${id?'Belum ada jadwal yang dibuka. Jadwal baru dibuka setiap Selasa terakhir tiap bulan.':'No dates are open yet. New dates open on the last Tuesday of each month.'}</p>`}`;
   if(day){ const q=dd(day.date); h+=`<div class="bkscreen"></div><div class="bkscreenl">${q.w} ${q.n} ${q.m}</div>`; }
   const seat=x=>{ const free=(x.state==='ok'||(x.state==='held'&&x.mine))&&!day.late; return `<button class="bkseat${x.time===BK.time?' on':''}${free?'':' taken'}" ${free?`data-bktime="${x.time}"`:'disabled'}>${x.time}<small>${day.late?'DM IG':(x.state==='ok'||x.mine)?(x.time===BK.time?(id?'pilihanmu':'yours'):(id?'kosong':'free')):x.state==='taken'?(id?'terisi':'taken'):x.state==='held'?`<span data-until="${x.until||''}">${id?'sedang dibooking':'being booked'}</span>`:(id?'tak cukup':'too short')}</small></button>`; };
   if(day){
@@ -2408,6 +2410,22 @@ function tdMark(tid){ const s=tdSwiped(); s.add(tid); try{ localStorage.setItem(
 const ICAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>';
 const ISEND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>';
 const IX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+
+function bkEarlyLine(id){
+ try{
+  if(!BK.setup&&!BK.setupLoading&&LOGGED){ BK.setupLoading=true; sb.rpc('ngd_client_booking_setup').then(r=>{ if(!r.error&&!BK.setup){ BK.setup=r.data; if(SUB==='book'&&BK.step===0) renderAcct(); } }); }
+  const S=BK.setup; if(!S||!S.next_open||!ME) return '';
+  const n=new Date(S.next_open); if(isNaN(n)) return '';
+  const early=new Date(n.getTime()-60*60000), mo=new Date(n.getFullYear(),n.getMonth()+1,1), moEnd=new Date(n.getFullYear(),n.getMonth()+2,0);
+  let bday=false;
+  if(ME.birthday&&/^\d{4}-\d{2}-\d{2}$/.test(ME.birthday)){ const [,m,d]=ME.birthday.split('-').map(Number);
+   for(const y of [mo.getFullYear()-1,mo.getFullYear(),mo.getFullYear()+1]){ const b=new Date(y,m-1,d), from=new Date(b.getTime()-20*864e5), to=new Date(b.getTime()+10*864e5); if(from<=moEnd&&to>=mo){bday=true;break;} } }
+  if(!ME.vip_since&&!bday) return '';
+  const when=early.toLocaleString(id?'id-ID':'en-GB',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+  const month=mo.toLocaleDateString(id?'id-ID':'en-GB',{month:'long'});
+  return `<p class="note" style="margin:12px 0 0;font-size:12px;color:#b0566a">✦ ${ME.vip_since?(id?`Sebagai VIP, kamu bisa booking ${month} 1 jam lebih awal: mulai ${when}.`:`As a VIP, you can book ${month} 1 hour early: from ${when}.`):(id?`Hadiah ulang tahun: tanggal di sekitar ulang tahunmu di ${month} terbuka untukmu 1 jam lebih awal, mulai ${when}.`:`Birthday treat: dates around your birthday in ${month} open for you 1 hour early, from ${when}.`)}</p>`;
+ }catch(_){ return ''; }
+}
 function bkHoldBanner(id){ if(!BK.holdId||!BK.holdUntil||!BK.time) return '';
  return `<div class="info" style="margin:12px 0;text-align:center;border-color:#b0566a"><small>${id?`Jam ${BK.time} ditahan untukmu. Selesaikan booking dan upload DP sebelum waktunya habis.`:`${BK.time} is held for you. Finish booking and upload the DP before time runs out.`}</small><div style="font-size:24px;font-weight:500;letter-spacing:.04em;margin-top:2px"><span data-until="${BK.holdUntil}" data-big="1">10:00</span></div></div>`; }
 function deckInner(id){
@@ -2498,8 +2516,8 @@ const HELP=[
   {en:['You get one stamp every visit.','Rewards: 2nd visit free design on 2 nails, 5th free design on 4 nails, 8th 15% off, 10th a free gel service.','You can save a reward for your next 2 visits. One reward per visit.','After 10 stamps the card starts again, but your total visits keep counting.'],
    id:['Setiap kunjungan dapat satu stamp.','Hadiah: kunjungan ke-2 gratis desain 2 kuku, ke-5 gratis desain 4 kuku, ke-8 diskon 15%, ke-10 gratis gel service.','Hadiah bisa disimpan untuk 2 kunjungan berikutnya. Satu hadiah per kunjungan.','Setelah 10 stamp kartu mulai lagi, tapi total kunjunganmu tetap dihitung.']}],
  ['book',{en:'Booking',id:'Booking'},{en:'Book, pay the deposit, reschedule',id:'Booking, DP, reschedule'},
-  {en:['Choose your nail artist, treatment, design and time. You\u2019ll see the estimated price right away.','When you pick a time, it is held for you for 10 minutes: finish booking, transfer the deposit and upload the proof in that time, or the slot opens again for others.','Online booking closes at 17:00 the day before. For today or tomorrow, DM us on Instagram.','Cancelling or rescheduling means the deposit is forfeited.','Tap \u201cAdd to calendar\u201d to get reminders 1 week, 1 day and 30 minutes before.'],
-   id:['Pilih nail artist, treatment, desain dan jam. Perkiraan harga langsung muncul.','Begitu kamu memilih jam, jam itu ditahan 10 menit untukmu: selesaikan booking, transfer DP dan upload bukti dalam waktu itu, kalau tidak jamnya terbuka lagi untuk klien lain.','Booking online tutup jam 17.00 H-1. Untuk hari ini atau besok, DM kami di Instagram.','Cancel atau reschedule berarti DP hangus.','Ketuk \u201cAdd to calendar\u201d untuk pengingat 1 minggu, 1 hari dan 30 menit sebelumnya.']}],
+  {en:['Choose your nail artist, treatment, design and time. You\u2019ll see the estimated price right away.','When you pick a time, it is held for you for 10 minutes: finish booking, transfer the deposit and upload the proof in that time, or the slot opens again for others.','Online booking closes at 17:00 the day before. For today or tomorrow, DM us on Instagram.','Cancelling or rescheduling means the deposit is forfeited.','Tap \u201cAdd to calendar\u201d to get reminders 1 week, 1 day and 30 minutes before.','Booking for your wedding day? DM us on Instagram so we can save your date early, even months ahead.'],
+   id:['Pilih nail artist, treatment, desain dan jam. Perkiraan harga langsung muncul.','Begitu kamu memilih jam, jam itu ditahan 10 menit untukmu: selesaikan booking, transfer DP dan upload bukti dalam waktu itu, kalau tidak jamnya terbuka lagi untuk klien lain.','Booking online tutup jam 17.00 H-1. Untuk hari ini atau besok, DM kami di Instagram.','Cancel atau reschedule berarti DP hangus.','Ketuk \u201cAdd to calendar\u201d untuk pengingat 1 minggu, 1 hari dan 30 menit sebelumnya.','Booking untuk hari pernikahanmu? DM kami di Instagram supaya tanggalmu bisa disimpan lebih awal, bahkan beberapa bulan sebelumnya.']}],
  ['sets',{en:"Today's Set",id:"Today's Set"},{en:'Photos of your nails',id:'Foto kukumu'},
   {en:['After your treatment, your nail artist sends you a little photo receipt of your nails.','The photos stay for 7 days, so save them before then.'],
    id:['Setelah treatment, nail artist-mu mengirim struk foto kecil dari kukumu.','Fotonya hanya ada 7 hari, jadi simpan sebelum itu.']}],
@@ -2510,8 +2528,8 @@ const HELP=[
   {en:['Chat: message the studio.','Notes for my nail artist: favourite colours, requests. Your nail artist reads these.','Letters: messages, coupons and gift cards from us. Show the code at your visit.','Love notes: a little note to the studio, shown on our wall if you allow it.','Feedback: only Gisel reads it. You can send it anonymously.'],
    id:['Chat: kirim pesan ke studio.','Catatan untuk nail artist: warna favorit, permintaan. Nail artist-mu membacanya.','Surat: pesan, kupon dan gift card dari kami. Tunjukkan kodenya saat datang.','Love notes: catatan kecil untuk studio, tampil di dinding kami kalau kamu izinkan.','Masukan: hanya Gisel yang membaca. Boleh tanpa nama.']}],
  ['extra',{en:'Little extras',id:'Bonus kecil'},{en:'Birthday, photo, VIP',id:'Ulang tahun, foto, VIP'},
-  {en:['Add your birthday to get 10% off, from 20 days before until 10 days after.','You can add a profile photo after 10 visits.','Finish all \u201cSupport our growth\u201d steps and reach 10 visits to become a VIP client.'],
-   id:['Isi tanggal ulang tahunmu untuk diskon 10%, dari 20 hari sebelum sampai 10 hari sesudahnya.','Foto profil bisa dipasang setelah 10 kunjungan.','Selesaikan semua langkah \u201cSupport our growth\u201d dan capai 10 kunjungan untuk jadi VIP client.']}],
+  {en:['Add your birthday to get 10% off, from 20 days before until 10 days after.','You can add a profile photo after 10 visits.','Finish all \u201cSupport our growth\u201d steps and reach 10 visits to become a VIP client.','VIP clients can book the new month 1 hour before everyone else. Around your birthday, those dates open 1 hour early for you too.'],
+   id:['Isi tanggal ulang tahunmu untuk diskon 10%, dari 20 hari sebelum sampai 10 hari sesudahnya.','Foto profil bisa dipasang setelah 10 kunjungan.','Selesaikan semua langkah \u201cSupport our growth\u201d dan capai 10 kunjungan untuk jadi VIP client.','VIP client bisa booking bulan baru 1 jam sebelum klien lain. Tanggal di sekitar ulang tahunmu juga terbuka 1 jam lebih awal untukmu.']}],
 ];
 function drawHelp(){
  const id=L==='id', t=$('#helpT'), s2=$('#helpS'), el=$('#helpList'); if(!el)return;
@@ -2528,6 +2546,8 @@ function drawHelp(){
 var CL_UPDATES=[
  {id:'2026-12-17-help',date:'2026-12-17',where:'go:help',title:{en:'A quick guide',id:'Panduan singkat'},
   text:{en:'New in the menu: \u201cHow this website works\u201d. Everything you can do here, in a few short lines.',id:'Baru di menu: \u201cCara pakai website\u201d. Semua yang bisa kamu lakukan di sini, dalam beberapa baris singkat.'}},
+ {id:'2026-12-17-early',date:'2026-12-17',where:'tab:book',title:{en:'Early access for VIP & birthdays',id:'Akses awal untuk VIP & ulang tahun'},
+  text:{en:'VIP clients can book the new month 1 hour before everyone else, and dates around your birthday open 1 hour early for you. Getting married? DM us on Instagram to save your date months ahead.',id:'VIP client bisa booking bulan baru 1 jam sebelum klien lain, dan tanggal di sekitar ulang tahunmu terbuka 1 jam lebih awal untukmu. Mau menikah? DM kami di Instagram untuk menyimpan tanggalmu beberapa bulan sebelumnya.'}},
  {id:'2026-12-17-hold10',date:'2026-12-17',where:'tab:book',title:{en:'10 minutes to pay the DP',id:'10 menit untuk bayar DP'},
   text:{en:'When you pick a time on the website, it is held just for you for 10 minutes. Finish your booking, transfer the DP and upload the proof within that time, or the slot opens again for others. Times someone else is booking show “being booked” with a countdown.',id:'Saat kamu memilih jam di website, jam itu ditahan khusus untukmu selama 10 menit. Selesaikan booking, transfer DP dan upload buktinya dalam waktu itu, kalau tidak jadwalnya terbuka lagi untuk klien lain. Jadwal yang sedang dibooking orang lain tampil “sedang dibooking” dengan hitung mundur.'}},
  {id:'2026-12-17-repair',date:'2026-12-17',where:'tab:book',title:{en:'Nail repair, per nail',id:'Nail repair, per kuku'},
