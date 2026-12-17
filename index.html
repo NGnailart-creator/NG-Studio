@@ -380,6 +380,10 @@ body.away .igfold{margin-top:18px}
 .ibtn{width:44px;height:44px;border:0;background:none;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;padding:0;font-size:18px}
 .idot{position:absolute;top:9px;right:8px;width:8px;height:8px;border-radius:50%;background:#b0566a;display:none}
 .idot.on{display:block}
+.newpill{display:inline-block;vertical-align:middle;margin-left:6px;font:700 8.5px/1 Montserrat,sans-serif;letter-spacing:.08em;padding:3px 6px;border-radius:6px;background:#b0566a;color:#fff}
+.tabbar .newpill{position:absolute;top:0;right:calc(50% - 30px);margin:0}
+.newnote{border:1px solid #b0566a;border-radius:18px;background:var(--white);padding:14px 16px;margin:0 0 16px}
+.newnote b{font-weight:600}
 .drawer{position:fixed;inset:0;z-index:60;pointer-events:none}
 .drawer .dshade{position:absolute;inset:0;background:rgba(20,20,20,.28);opacity:0;transition:opacity .3s}
 .drawer .dpanel{position:absolute;top:0;left:0;bottom:0;width:min(84vw,340px);background:var(--cream);transform:translateX(-102%);transition:transform .35s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column;padding:14px 22px 26px;box-shadow:8px 0 30px rgba(0,0,0,.08)}
@@ -972,7 +976,7 @@ function render(){
  const dl=L==='id'?['Yang Disarankan','Yang Sebaiknya Dihindari']:['Do','Avoid'];
  $('#dosList').innerHTML=DOS.map((g,i)=>`<details${i===0?' open':''}><summary>${g.t[L]}</summary><div class="dd">${g.list?`<ul class="list">${g.list.map(x=>`<li>${x[L]}</li>`).join('')}</ul>`:`<h5>${dl[0]}</h5><ul class="list">${g.do.map(x=>`<li>${x[L]}</li>`).join('')}</ul><h5 style="margin-top:14px">${dl[1]}</h5><ul class="list">${g.dont.map(x=>`<li>${x[L]}</li>`).join('')}</ul>`}</div></details>`).join('');
  $('#bookList').innerHTML=BOOK.map(b=>NOJR&&b.id&&b.id!=='BANK'?{id:b.id.replace(/ Junior team: <b>[^<]*<\/b>\./,''),en:b.en.replace(/ Junior team: <b>[^<]*<\/b>\./,'')}:b).map(b=>b.id==='BANK'?`<li>${L==='id'?'Deposit bisa ditransfer ke:':'Deposit can be transferred to:'}<div class="bank"><div class="kv"><span class="k">BCA</span><span style="display:flex;gap:10px;align-items:center"><span class="v">7771906234</span><button class="copy" data-copy="7771906234">${T.copy[L]}</button></span></div><div class="kv"><span class="k">a.n.</span><span class="v" style="font-size:12px">Natasya Gishelle Jusuf</span></div></div></li>`:`<li>${b[L]}</li>`).join('');
- $('#gallery').innerHTML=COLORS.length?COLORS.map(c=>`<a class="sw" href="${c.full}" target="_blank" rel="noopener" style="background:#eee url('${c.thumb}') center/cover"><span>${esc(c.code)}${c.name?' · '+esc(c.name):''}</span></a>`).join(''):`<p class="note" style="grid-column:1/-1;text-align:center">${L==='id'?'Galeri warna segera hadir.':'Color gallery coming soon.'}</p>`;
+ $('#gallery').innerHTML=COLORS.length?COLORS.map(c=>`<a class="sw" href="${c.full}" target="_blank" rel="noopener" style="background:#eee url('${c.thumb}') center/cover"><span>${esc(c.code)}${c.name?' · '+esc(c.name):''}${clIsNew('colors',c.at)?'<span class="newpill">NEW</span>':''}</span></a>`).join(''):`<p class="note" style="grid-column:1/-1;text-align:center">${L==='id'?'Galeri warna segera hadir.':'Color gallery coming soon.'}</p>`;
  $('#annText').textContent=ANN[L]||ANN.id||''; $('#annCard').style.display=(ANN.id||ANN.en)?'':'none';
  document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===L));
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB));
@@ -1105,7 +1109,7 @@ async function loadPublic(){
  const [site,prices,colors,artists,love]=await Promise.all([
   sb.from('ngd_site').select('key,value'),
   sb.rpc('ngd_public_prices'),
-  sb.from('ngd_colors').select('code,name,image_path,thumb_path').order('sort_order').order('created_at'),
+  sb.from('ngd_colors').select('code,name,image_path,thumb_path,created_at').order('sort_order').order('created_at'),
   sb.rpc('ngd_public_artists'), sb.rpc('ngd_public_love_notes')]);
  const get=k=>(((site.data||[]).find(r=>r.key===k))||{}).value||{};
  const w=get('wifi'); if(w.name){$('#wifiName').textContent=w.name;}
@@ -1114,7 +1118,7 @@ async function loadPublic(){
  const a=get('announcement'); ANN={id:a.id||'',en:a.en||''};
  applyPrices(prices.data);
  const url=p=>sb.storage.from('ngd-colors').getPublicUrl(p).data.publicUrl;
- COLORS=(colors.data||[]).map(c=>({code:c.code,name:c.name,thumb:url(c.thumb_path||c.image_path),full:url(c.image_path)}));
+ COLORS=(colors.data||[]).map(c=>({at:c.created_at,code:c.code,name:c.name,thumb:url(c.thumb_path||c.image_path),full:url(c.image_path)}));
  ARTISTS=artists.data||[]; LOVE=love.data||[];
  render();
 }
@@ -2047,12 +2051,12 @@ function drawTabbar(){
  document.body.classList.toggle('logged',!!LOGGED);
  const tb=$('#tabbar'); if(!tb)return; if(!LOGGED){tb.innerHTML='';return}
  const id=L==='id', d=navDots(), lab={card:id?'Kartu':'My Card',book:'Booking',sets:"Today's Set",girl:'Girl Talk',dear:'Dear NG'};
- tb.innerHTML=['card','book','sets','girl','dear'].map(k=>`<button data-ntab="${k}" class="${VIEW==='account'&&SUB===k?'on':''}">${ICO[k]}<span>${lab[k]}</span>${d[k]?'<span class="idot on"></span>':''}</button>`).join('');
+ tb.innerHTML=['card','book','sets','girl','dear'].map(k=>`<button data-ntab="${k}" class="${VIEW==='account'&&SUB===k?'on':''}">${ICO[k]}<span>${lab[k]}</span>${d[k]?'<span class="idot on"></span>':clNewFor('tab:'+k)?'<span class="newpill">NEW</span>':''}</button>`).join('');
  const ad=$('#acctDot'); if(ad) ad.classList.toggle('on',!!(LOGGED&&Object.values(d).some(Boolean)));
 }
 function drawMenu(){
  const id=L==='id', el=$('#dlinks'); if(!el)return;
- const it=(go,t,sm)=>`<button data-dgo="${go}"><span>${t}${sm?`<br><small>${sm}</small>`:''}</span><span style="font-size:14px;color:var(--muted)">›</span></button>`;
+ const it=(go,t,sm)=>`<button data-dgo="${go}"><span>${t}${clNewFor('go:'+go.replace('acct:','tab:'))?'<span class="newpill">NEW</span>':''}${sm?`<br><small>${sm}</small>`:''}</span><span style="font-size:14px;color:var(--muted)">›</span></button>`;
  el.innerHTML=`<div class="dsec">${id?'Studio':'Studio'}</div>`
   +it('studio',id?'WiFi & info studio':'WiFi & studio info',id?'Password WiFi, aturan, kontak':'WiFi password, rules, contact')
   +it('menu',id?'Harga & layanan':'Prices & services',id?'Price list, layanan, loyalty card':'Price list, services, loyalty card')
@@ -2347,7 +2351,7 @@ const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 async function loadTrendFeed(){ if(!LOGGED)return; const r=await sb.rpc('ngd_client_trends'); TRENDS=r.error?[]:(r.data||[]); if(VIEW==='account'&&SUB==='trends') renderAcct(); }
 function trendPostHtml(t,id){
  const recs=(t.recs||[]).filter(k=>TREC[k]);
- return `<article class="tpost" data-tpost="${t.id}"><div class="tph" data-trph="${t.id}"><img src="${esc(trUrl(t.photo))}" alt="" loading="lazy">${t.ai?`<span class="tcredit">✦ Made by AI</span>`:t.credit?`<span class="tcredit">${esc(t.credit)}</span>`:''}<span class="tpop">${HEART.replace('fill="none"','fill="#fff"')}</span></div>
+ return `<article class="tpost" data-tpost="${t.id}"><div class="tph" data-trph="${t.id}"><img src="${esc(trUrl(t.photo))}" alt="" loading="lazy">${t.ai?`<span class="tcredit">✦ Made by AI</span>`:t.credit?`<span class="tcredit">${esc(t.credit)}</span>`:''}<span class="tpop">${HEART.replace('fill="none"','fill="#fff"')}</span>${clIsNew('trends',t.at)?'<span class="newpill" style="position:absolute;top:12px;left:12px;margin:0">NEW</span>':''}</div>
   <div class="tbar"><button class="tsave${t.saved?' on':''}" data-trsave="${t.id}" aria-label="${id?'Simpan':'Save'}">${HEART}</button><button class="twant${t.sent?' sent':''}" data-trwant="${t.id}">${t.sent?(id?'Terkirim ♡':'Sent ♡'):(id?'Aku mau look ini':'I want this look')}</button></div>
   ${t.caption?`<p class="tcap">${esc(t.caption)}</p>`:''}
   ${recs.length?`<div class="trec">${recs.map(k=>`<span>${TREC[k][id?1:0]}</span>`).join('')}</div>`:''}
@@ -2415,7 +2419,7 @@ function deckInner(id){
    <div class="tdinfo">${t.caption?`<b>${esc(t.caption)}</b>`:''}${t.ai?`<span>✦ Made by AI</span>`:t.credit?`<span>${esc(t.credit)}</span>`:''}</div>
    <span class="tdst like">${id?'SIMPAN ♡':'SAVE ♡'}</span><span class="tdst nope">${id?'LEWATI':'SKIP'}</span>
    ${hint?`<span class="tdhint"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L4 15.5a1.6 1.6 0 0 1 2.4-2L9 15.5"/></svg></span>`:''}
-   <span class="tpop">${HEART.replace('fill="none"','fill="#fff"')}</span></div></div>
+   <span class="tpop">${HEART.replace('fill="none"','fill="#fff"')}</span>${clIsNew('trends',t.at)?'<span class="newpill" style="position:absolute;top:12px;left:12px;margin:0">NEW</span>':''}</div></div>
   <div class="tdmeta">${recs.length?`<div class="trec">${recs.map(k=>`<span>${TREC[k][id?1:0]}</span>`).join('')}</div>`:''}<div class="tby">${(t.artists||[]).length?(id?'Bisa dikerjakan: ':'Done by: ')+t.artists.map(a=>esc(a.name)).join(', '):(id?'Rekomendasi studio':'Studio pick')}</div></div>
   <div class="tdbtns"><button class="tdno" data-tdskip aria-label="${id?'Lewati':'Skip'}">${IX}</button><button class="tdyes" data-tdlike aria-label="${id?'Simpan':'Save'}">${HEART}</button></div>`;
 }
@@ -2461,7 +2465,7 @@ drawTabbar=function(){
  const tb=$('#tabbar'); if(!tb)return; if(!LOGGED){tb.innerHTML='';drawFab();return}
  const id=L==='id', d=navDots(), lab={card:id?'Kartu':'My Card',book:'Booking',trends:'Trends',sets:"Today's Set"};
  d.trends=storyGroups().some(g=>g.fresh);
- tb.innerHTML=['card','book','trends','sets'].map(k=>`<button data-ntab="${k}" class="${VIEW==='account'&&SUB===k?'on':''}">${ICO[k]}<span>${lab[k]}</span>${d[k]?'<span class="idot on"></span>':''}</button>`).join('');
+ tb.innerHTML=['card','book','trends','sets'].map(k=>`<button data-ntab="${k}" class="${VIEW==='account'&&SUB===k?'on':''}">${ICO[k]}<span>${lab[k]}</span>${d[k]?'<span class="idot on"></span>':clNewFor('tab:'+k)?'<span class="newpill">NEW</span>':''}</button>`).join('');
  const ad=$('#acctDot'); if(ad) ad.classList.toggle('on',!!(LOGGED&&Object.values(d).some(Boolean)));
  drawFab();
 };
@@ -2510,6 +2514,43 @@ function drawHelp(){
   +`<p class="note" style="text-align:center;margin-top:18px">${id?'Masih bingung?':'Still have a question?'} <a href="${IG_DM}" target="_blank" rel="noopener">${id?'DM kami di Instagram':'DM us on Instagram'}</a></p>`;
 }
 { const _r=render; render=function(){ const out=_r.apply(this,arguments); try{ drawHelp(); }catch(_){} return out; }; }
+
+// ---------- What's new for clients: NEW tags + a one-time note per new feature ----------
+// Seen-state is kept on this phone. Add a line to CL_UPDATES for each new client feature (shown for 30 days, once).
+var CL_UPDATES=[
+ {id:'2026-12-17-help',date:'2026-12-17',where:'go:help',title:{en:'A quick guide',id:'Panduan singkat'},
+  text:{en:'New in the menu: \u201cHow this website works\u201d. Everything you can do here, in a few short lines.',id:'Baru di menu: \u201cCara pakai website\u201d. Semua yang bisa kamu lakukan di sini, dalam beberapa baris singkat.'}},
+ {id:'2026-12-17-repair',date:'2026-12-17',where:'tab:book',title:{en:'Nail repair, per nail',id:'Nail repair, per kuku'},
+  text:{en:'Booking a nail repair? You can now choose how many nails, and the time and price add up for you.',id:'Mau booking nail repair? Sekarang kamu bisa pilih jumlah kukunya, waktu dan harganya dihitung otomatis.'}},
+];
+var CLSEEN=(()=>{ try{ return JSON.parse(localStorage.getItem('ng-seen')||'null'); }catch(_){ return null; } })();
+if(!CLSEEN||typeof CLSEEN!=='object'){ const now=new Date().toISOString(); CLSEEN={upd:{},pages:{trends:now,colors:now}}; }
+CLSEEN.upd=CLSEEN.upd||{}; CLSEEN.pages=CLSEEN.pages||{};
+var CLVISIT={trends:CLSEEN.pages.trends,colors:CLSEEN.pages.colors}, CLSHOWN={};
+function clSave(){ try{ localStorage.setItem('ng-seen',JSON.stringify(CLSEEN)); }catch(_){} }
+clSave();
+function clOpen(){ return CL_UPDATES.filter(u=>!CLSEEN.upd[u.id]&&(Date.now()-new Date(u.date+'T00:00:00'))<30*864e5&&(!u.where.startsWith('tab:')||LOGGED)); }
+function clNewFor(where){ try{ return clOpen().some(u=>u.where===where); }catch(_){ return false; } }
+function clIsNew(page,at){ const since=CLVISIT[page]; return !!(since&&at&&String(at)>String(since)); }
+function clHere(){ return VIEW==='account'?'tab:'+SUB:'go:'+VIEW; }
+var CLLAST=null;
+function clWhatsNew(){
+ const here=clHere(), id=L==='id';
+ if(here!==CLLAST){ CLSHOWN={}; CLLAST=here; } // a new page: earlier notes and tags are done
+ // pages with item tags count as seen once opened: tags stay for this visit, gone next time
+ const page=here==='tab:trends'?'trends':here==='go:colors'?'colors':null;
+ if(page&&!CLSHOWN['p:'+page]){ CLSHOWN['p:'+page]=1; CLVISIT[page]=CLSEEN.pages[page]; CLSEEN.pages[page]=new Date().toISOString(); clSave(); }
+ const fresh=clOpen().filter(u=>u.where===here);
+ fresh.forEach(u=>{ CLSEEN.upd[u.id]=new Date().toISOString(); CLSHOWN[u.id]=here; });
+ if(fresh.length){ clSave(); try{ drawTabbar(); }catch(_){} try{ drawMenu(); }catch(_){} }
+ const list=CL_UPDATES.filter(u=>CLSHOWN[u.id]===here);
+ const host=VIEW==='account'?$('#acct'):document.getElementById(VIEW); if(!host) return;
+ const old=host.querySelector('.newnote'); if(old) old.remove();
+ if(!list.length) return;
+ host.insertAdjacentHTML('afterbegin',`<div class="newnote"><div class="tag" style="color:#b0566a;margin:0 0 4px">\u2726 ${id?'Baru di NG':'New at NG'}</div>${list.map(u=>`<div style="margin-top:6px"><b>${u.title[L]}</b><div style="font-size:13px;line-height:1.55;margin-top:2px">${u.text[L]}</div></div>`).join('')}<div class="note" style="font-size:11px;margin:8px 0 0">${id?'Catatan ini hilang setelah kamu membuka halaman ini lagi.':'This note disappears next time you open this page.'}</div></div>`);
+}
+{ const _r=render; render=function(){ const out=_r.apply(this,arguments); try{ clWhatsNew(); }catch(_){} return out; }; }
+{ const _ra=renderAcct; renderAcct=function(){ const out=_ra.apply(this,arguments); try{ clWhatsNew(); }catch(_){} return out; }; }
 // ----- the + button (Chat, Feedback, Letters, Love notes, Notes for my nail artist)
 function drawFab(){
  let f=$('#nfab');
