@@ -944,7 +944,7 @@ const BOOK=[
 {id:'Sudah punya akun? Booking langsung di <b>My Account → Book</b>: pilih nail artist, treatment dan jam. Belum punya akun atau mau konsultasi dulu? Kirim DM ke Instagram kami.',en:'Have an account? Book directly under <b>My Account → Book</b>: choose your nail artist, treatment and time. No account yet, or want to consult first? Send us a DM on Instagram.'},
   {id:'Booking online paling lambat jam 17.00 sehari sebelumnya. Untuk hari yang sama atau setelah jam itu, konfirmasi lewat DM Instagram.',en:'Online booking closes at 17:00 the day before. For same-day bookings or after that time, please confirm via Instagram DM.'},
 {id:'Owner & senior team: <b>Selasa–Jumat</b>. Junior team: <b>Senin–Sabtu</b>. Jam yang tersedia bisa dilihat saat booking. Tidak ada appointment malam.',en:'Owner & senior team: <b>Tuesday–Friday</b>. Junior team: <b>Monday–Saturday</b>. Available times show when you book. No evening appointments.'},
-{id:'Booking lewat website: transfer DP dan upload buktinya <b>dalam 10 menit</b> setelah menekan Booking. Booking lewat DM Instagram: bayar DP maksimal <b>12 jam</b> setelah menerima detail booking.',en:'Booking on the website: transfer the DP and upload the proof <b>within 10 minutes</b> of tapping Book. Booking by Instagram DM: pay the deposit within <b>12 hours</b> of receiving your booking details.'},
+{id:'Booking lewat website: selesaikan booking, transfer DP dan upload buktinya <b>dalam 10 menit</b> setelah memilih jam. Booking lewat DM Instagram: bayar DP maksimal <b>12 jam</b> setelah menerima detail booking.',en:'Booking on the website: finish booking, transfer the DP and upload the proof <b>within 10 minutes</b> of picking a time. Booking by Instagram DM: pay the deposit within <b>12 hours</b> of receiving your booking details.'},
 {id:'BANK',en:'BANK'},
 {id:'Deposit tidak dapat dikembalikan.',en:'Deposits are non-refundable.'},
 {id:'Reschedule atau pembatalan membuat deposit hangus sebagai cancellation fee.',en:'Any reschedule or cancellation forfeits your deposit as a cancellation fee.'},
@@ -1506,7 +1506,7 @@ function bookHtml(id){
  if(BK.step===3){
   h+=steps(2);
   const A=BK.avail;
-  h+=`<div class="info" style="margin:6px 0 12px">${id?'⏱ Setelah kamu menekan <b>Booking</b>, kamu punya <b>10 menit</b> untuk transfer DP dan upload buktinya. Siapkan aplikasi bank-mu dulu ya. Kalau lewat, jadwalnya terbuka lagi untuk klien lain.':'⏱ After you tap <b>Book</b>, you have <b>10 minutes</b> to transfer the DP and upload the proof. Have your bank app ready. If time runs out, the slot opens again for other clients.'}</div>`;
+  h+=`<div class="info" style="margin:6px 0 12px">${id?'⏱ Begitu kamu memilih jam, jam itu ditahan untukmu selama <b>10 menit</b>. Dalam waktu itu: cek booking-mu, tekan <b>Booking sekarang</b>, lalu transfer DP dan upload buktinya. Siapkan aplikasi bank-mu dulu ya. Kalau waktunya habis, jamnya terbuka lagi untuk klien lain.':'⏱ As soon as you pick a time, it is held for you for <b>10 minutes</b>. In that time: check your booking, tap <b>Book now</b>, then transfer the DP and upload the proof. Have your bank app ready. If time runs out, the slot opens again for other clients.'}</div>`;
   if(!A){h+=`<p class="note" style="text-align:center;margin-top:30px">${id?'Mencari jadwal…':'Finding times…'}</p>`;return h}
   const days=A.days, okDay=d=>!d.late&&d.slots.some(x=>x.state==='ok');
   if(!BK.date){const f=days.find(okDay); BK.date=f?f.date:(days[0]||{}).date||null}
@@ -1517,12 +1517,12 @@ function bookHtml(id){
       return id?`Jadwal ${mo.toLocaleDateString('id-ID',{month:'long'})} dibuka ${n.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short'})}.`:`${mo.toLocaleDateString('en-GB',{month:'long'})} opens on ${n.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})}.`})()}</p>`:''}
    ${days.length?`<div class="bkdays">${days.map(d=>{const q=dd(d.date);return `<button class="bkday${d.date===BK.date?' on':''}${okDay(d)?'':' full'}" data-bkdate="${d.date}">${q.w}<b>${q.n}</b>${d.late?'DM IG':q.m}${okDay(d)?'<i></i>':''}</button>`}).join('')}</div>`:`<p class="note" style="text-align:center;margin-top:16px">${id?'Belum ada jadwal yang dibuka. Jadwal baru dibuka setiap Selasa terakhir tiap bulan.':'No dates are open yet. New dates open on the last Tuesday of each month.'}</p>`}`;
   if(day){ const q=dd(day.date); h+=`<div class="bkscreen"></div><div class="bkscreenl">${q.w} ${q.n} ${q.m}</div>`; }
-  const seat=x=>`<button class="bkseat${x.time===BK.time?' on':''}${x.state==='ok'&&!day.late?'':' taken'}" ${x.state==='ok'&&!day.late?`data-bktime="${x.time}"`:'disabled'}>${x.time}<small>${day.late?'DM IG':x.state==='ok'?(x.time===BK.time?(id?'pilihanmu':'yours'):(id?'kosong':'free')):x.state==='taken'?(id?'terisi':'taken'):x.state==='held'?`<span data-until="${x.until||''}">${id?'sedang dibooking':'being booked'}</span>`:(id?'tak cukup':'too short')}</small></button>`;
+  const seat=x=>{ const free=(x.state==='ok'||(x.state==='held'&&x.mine))&&!day.late; return `<button class="bkseat${x.time===BK.time?' on':''}${free?'':' taken'}" ${free?`data-bktime="${x.time}"`:'disabled'}>${x.time}<small>${day.late?'DM IG':(x.state==='ok'||x.mine)?(x.time===BK.time?(id?'pilihanmu':'yours'):(id?'kosong':'free')):x.state==='taken'?(id?'terisi':'taken'):x.state==='held'?`<span data-until="${x.until||''}">${id?'sedang dibooking':'being booked'}</span>`:(id?'tak cukup':'too short')}</small></button>`; };
   if(day){
    const am=day.slots.filter(x=>parseInt(x.time)<12), pm=day.slots.filter(x=>parseInt(x.time)>=12);
    if(am.length) h+=`<div class="bklbl">${id?'Pagi':'Morning'}</div><div class="bkseats">${am.map(seat).join('')}</div>`;
    if(pm.length) h+=`<div class="bklbl">${id?'Siang & sore':'Afternoon'}</div><div class="bkseats">${pm.map(seat).join('')}</div>`;
-   h+=`<div class="bklegend"><span><i></i>${id?'kosong':'free'}</span><span><i class="t"></i>${id?'terisi':'taken'}</span><span><i class="t"></i>${id?'sedang dibooking':'being booked'}</span><span><i class="s"></i>${id?'pilihanmu':'your pick'}</span></div>`;
+   h+=bkHoldBanner(id);h+=`<div class="bklegend"><span><i></i>${id?'kosong':'free'}</span><span><i class="t"></i>${id?'terisi':'taken'}</span><span><i class="t"></i>${id?'sedang dibooking':'being booked'}</span><span><i class="s"></i>${id?'pilihanmu':'your pick'}</span></div>`;
   }
   if(day&&day.late){
    const prev=new Date(day.date+'T00:00:00');prev.setDate(prev.getDate()-1);
@@ -1544,7 +1544,7 @@ function bookHtml(id){
  if(BK.step===4){
   const A=BK.avail||{}; const names=BK.svc.map(k=>S.services.find(s=>s.key===k)).filter(Boolean);
   const g=gr=>names.filter(s=>s.group===gr).map(s=>esc(svcName(s,id))).join(' + ');
-  h+=steps(3)+`<h2 class="bkh">${id?'Booking kamu':'Your booking'}</h2>
+  h+=steps(3)+bkHoldBanner(id)+`<h2 class="bkh">${id?'Booking kamu':'Your booking'}</h2>
    <div class="bkslip"><div class="bks1">
     <div class="bkwho">${avatar(teamPhoto(BK.artist.photo),BK.artist.name,38)}<span><b>${esc(artName(BK.artist))}</b><small>${BK.artist.tier==='owner'?'Owner · By NG':BK.artist.tier==='senior'?'Senior team':'Junior team'}</small></span></div>
     <div class="bkgrid">
@@ -1885,7 +1885,7 @@ document.addEventListener('click',async e=>{
   renderAcct();return}
  if(e.target.closest('[data-bkstart]')){BK={step:2,setup:BK.setup,artist:null,svc:[],note:'',avail:null,date:null,time:null,agree:false,busy:false};renderAcct();
   if(!BK.setup){const r=await sb.rpc('ngd_client_booking_setup');if(r.error){toast(r.error.message);BK.step=0}else BK.setup=r.data;renderAcct()} return}
- if(e.target.closest('[data-bkback]')){const n=$('#bkNote');if(n)BK.note=n.value;const n2=$('#bkNote2');if(n2)BK.note=n2.value;BK.step=BK.step<=2?0:BK.step-1;if(BK.step<3)BK.time=null;renderAcct();window.scrollTo(0,0);return}
+ if(e.target.closest('[data-bkback]')){const n=$('#bkNote');if(n)BK.note=n.value;const n2=$('#bkNote2');if(n2)BK.note=n2.value;BK.step=BK.step<=2?0:BK.step-1;if(BK.step<3){BK.time=null;bkRelease();}renderAcct();window.scrollTo(0,0);return}
  const sw=e.target.closest('[data-bkswitch]'); if(sw){const na=BK.setup.artists.find(a=>a.id===sw.dataset.bkswitch); if(!na)return; BK.svc=BK.svc.filter(k=>{const v=BK.setup.services.find(x=>x.key===k);return v&&v.min[na.tier]!=null}); BK.artist=na; BK.time=null;
    const hasBase=BK.svc.some(k=>(BK.setup.services.find(x=>x.key===k)||{}).group==='base'); if(hasBase){BK.step=3;bkLoadAvail();} else {BK.step=2;renderAcct();} window.scrollTo(0,0); return}
  const wl=e.target.closest('[data-wl]'); if(wl){const id=L==='id', k=wl.dataset.wl, n=$('#wlNote'); if(n)BK.wlNote=n.value;
@@ -1896,7 +1896,7 @@ document.addEventListener('click',async e=>{
    if(r.error)return toast(r.error.message); WL=Array.isArray(r.data)?r.data:[]; renderAcct();
    if(!ex) toast(k==='cancel'?(id?'Siap ♡ Kami kabari kalau ada yang cancel.':"Done ♡ We'll let you know if someone cancels."):(id?`Siap ♡ Kami ingatkan saat jadwal ${nextMonthName(true)} dibuka.`:`Done ♡ We'll remind you when ${nextMonthName(false)} opens.`));
    return}
- if(e.target.closest('[data-bknext]')){if(!BK.time)return;BK.step=4;renderAcct();window.scrollTo(0,0);return}
+ if(e.target.closest('[data-bknext]')){if(!BK.time||!BK.holdId)return;BK.step=4;renderAcct();window.scrollTo(0,0);return}
  const ba=e.target.closest('[data-bkartist]'); if(ba){const n=$('#bkNote');if(n)BK.note=n.value;const na=BK.setup.artists.find(a=>a.id===ba.dataset.bkartist); BK.svc=BK.svc.filter(k=>{const v=BK.setup.services.find(x=>x.key===k);return v&&v.min[na.tier]!=null}); BK.artist=na;BK.step=2;renderAcct();return}
  if(e.target.closest('[data-bkmix]')){const n=$('#bkNote');if(n)BK.note=n.value;BK.mix=!BK.mix;if(!BK.mix){let seen=false;BK.svc=BK.svc.filter(x=>{if((BK.setup.services.find(y=>y.key===x)||{}).group!=='base')return true;if(seen)return false;seen=true;return true});}renderAcct();return}
  const bn=e.target.closest('[data-bknails]'); if(bn){const n=$('#bkNote');if(n)BK.note=n.value;BK.nails=Math.min(10,Math.max(1,(BK.nails||1)+(+bn.dataset.bknails)));BK.avail=null;renderAcct();return}
@@ -1904,16 +1904,21 @@ document.addEventListener('click',async e=>{
   const isB=x=>(BK.setup.services.find(y=>y.key===x)||{}).group==='base'; if(BK.svc.includes(k))BK.svc=BK.svc.filter(x=>x!==k); else if(s.group==='base'&&!BK.mix){BK.svc=BK.svc.filter(x=>!isB(x));BK.svc.push(k);} else { if(s.group==='base'&&BK.svc.filter(x=>(BK.setup.services.find(y=>y.key===x)||{}).group==='base').length>=2) return toast(L==='id'?'Maksimal 2 treatment':'Maximum 2 treatments'); BK.svc.push(k);} renderAcct();return}
  const br=e.target.closest('[data-bkradio]'); if(br){const n=$('#bkNote');if(n)BK.note=n.value;const g=br.dataset.bkradio;BK.svc=BK.svc.filter(k=>(BK.setup.services.find(s=>s.key===k)||{}).group!==g);if(br.dataset.key)BK.svc.push(br.dataset.key);renderAcct();return}
  if(e.target.closest('[data-bkfind]')){const n=$('#bkNote');if(n)BK.note=n.value;BK.step=3;bkLoadAvail();return}
- const bd=e.target.closest('[data-bkdate]'); if(bd){BK.date=bd.dataset.bkdate;BK.time=null;renderAcct();return}
- const bt=e.target.closest('[data-bktime]'); if(bt){BK.time=bt.dataset.bktime;renderAcct();return}
+ const bd=e.target.closest('[data-bkdate]'); if(bd){BK.date=bd.dataset.bkdate;BK.time=null;bkRelease();renderAcct();return}
+ const bt=e.target.closest('[data-bktime]'); if(bt){ if(BK.holding)return; const t=bt.dataset.bktime, id=L==='id'; if(t===BK.time&&BK.holdId)return;
+   BK.time=t; BK.holding=true; renderAcct();
+   const r=await sb.rpc('ngd_client_hold',{p_artist:BK.artist.id,p_date:BK.date,p_time:t,p_services:bkKeys()}); BK.holding=false;
+   if(r.error){ BK.time=null; BK.holdId=null; toast(r.error.message); bkRefreshAvail(true); return; }
+   BK.holdId=r.data.id; BK.holdUntil=r.data.hold_until; renderAcct(); toast(id?`Jam ${t} ditahan 10 menit untukmu ⏱`:`${t} is held for you for 10 minutes ⏱`); return}
   if(e.target.id==='bkAgree'){BK.agree=e.target.checked;const n2=$('#bkNote2');if(n2)BK.note=n2.value;return}
  if(e.target.closest('[data-bkconfirm]')){const id=L==='id';
   if(!BK.agree)return toast(id?'Centang dulu persetujuan DP':'Please tick the DP agreement first');
   {const n2=$('#bkNote2');if(n2)BK.note=n2.value;}
   BK.busy=true;renderAcct();
-  const r=await sb.rpc('ngd_client_book',{p_artist:BK.artist.id,p_date:BK.date,p_time:BK.time,p_services:bkKeys(),p_note:BK.note||null});
+  const r=await sb.rpc('ngd_client_hold_confirm',{p_id:BK.holdId,p_note:BK.note||null});
   BK.busy=false;
-  if(r.error){toast(r.error.message);BK.step=3;bkLoadAvail();return}
+  if(r.error){toast(r.error.message);BK.holdId=null;BK.step=3;bkLoadAvail();return}
+  BK.holdId=null;
   const bk=await sb.rpc('ngd_client_bookings'); BOOKINGS=bk.data||[]; BK.step=0; renderAcct(); window.scrollTo(0,0);
   toast(id?'Booking dibuat ♡ Transfer DP & upload buktinya ya':'Booking created ♡ Please transfer the DP and upload the proof');return}
  const bp=e.target.closest('[data-bkproof]'); if(bp){bkUploadProof(bp.dataset.bkproof);return}
@@ -2403,6 +2408,8 @@ function tdMark(tid){ const s=tdSwiped(); s.add(tid); try{ localStorage.setItem(
 const ICAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>';
 const ISEND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>';
 const IX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+function bkHoldBanner(id){ if(!BK.holdId||!BK.holdUntil||!BK.time) return '';
+ return `<div class="info" style="margin:12px 0;text-align:center;border-color:#b0566a"><small>${id?`Jam ${BK.time} ditahan untukmu. Selesaikan booking dan upload DP sebelum waktunya habis.`:`${BK.time} is held for you. Finish booking and upload the DP before time runs out.`}</small><div style="font-size:24px;font-weight:500;letter-spacing:.04em;margin-top:2px"><span data-until="${BK.holdUntil}" data-big="1">10:00</span></div></div>`; }
 function deckInner(id){
  const sw=tdSwiped(), all=TRENDS||[], left=all.filter(t=>!sw.has(t.id));
  if(!left.length){ const sv=all.filter(t=>t.saved);
@@ -2491,8 +2498,8 @@ const HELP=[
   {en:['You get one stamp every visit.','Rewards: 2nd visit free design on 2 nails, 5th free design on 4 nails, 8th 15% off, 10th a free gel service.','You can save a reward for your next 2 visits. One reward per visit.','After 10 stamps the card starts again, but your total visits keep counting.'],
    id:['Setiap kunjungan dapat satu stamp.','Hadiah: kunjungan ke-2 gratis desain 2 kuku, ke-5 gratis desain 4 kuku, ke-8 diskon 15%, ke-10 gratis gel service.','Hadiah bisa disimpan untuk 2 kunjungan berikutnya. Satu hadiah per kunjungan.','Setelah 10 stamp kartu mulai lagi, tapi total kunjunganmu tetap dihitung.']}],
  ['book',{en:'Booking',id:'Booking'},{en:'Book, pay the deposit, reschedule',id:'Booking, DP, reschedule'},
-  {en:['Choose your nail artist, treatment, design and time. You\u2019ll see the estimated price right away.','After you tap Book, you have 10 minutes to transfer the deposit and upload the proof, or the slot opens again for others.','Online booking closes at 17:00 the day before. For today or tomorrow, DM us on Instagram.','Cancelling or rescheduling means the deposit is forfeited.','Tap \u201cAdd to calendar\u201d to get reminders 1 week, 1 day and 30 minutes before.'],
-   id:['Pilih nail artist, treatment, desain dan jam. Perkiraan harga langsung muncul.','Setelah menekan Booking, kamu punya 10 menit untuk transfer DP dan upload bukti, kalau tidak jadwalnya terbuka lagi untuk klien lain.','Booking online tutup jam 17.00 H-1. Untuk hari ini atau besok, DM kami di Instagram.','Cancel atau reschedule berarti DP hangus.','Ketuk \u201cAdd to calendar\u201d untuk pengingat 1 minggu, 1 hari dan 30 menit sebelumnya.']}],
+  {en:['Choose your nail artist, treatment, design and time. You\u2019ll see the estimated price right away.','When you pick a time, it is held for you for 10 minutes: finish booking, transfer the deposit and upload the proof in that time, or the slot opens again for others.','Online booking closes at 17:00 the day before. For today or tomorrow, DM us on Instagram.','Cancelling or rescheduling means the deposit is forfeited.','Tap \u201cAdd to calendar\u201d to get reminders 1 week, 1 day and 30 minutes before.'],
+   id:['Pilih nail artist, treatment, desain dan jam. Perkiraan harga langsung muncul.','Begitu kamu memilih jam, jam itu ditahan 10 menit untukmu: selesaikan booking, transfer DP dan upload bukti dalam waktu itu, kalau tidak jamnya terbuka lagi untuk klien lain.','Booking online tutup jam 17.00 H-1. Untuk hari ini atau besok, DM kami di Instagram.','Cancel atau reschedule berarti DP hangus.','Ketuk \u201cAdd to calendar\u201d untuk pengingat 1 minggu, 1 hari dan 30 menit sebelumnya.']}],
  ['sets',{en:"Today's Set",id:"Today's Set"},{en:'Photos of your nails',id:'Foto kukumu'},
   {en:['After your treatment, your nail artist sends you a little photo receipt of your nails.','The photos stay for 7 days, so save them before then.'],
    id:['Setelah treatment, nail artist-mu mengirim struk foto kecil dari kukumu.','Fotonya hanya ada 7 hari, jadi simpan sebelum itu.']}],
@@ -2522,7 +2529,7 @@ var CL_UPDATES=[
  {id:'2026-12-17-help',date:'2026-12-17',where:'go:help',title:{en:'A quick guide',id:'Panduan singkat'},
   text:{en:'New in the menu: \u201cHow this website works\u201d. Everything you can do here, in a few short lines.',id:'Baru di menu: \u201cCara pakai website\u201d. Semua yang bisa kamu lakukan di sini, dalam beberapa baris singkat.'}},
  {id:'2026-12-17-hold10',date:'2026-12-17',where:'tab:book',title:{en:'10 minutes to pay the DP',id:'10 menit untuk bayar DP'},
-  text:{en:'When you book on the website, the time is held just for you for 10 minutes. Transfer the DP and upload the proof within that time, or the slot opens again for others. Times someone else is booking show “being booked” with a countdown.',id:'Saat booking di website, jadwalnya ditahan khusus untukmu selama 10 menit. Transfer DP dan upload buktinya dalam waktu itu, kalau tidak jadwalnya terbuka lagi untuk klien lain. Jadwal yang sedang dibooking orang lain tampil “sedang dibooking” dengan hitung mundur.'}},
+  text:{en:'When you pick a time on the website, it is held just for you for 10 minutes. Finish your booking, transfer the DP and upload the proof within that time, or the slot opens again for others. Times someone else is booking show “being booked” with a countdown.',id:'Saat kamu memilih jam di website, jam itu ditahan khusus untukmu selama 10 menit. Selesaikan booking, transfer DP dan upload buktinya dalam waktu itu, kalau tidak jadwalnya terbuka lagi untuk klien lain. Jadwal yang sedang dibooking orang lain tampil “sedang dibooking” dengan hitung mundur.'}},
  {id:'2026-12-17-repair',date:'2026-12-17',where:'tab:book',title:{en:'Nail repair, per nail',id:'Nail repair, per kuku'},
   text:{en:'Booking a nail repair? You can now choose how many nails, and the time and price add up for you.',id:'Mau booking nail repair? Sekarang kamu bisa pilih jumlah kukunya, waktu dan harganya dihitung otomatis.'}},
 ];
@@ -2563,15 +2570,17 @@ setInterval(()=>{
   if(ms<=0){ if(!el.dataset.done){ el.dataset.done='1'; ended=true; } el.textContent=el.dataset.big?'0:00':(L==='id'?'terbuka lagi…':'opening…'); return; }
   const m=Math.floor(ms/60000), sec=Math.floor(ms%60000/1000), t=m+':'+String(sec).padStart(2,'0');
   el.textContent=el.dataset.big?t:(L==='id'?'dibooking · ':'held · ')+t; });
+ if(ended&&BK&&BK.holdId&&BK.holdUntil&&new Date(BK.holdUntil)<=Date.now()&&(BK.step===3||BK.step===4)){ BK.holdId=null; BK.holdUntil=null; BK.time=null; BK.step=3; toast(L==='id'?'Waktu 10 menit habis, jamnya dilepas. Silakan pilih jam lagi.':'Your 10 minutes ran out and the time was released. Please pick a time again.'); bkLoadAvail(); return; }
  if(ended){ try{ if(VIEW==='account'&&SUB==='book'&&BK&&BK.step===3&&BK.artist) bkRefreshAvail(); else sb.rpc('ngd_client_bookings').then(bk=>{ if(bk.data){ BOOKINGS=bk.data; renderAcct(); } }); }catch(_){} }
 },1000);
 // times on the screen refresh every 20 seconds, so everyone sees who is booking right now
-async function bkRefreshAvail(){
- if(!(VIEW==='account'&&SUB==='book'&&BK&&BK.step===3&&BK.artist&&BK.avail)||document.hidden) return;
+function bkRelease(){ if(BK.holdId){ const h=BK.holdId; BK.holdId=null; BK.holdUntil=null; sb.rpc('ngd_client_hold_release',{p_id:h}).then(()=>{}); } }
+async function bkRefreshAvail(force){
+ if(!(VIEW==='account'&&SUB==='book'&&BK&&BK.step===3&&BK.artist&&BK.avail)||(document.hidden&&!force)) return;
  const r=await sb.rpc('ngd_client_availability',{p_artist:BK.artist.id,p_services:bkKeys()}); if(r.error||!r.data) return;
  const keepDate=BK.date, keepTime=BK.time; BK.avail=r.data; BK.date=keepDate;
  const day=(r.data.days||[]).find(d=>d.date===keepDate), slot=day&&day.slots.find(x=>x.time===keepTime);
- BK.time=slot&&slot.state==='ok'?keepTime:null; renderAcct();
+ BK.time=slot&&(slot.state==='ok'||slot.mine)?keepTime:null; if(!BK.time&&BK.holdId){ BK.holdId=null; } renderAcct();
 }
 setInterval(bkRefreshAvail,20000);
 // ----- the + button (Chat, Feedback, Letters, Love notes, Notes for my nail artist)
