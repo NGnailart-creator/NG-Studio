@@ -1661,7 +1661,7 @@ function renderAcct(){ try{document.body.classList.toggle('bkflow',SUB==='book'&
  const unread=MSG.some(x=>!x.read);
  const visits=ME.visits||0;
  if(ME.photo_path&&MYPHOTO_PATH!==ME.photo_path) loadMyPhoto();
- let h=`<div class="hello"><div style="display:flex;align-items:center;gap:14px"><button class="avbtn${ME.vip_since?' vip':''}" data-myphoto title="${id?'Ganti foto profil':'Change profile photo'}">${avatar(MYPHOTO,ME.name,58)}<span class="avcam">${(ME.visits||0)<10?'🔒':MYPHOTO?'✎':'+'}</span></button><div><div class="tag">${id?'Halo':'Hello'}</div><h2>${esc(callName())}</h2>${ME.team?'<span class="vtag" style="background:#111;color:#FFF7EF;border-color:#111">NG TEAM</span> ':''}${ME.vip_since?'<span class="vtag">VIP CLIENT</span>':''}</div></div><button class="btn ghost" id="logout">${T.logout[L]}</button></div>
+ let h=`<div class="hello"><div style="display:flex;align-items:center;gap:14px"><button class="avbtn${ME.vip_since?' vip':''}" data-myphoto title="${id?'Ganti foto profil':'Change profile photo'}">${avatar(MYPHOTO,ME.name,58)}<span class="avcam">${(ME.visits||0)<10&&!ME.team?'🔒':MYPHOTO?'✎':'+'}</span></button><div><div class="tag">${id?'Halo':'Hello'}</div><h2>${esc(callName())}</h2>${ME.team?'<span class="vtag" style="background:#111;color:#FFF7EF;border-color:#111">NG TEAM</span> ':''}${ME.vip_since?'<span class="vtag">VIP CLIENT</span>':''}</div></div><button class="btn ghost" id="logout">${T.logout[L]}</button></div>
  ${BOOKINGS.some(x=>!x.seen)&&SUB!=='book'?(()=>{const x=BOOKINGS.find(y=>!y.seen), st=x.status;
    const t=st==='confirmed'?(id?'Booking-mu terkonfirmasi':'Your booking is confirmed'):st==='rejected'?(id?'Booking-mu tidak disetujui':'Your booking was not approved'):st==='cancelled'?(id?'Booking-mu dibatalkan':'Your booking was cancelled'):st==='expired'?(id?'Booking-mu kedaluwarsa':'Your booking expired'):(id?'Ada update booking':'Booking update');
    return `<div class="setbanner" data-sub="book"><span style="font-size:20px">📅</span><div><b>${t}</b><small>${dLong(x.date,id)} · ${x.time} · ${esc(x.artist||'')}</small></div></div>`})():''}
@@ -1760,7 +1760,7 @@ function acctPart(SUB,id,unread,visits){
  if(SUB==='profile'){
   const P=PROFILE, bdLocked=!!P.birthday;
   h+=`<div class="card"><div class="tag" style="text-align:center">${id?'Profil saya':'My profile'}</div>
-   <div style="display:flex;justify-content:center;margin:14px 0 4px"><button class="avbtn${ME.vip_since?' vip':''}" data-myphoto>${avatar(MYPHOTO,ME.name,84)}<span class="avcam">${(ME.visits||0)<10?'🔒':MYPHOTO?'✎':'+'}</span></button></div>${(ME.visits||0)<10?`<p class="note" style="text-align:center;margin-top:2px">${id?'Foto profil terbuka setelah 10 kunjungan':'Profile photo unlocks after 10 visits'}</p>`:''}
+   <div style="display:flex;justify-content:center;margin:14px 0 4px"><button class="avbtn${ME.vip_since?' vip':''}" data-myphoto>${avatar(MYPHOTO,ME.name,84)}<span class="avcam">${(ME.visits||0)<10&&!ME.team?'🔒':MYPHOTO?'✎':'+'}</span></button></div>${(ME.visits||0)<10?`<p class="note" style="text-align:center;margin-top:2px">${id?'Foto profil terbuka setelah 10 kunjungan':'Profile photo unlocks after 10 visits'}</p>`:''}
    <p class="note" style="text-align:center">${id?'Ketuk foto untuk mengganti':'Tap the photo to change it'}</p>
    <label class="field">${id?'Nama':'Name'}</label><input value="${esc(ME.name)}" disabled>
    <label class="field">${id?'Mau dipanggil apa?':'What should we call you?'}</label><input id="pfCall" value="${esc(ME.call_name||'')}" placeholder="${esc(String(ME.name||'').trim().split(/\s+/)[0]||'')}" maxlength="30">
@@ -2132,7 +2132,7 @@ function sheetHtml(k){ const [id,unread,visits]=window._acctArgs||[L==='id',fals
  if(k==='message') return [id?'Kirim pesan':'Send a message',`<p class="note" style="margin:0 0 10px">${id?'Kami akan membalas di sini.':'We reply right here.'}</p>`+noChatSwitch(withMode('chat',()=>P('chat')))];
  if(k==='feedback') return [id?'Masukan':'Share feedback',`<p class="note" style="margin:0 0 10px">${id?'Hanya dibaca owner. Boleh anonim.':'Only the owner reads this. You can stay anonymous.'}</p>`+P('feedback')];
  if(k==='note') return [id?'Catatan untuk nail artist':'Note for my nail artist',`<p class="note" style="margin:0 0 10px">${id?'Ceritakan yang kamu suka. Nail artist-mu juga akan tahu ♡':'Tell us what you like. Your nail artist will know too ♡'}</p>`+P('note')];
- if(k==='profile') return [id?'Profilku':'My profile',`<button class="btn ghost" data-myphoto style="width:100%;margin:4px 0 6px">${id?'Ganti foto profil':'Change profile photo'}${(ME.visits||0)<10?' 🔒':''}</button>`+P('profile')];
+ if(k==='profile') return [id?'Profilku':'My profile',`<button class="btn ghost" data-myphoto style="width:100%;margin:4px 0 6px">${id?'Ganti foto profil':'Change profile photo'}${(ME.visits||0)<10&&!ME.team?' 🔒':''}</button>`+P('profile')];
  return ['',''];
 }
 function openSheet(k){ SHEET=k; let el=$('#acctSheet'); const [t,h]=sheetHtml(k);
