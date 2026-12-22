@@ -15,7 +15,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <script>
 /* new version check: when a newer website is live, reload once so clients never get stuck on an old copy */
-(function(){ var B='20261221203341';
+(function(){ var B='20261222154558';
  function check(){ try{ fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
   var m=t.match(/var B='(\d{14})'/); if(!m||m[1]===B)return; var k='ngReloaded-'+m[1]; if(sessionStorage.getItem(k))return; sessionStorage.setItem(k,'1'); location.reload(); }).catch(function(){}); }catch(e){} }
  window.addEventListener('load',function(){ setTimeout(check,1500); });
@@ -268,6 +268,8 @@ footer a{color:var(--ink);font-size:11px;letter-spacing:.3em;text-decoration:non
 .swx{display:flex;gap:10px;flex-wrap:wrap}
 .cropov{position:fixed;inset:0;background:rgba(20,18,17,.55);z-index:99;display:flex;align-items:center;justify-content:center;padding:20px}.cropbox{background:var(--white);border-radius:18px;padding:18px;width:100%;max-width:380px}.cropfr{width:100%;overflow:hidden;border-radius:8px;margin:10px auto 0;touch-action:none;cursor:grab;background:#eee;position:relative}.cropfr img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;user-select:none;-webkit-user-select:none}.cropz{width:100%;accent-color:var(--ink)}
 .achst{display:block;text-transform:none;letter-spacing:.02em;font-size:10.5px;color:var(--muted);margin-top:3px}.achst u{cursor:pointer}.achf{display:flex;gap:6px;margin-top:8px;text-transform:none;letter-spacing:0}.achf input{flex:1;min-width:0;font:400 12px Montserrat,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:10px}.achf .btn{padding:8px 14px}
+.bkfor{display:inline-flex;align-items:center;gap:6px;background:#F3E1E3;color:#7a2f38;border-radius:999px;padding:4px 11px;font-size:11px}.bkfor b{font-weight:500}.bkwho2{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:12px 0 4px;font-size:12px}.bkwho2 button{border:0;background:none;text-decoration:underline;font:inherit;color:var(--muted);cursor:pointer}.bkwo span{display:flex;flex-direction:column;gap:3px}.bkwo small{font-size:11px;color:var(--muted);text-transform:none;letter-spacing:0}
+.bkrel{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .bkpick{display:flex;flex-direction:column;gap:8px;margin-top:10px}.bkopt{text-align:left;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:13px 15px;font:400 13px Montserrat,sans-serif;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:3px}.bkopt b{font-weight:500;letter-spacing:.1em;text-transform:uppercase;font-size:12px}.bkopt small{font-size:11px;color:var(--muted)}.bkopt.sm{padding:10px 13px;font-size:12.5px}.bkopt.on{border-color:var(--ink);background:var(--ink);color:var(--cream)}.bkopt.on small{color:#d9d2cb}
 .bkdays{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}.bkday{flex:none;border:1px solid var(--line);background:var(--white);border-radius:12px;padding:9px 12px;font:400 11px Montserrat,sans-serif;letter-spacing:.06em;cursor:pointer;color:var(--ink)}.bkday.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}.bkday.full{opacity:.45}
 .bkslots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.bkslot{border:1px solid var(--ink);background:var(--white);border-radius:12px;padding:10px 4px;font:500 14px Montserrat,sans-serif;letter-spacing:.08em;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px}.bkslot small{font-size:8.5px;letter-spacing:.06em;font-weight:400;color:var(--muted)}.bkslot.on{background:var(--ink);color:var(--cream)}.bkslot.on small{color:#d9d2cb}.bkslot:disabled{border-color:var(--line);color:#bdb5ae;cursor:default}
@@ -1442,6 +1444,39 @@ function addToCal(b,kind){
  const a=document.createElement('a'); a.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics); a.download='NG-booking-'+b.date+'.ics';
  document.body.appendChild(a); a.click(); a.remove();
 }
+
+// ---- booking for myself or someone else (asked once per booking; people are saved to the account)
+let PEOPLE=null;
+const RELS=[['Anak','Child'],['Mama','Mum'],['Papa','Dad'],['Pasangan','Partner'],['Saudara','Sibling'],['Teman','Friend'],['Lainnya','Other']];
+async function bkLoadPeople(){ const r=await sb.rpc('ngd_client_people_list'); PEOPLE=r.error?[]:(r.data||[]); if(VIEW==='account'&&SUB==='book'&&BK.step<=2&&!BK.who) renderAcct(); }
+const relTxt=(r,id)=>{ const x=RELS.find(a=>a[0]===r); return x?(id?x[0]:x[1]):(r||''); };
+function bkWhoName(){ const p=(PEOPLE||[]).find(x=>x.id===BK.who); return p?p.name+(p.relation?' ('+relTxt(p.relation,L==='id')+')':''):''; }
+function bkWhoLine(id){ return `<div class="bkwho2"><span>${id?'Booking untuk':'Booking for'} <b>${BK.who==='me'?(id?'aku sendiri':'myself'):esc(bkWhoName())}</b></span><button data-bkwhochg>${id?'Ganti':'Change'}</button></div>`; }
+function bkWhoHtml(id){
+ if(PEOPLE===null){ return `<h2 class="bkh">${id?'Booking ini untuk siapa?':'Who is this booking for?'}</h2><p class="note">${id?'Memuat…':'Loading…'}</p>`; }
+ let h=`<h2 class="bkh">${id?'Booking ini untuk siapa?':'Who is this booking for?'}</h2><div class="bkpick">
+  <button class="bkopt bkwo" data-bkwho="me"><span><b>${id?'Untuk aku sendiri':'For myself'}</b><small>${esc(ME.name||'')}</small></span></button>
+  ${PEOPLE.map(p=>`<button class="bkopt bkwo" data-bkwho="${p.id}"><span><b>${esc(p.name)}</b><small>${p.relation?esc(relTxt(p.relation,id))+' · ':''}${id?'dari akunmu':'on your account'}</small></span></button>`).join('')}
+  ${BK.whoAdd?'':`<button class="bkopt bkwo" data-bkwhoadd style="border-style:dashed"><span><b>+ ${id?'Untuk orang lain':'For someone else'}</b><small>${id?'mis. anak, mama, atau teman':'e.g. your child, mum or a friend'}</small></span></button>`}</div>`;
+ if(BK.whoAdd) h+=`<div class="card" style="margin-top:10px"><div class="bklbl" style="margin-top:0">${id?'Namanya':'Their name'}</div><input id="bkPName" maxlength="60" placeholder="${id?'mis. Greta':'e.g. Greta'}">
+  <div class="bklbl">${id?'Dia siapanya kamu?':'Who are they to you?'}</div><div class="bkrel">${RELS.map(r=>`<button class="bkchip${BK.whoRel===r[0]?' on':''}" data-bkrel="${r[0]}">${id?r[0]:r[1]}</button>`).join('')}</div>
+  <button class="btn" style="width:100%;margin-top:14px" data-bkpsave>${id?'Simpan & lanjut':'Save & continue'}</button>
+  <p class="note" style="margin:8px 0 0;font-size:11px;text-align:center">${id?'Tersimpan di akunmu, jadi lain kali tinggal pilih.':'Saved to your account, so next time you just pick them.'}</p></div>`;
+ return h;
+}
+document.addEventListener('click',async e=>{
+ const w=e.target.closest('[data-bkwho]'); if(w){BK.who=w.dataset.bkwho;BK.whoAdd=false;renderAcct();window.scrollTo(0,0);return}
+ if(e.target.closest('[data-bkwhoadd]')){BK.whoAdd=true;BK.whoRel=null;renderAcct();setTimeout(()=>{const i=$('#bkPName');if(i)i.focus()},50);return}
+ if(e.target.closest('[data-bkwhochg]')){BK.who=null;BK.whoAdd=false;renderAcct();window.scrollTo(0,0);return}
+ const rl=e.target.closest('[data-bkrel]'); if(rl){const n=$('#bkPName'),v=n?n.value:'';BK.whoRel=rl.dataset.bkrel;renderAcct();const n2=$('#bkPName');if(n2)n2.value=v;return}
+ const sv=e.target.closest('[data-bkpsave]'); if(sv){const id=L==='id', nm=(($('#bkPName')||{}).value||'').trim();
+  if(!nm) return toast(id?'Isi namanya dulu ya':'Please enter their name');
+  if(!BK.whoRel) return toast(id?'Pilih dia siapanya kamu':'Choose who they are to you');
+  sv.disabled=true; const r=await sb.rpc('ngd_client_person_save',{p_name:nm,p_relation:BK.whoRel}); sv.disabled=false;
+  if(r.error) return toast(r.error.message);
+  await bkLoadPeople(); BK.who=r.data; BK.whoAdd=false; renderAcct(); window.scrollTo(0,0); return}
+});
+
 function bookingCard(b,id){
  const st=BST[b.status]||{en:b.status,id:b.status}, active=b.status==='awaiting_dp'||b.status==='awaiting_approval';
  let body='';
@@ -1454,6 +1489,7 @@ function bookingCard(b,id){
    body=`<p class="note" style="margin-top:10px">${b.cancel_kind==='reschedule'?(id?'Dibatalkan untuk reschedule':'Cancelled to reschedule'):(id?'Dibatalkan':'Cancelled')} ${b.cancelled_by==='team'?(id?'oleh studio':'by the studio')+(b.cancelled_by_name?' ('+esc(b.cancelled_by_name)+')':''):(id?'olehmu':'by you')} · ${when}${b.reason?'<br>'+esc(b.reason):''}</p>`;}
  else if((b.status==='rejected'||b.status==='cancelled')&&b.reason) body=`<p class="note" style="margin-top:10px">${esc(b.reason)}</p>`;
  if(b.status==='expired') body=`<p class="note" style="margin-top:10px">${id?'Bukti DP tidak masuk dalam batas waktu, jadi jadwal ini dilepas.':'The DP proof did not arrive in time, so this slot was released.'}</p>`;
+ if(b.for_name) body=`<div style="margin-top:8px"><span class="bkfor">${id?'Untuk':'For'} <b>${esc(b.for_name)}</b></span></div>`+body;
  return `<div class="card bkcard${active||b.status==='confirmed'?'':' dim'}"><div class="row" style="border:0;padding:0;align-items:flex-start"><div><div class="tag" style="display:flex;align-items:center;gap:8px">${avatar(teamPhoto(b.artist_photo),b.artist,26)}${esc(b.artist||'')}</div>
   <div style="font-size:15px;letter-spacing:.06em;margin-top:4px">${dLong(b.date,id)} · ${b.time}</div>
   <div class="note" style="margin-top:2px">${esc(b.summary||'')} · ±${durTxt(b.duration,id)}${b.est_min!=null?' · '+(id?'perkiraan ':'est. ')+rangeK(b.est_min,b.est_max):''}</div></div><span class="chip ${b.status}">${st[L]}</span></div>
@@ -1483,6 +1519,8 @@ function bookHtml(id){
  h+=`<button class="link" data-bkback>← ${id?'Kembali':'Back'}</button>`;
  if(BK.step===1||BK.step===2){
   h+=steps(1);
+  if(!BK.who) return h+bkWhoHtml(id);
+  h+=bkWhoLine(id);
   if(!BK.artist){
    h+=`<h2 class="bkh">${id?'Siapa yang mengerjakan kukumu?':"Who's doing your nails?"}</h2><div class="bkpick">`+
     S.artists.map(a=>`<button class="bkopt bkart" data-bkartist="${a.id}">${avatar(teamPhoto(a.photo),a.name,46)}<span><b>${esc(a.tier==='owner'?'Gisel (Owner)':a.name)}</b><small>${a.tier==='owner'?'By NG':a.tier==='senior'?'Senior team':'Junior team'}</small></span><em class="bkdp">${BK.full&&BK.full[a.id]?(id?'Penuh':'Fully booked'):'DP '+rp(S.dp[a.tier])}</em></button>`).join('')+`</div>`+(BK.full&&S.artists.some(a=>BK.full[a.id])?bkFullHelp(id):'');
@@ -1558,7 +1596,7 @@ function bookHtml(id){
    <div class="bkslip"><div class="bks1">
     <div class="bkwho">${avatar(teamPhoto(BK.artist.photo),BK.artist.name,38)}<span><b>${esc(artName(BK.artist))}</b><small>${BK.artist.tier==='owner'?'Owner · By NG':BK.artist.tier==='senior'?'Senior team':'Junior team'}</small></span></div>
     <div class="bkgrid">
-     <div><small>${id?'Tanggal':'Date'}</small>${dLong(BK.date,id)}</div><div><small>${id?'Jam':'Time'}</small>${BK.time}</div>
+     ${BK.who&&BK.who!=='me'?`<div style="grid-column:1/-1"><small>${id?'Untuk':'For'}</small>${esc(bkWhoName())}</div>`:''}<div><small>${id?'Tanggal':'Date'}</small>${dLong(BK.date,id)}</div><div><small>${id?'Jam':'Time'}</small>${BK.time}</div>
      <div><small>Treatment</small>${g('base')||'—'}</div><div><small>${id?'Desain':'Design'}</small>${g('design')||(id?'Tidak':'None')}</div>
      ${g('removal')?`<div><small>Remove</small>${g('removal')}</div>`:''}${g('extra')?`<div><small>${id?'Tambahan':'Extra'}</small>${g('extra')}</div>`:''}
      <div><small>${id?'Durasi':'Duration'}</small>±${durTxt(A.duration||bkDuration(),id)}</div><div><small>${id?'Perkiraan':'Estimate'}</small>${(e=>e?rangeK(e[0],e[1]):'—')(bkEstimate())}</div>
@@ -1893,7 +1931,7 @@ document.addEventListener('click',async e=>{
  const sbtn=e.target.closest('[data-sub]'); if(sbtn){SUB=sbtn.dataset.sub;OPEN=null;track('tab',SUB);
   if(SUB==='book'&&BOOKINGS.some(x=>!x.seen)){sb.rpc('ngd_client_seen_bookings').then(()=>{});setTimeout(()=>{BOOKINGS.forEach(x=>x.seen=true)},1500)}
   renderAcct();return}
- if(e.target.closest('[data-bkstart]')){BK={step:2,setup:BK.setup,artist:null,svc:[],note:'',avail:null,date:null,time:null,agree:false,busy:false};renderAcct();
+ if(e.target.closest('[data-bkstart]')){BK={step:2,setup:BK.setup,artist:null,svc:[],note:'',avail:null,date:null,time:null,agree:false,busy:false,who:null,whoAdd:false};renderAcct(); bkLoadPeople();
   if(!BK.setup){const r=await sb.rpc('ngd_client_booking_setup');if(r.error){toast(r.error.message);BK.step=0}else BK.setup=r.data;renderAcct()} return}
  if(e.target.closest('[data-bkback]')){const n=$('#bkNote');if(n)BK.note=n.value;const n2=$('#bkNote2');if(n2)BK.note=n2.value;BK.step=BK.step<=2?0:BK.step-1;if(BK.step<3){BK.time=null;bkRelease();}renderAcct();window.scrollTo(0,0);return}
  const sw=e.target.closest('[data-bkswitch]'); if(sw){const na=BK.setup.artists.find(a=>a.id===sw.dataset.bkswitch); if(!na)return; BK.svc=BK.svc.filter(k=>{const v=BK.setup.services.find(x=>x.key===k);return v&&v.min[na.tier]!=null}); BK.artist=na; BK.time=null;
@@ -1925,6 +1963,7 @@ document.addEventListener('click',async e=>{
   if(!BK.agree)return toast(id?'Centang dulu persetujuan DP':'Please tick the DP agreement first');
   {const n2=$('#bkNote2');if(n2)BK.note=n2.value;}
   BK.busy=true;renderAcct();
+  if(BK.who&&BK.who!=='me'){ const f=await sb.rpc('ngd_client_booking_for',{p_appt:BK.holdId,p_person:BK.who}); if(f.error){BK.busy=false;renderAcct();toast(f.error.message);return} }
   const r=await sb.rpc('ngd_client_hold_confirm',{p_id:BK.holdId,p_note:BK.note||null});
   BK.busy=false;
   if(r.error){toast(r.error.message);BK.holdId=null;BK.step=3;bkLoadAvail();return}
