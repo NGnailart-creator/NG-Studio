@@ -15,7 +15,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <script>
 /* new version check: when a newer website is live, reload once so clients never get stuck on an old copy */
-(function(){ var B='20261222154558';
+(function(){ var B='20261224220951';
  function check(){ try{ fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
   var m=t.match(/var B='(\d{14})'/); if(!m||m[1]===B)return; var k='ngReloaded-'+m[1]; if(sessionStorage.getItem(k))return; sessionStorage.setItem(k,'1'); location.reload(); }).catch(function(){}); }catch(e){} }
  window.addEventListener('load',function(){ setTimeout(check,1500); });
@@ -1280,7 +1280,8 @@ function pickMyPhoto(){
 let BOOKINGS=[], BK={step:0,setup:null,artist:null,svc:[],note:'',avail:null,date:null,time:null,agree:false,busy:false};
 let PROFILE={};
 const REFERRALS=[['Instagram','Instagram'],['TikTok','TikTok'],['Friend / family referral','Teman / keluarga'],['Google Maps','Google Maps'],['Walk-in / passing by','Lewat / mampir'],['Event / bazaar','Event / bazaar'],['Other','Lainnya']];
-const profileMissing=()=>!PROFILE.phone||!PROFILE.instagram||!PROFILE.area||!PROFILE.birthday||!PROFILE.referral||!PROFILE.since;
+// once the client has saved the profile (optional fields may stay empty) it no longer counts as missing
+const profileMissing=()=>!PROFILE.saved_at&&(!PROFILE.phone||!PROFILE.instagram||!PROFILE.area||!PROFILE.birthday||!PROFILE.referral||!PROFILE.since);
 const SUBS=[['card',{id:'My Card',en:'My Card'}],['book',{id:'Booking',en:'Book'}],['sets',{id:"Today's Set",en:"Today's Set"}],['girl',{id:'Girl Talk',en:'Girl Talk'}],['dear',{id:'Dear NG',en:'Dear NG'}]];
 
 const RTHEMES=[['Ivory','#faf8f4','#e7e3de','#e2a6ad','#1b1b1b','#8a8580'],['Blush','#fdf5f4','#efdedb','#c98b93','#3a2a2c','#9b8285'],['Sage','#f7f8f3','#dde3d6','#a3b496','#27302a','#7f8a80'],['Latte','#fbf6ee','#e7dacb','#b8936f','#3b2e24','#8f7d6c'],['Lavender','#faf8fd','#e4dfee','#b4a5d3','#2e2838','#857d94'],['Mist','#f6f8fa','#dbe3ea','#9cb3c6','#24303a','#7b8893'],['Noir','#1f1d1c','#d9d4ce','#e2a6ad','#f4efe9','#a8a19a']];
@@ -2025,7 +2026,7 @@ document.addEventListener('click',async e=>{
   const fm=g('pfFirst'); let r2={}; if(fm&&!PROFILE.first_visit) r2=await sb.rpc('ngd_client_set_first_visit',{p_month:fm+'-01'});
   e.target.disabled=false;
   if(r.error)return toast(r.error.message); if(r2.error)return toast(r2.error.message);
-  const pf=await sb.rpc('ngd_client_profile'); PROFILE=pf.data||PROFILE; if(PROFILE.birthday)ME.birthday=PROFILE.birthday;
+  const pf=await sb.rpc('ngd_client_profile'); PROFILE=pf.data||PROFILE; if(!PROFILE.saved_at)PROFILE.saved_at=new Date().toISOString(); if(PROFILE.birthday)ME.birthday=PROFILE.birthday;
   toast(id?'Profil tersimpan ♡':'Profile saved ♡'); renderAcct(); return; }
  const cm=e.target.closest('[data-chatmode]'); if(cm){CHATMODE=cm.dataset.chatmode;renderAcct();return}
  if(e.target.closest('[data-writelove]')){ if(!LOGGED){ toast(L==='id'?'Login dulu untuk menulis di Girl Talk':'Log in first to write on Girl Talk'); show('login'); return } SUB='chat'; CHATMODE='love'; show('account'); renderAcct(); window.scrollTo(0,0); return }
