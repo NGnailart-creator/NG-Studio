@@ -15,7 +15,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <script>
 /* new version check: when a newer website is live, reload once so clients never get stuck on an old copy */
-(function(){ var B='20261224220951';
+(function(){ var B='20261224230000';
  function check(){ try{ fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
   var m=t.match(/var B='(\d{14})'/); if(!m||m[1]===B)return; var k='ngReloaded-'+m[1]; if(sessionStorage.getItem(k))return; sessionStorage.setItem(k,'1'); location.reload(); }).catch(function(){}); }catch(e){} }
  window.addEventListener('load',function(){ setTimeout(check,1500); });
@@ -633,7 +633,12 @@ body.bkflow #nfab{display:none}
 .bkseats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .bkseat{height:52px;border-radius:14px 14px 8px 8px;border:1.5px solid var(--line);background:var(--white);display:flex;flex-direction:column;align-items:center;justify-content:center;font:500 13px Montserrat,sans-serif;color:var(--ink);cursor:pointer}
 .bkseat small{font-size:8px;color:var(--muted);font-weight:400;margin-top:1px}.bkseat.taken{background:repeating-linear-gradient(45deg,#f1e9e0,#f1e9e0 4px,#e8ddd1 4px,#e8ddd1 8px);border-color:transparent;color:#b5aba2;cursor:default}
-.bkseat.on{background:#b0525c;border-color:#b0525c;color:#fff}.bkseat.on small{color:#fbe3e6}
+.bkseat.on{background:#b0525c;border-color:#b0525c;color:#fff}
+.bkseat.rec:not(.on){border-color:#b0525c;box-shadow:0 0 0 3px #F3E1E3}.bkseat.rec:not(.on) small{color:#b0525c}
+.bkprev{border:1.5px solid #b0525c;background:#F3E1E3;border-radius:18px;padding:13px 14px;margin:4px 0 14px}.bkprev small{display:block;font-size:10.5px;letter-spacing:.04em;color:#b0525c;font-weight:500}.bkprev b{display:block;font-weight:500;font-size:14px;margin:3px 0 1px}.bkprev p{margin:0;font-size:12px;color:var(--muted)}.bkprev button{margin-top:10px;width:100%;border:0;border-radius:999px;padding:11px;background:var(--ink);color:#fff;font:500 12.5px Montserrat,sans-serif;cursor:pointer}
+.bkseg{display:flex;background:#f1e9e0;border-radius:999px;padding:4px;margin:2px 0 10px}.bkseg button{flex:1;border:0;background:none;border-radius:999px;padding:9px;font:400 12.5px Montserrat,sans-serif;color:var(--ink);cursor:pointer}.bkseg button.on{background:var(--white);box-shadow:0 1px 4px rgba(0,0,0,.08);font-weight:500}
+.bkbase{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bkbase .bkchip{border-radius:16px;padding:11px 12px;position:relative;width:100%;font-size:12.5px;font-weight:500}.bkbase .bkchip small{font-weight:400}.bkbase .bkchip.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--white);color:var(--ink)}.bklast{position:absolute;top:-8px;right:10px;background:#b0525c;color:#fff;font-size:9.5px;border-radius:999px;padding:2px 8px;font-weight:500}
+.bktwo{margin-top:12px;border:1.5px solid #b0525c;border-radius:14px;padding:12px 14px;font-size:12.5px;background:var(--white)}.bkseat.on small{color:#fbe3e6}
 .bklegend{display:flex;gap:14px;justify-content:center;margin-top:14px;font:400 9.5px Montserrat,sans-serif;color:var(--muted)}.bklegend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-2px;margin-right:4px;border:1.5px solid var(--line);background:var(--white)}
 .bklegend .t{background:repeating-linear-gradient(45deg,#f1e9e0,#f1e9e0 3px,#e8ddd1 3px,#e8ddd1 6px);border-color:transparent}.bklegend .s{background:#b0525c;border-color:#b0525c}
 .bkslip{background:var(--white);border-radius:20px;margin-top:12px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.06)}.bks1{padding:16px}
@@ -1499,6 +1504,26 @@ function bookingCard(b,id){
   ${b.status==='confirmed'||b.status==='awaiting_approval'?`<div class="note" style="margin-top:14px;text-align:center">${id?'Simpan ke kalender HP-mu — pengingat otomatis 1 minggu, 1 hari & 30 menit sebelumnya':'Save it to your phone calendar — reminders 1 week, 1 day & 30 minutes before'}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><button class="btn ghost" data-bkcal="${b.id}" data-cal="ics">${id?'iPhone / Kalender':'iPhone / Calendar'}</button><button class="btn ghost" data-bkcal="${b.id}" data-cal="google">Google Calendar</button></div>`:''}
   ${active||b.status==='confirmed'?`<button class="btn ghost" style="width:100%;margin-top:12px" data-bkcx="${b.id}">${id?'Cancel / Reschedule':'Cancel / Reschedule'}</button>`:''}</div>`;
 }
+const FEET_KEYS=['pedi','gel_f','ovl_f','callus'];
+const bkIsFeet=k=>FEET_KEYS.includes(k)||/_f$/.test(k);
+function bkPrev(){ // last visit for the person this booking is for
+ const who=BK.who&&BK.who!=='me'?BK.who:null;
+ const list=BOOKINGS.filter(b=>b.status==='confirmed'&&Array.isArray(b.keys)&&b.keys.length&&((b.for_person||null)===who));
+ const today=new Date().toISOString().slice(0,10);
+ return list.find(b=>b.date<=today)||list[list.length-1]||null;
+}
+function bkPrevHtml(id,off){
+ const p=bkPrev(); if(!p) return '';
+ const keys=p.keys.filter(k=>off.some(s=>s.key===k)); if(!keys.length) return '';
+ const same=keys.length===BK.svc.length&&keys.every(k=>BK.svc.includes(k));
+ const names=keys.map(k=>off.find(s=>s.key===k)).map(s=>svcName(s,id)).join(' + ');
+ const dt=new Date(p.date+'T00:00:00').toLocaleDateString(id?'id-ID':'en-GB',{day:'numeric',month:'short'});
+ return `<div class="bkprev"><small>${id?'KUNJUNGAN SEBELUMNYA':'YOUR LAST VISIT'} · ${dt.toUpperCase()}</small><b>${esc(names)}</b><p>${id?'dengan':'with'} ${esc(p.artist||'')} · ±${durTxt(p.duration,id)}</p>
+  <button data-bksame="${esc(keys.join(','))}">${same?(id?'✓ Sudah terpilih':'✓ Selected'):(id?'Pilih yang sama lagi':'Same as last time')}</button></div>`;
+}
+function bkSeatRec(day){ // earliest time that fits in one slot; heavy treatments only fit in the morning anyway
+ const ok=day.slots.filter(x=>x.state==='ok'&&!x.two); return (ok[0]||day.slots.find(x=>x.state==='ok')||{}).time||null;
+}
 function bookHtml(id){
  let h='';
  const mine=BOOKINGS.filter(b=>['awaiting_dp','awaiting_approval','confirmed'].includes(b.status)||!b.seen);
@@ -1529,7 +1554,13 @@ function bookHtml(id){
    return h;
   }
   const tier=bkTier(), off=S.services.filter(s=>s.min[tier]!=null);
-  const grp=(g,type,title,hint)=>{const list=off.filter(s=>s.group===g);if(!list.length)return '';
+  const grp=(g,type,title,hint)=>{let list=off.filter(s=>s.group===g);if(!list.length)return '';
+   if(g==='base'){ const prev=bkPrev(), last=prev?prev.keys:[], selF=BK.svc.some(k=>bkIsFeet(k)&&list.some(s=>s.key===k)), selH=BK.svc.some(k=>!bkIsFeet(k)&&list.some(s=>s.key===k));
+    if(!BK.part) BK.part=selF&&!selH?'f':'h';
+    const cnt=f=>BK.svc.filter(k=>list.some(s=>s.key===k)&&bkIsFeet(k)===f).length;
+    const vis=list.filter(s=>bkIsFeet(s.key)===(BK.part==='f'));
+    return `<div class="bklbl">${title}</div>${hint?`<p class="note" style="margin:0 0 6px;font-size:11px">${hint}</p>`:''}<div class="bkseg"><button class="${BK.part==='h'?'on':''}" data-bkpart="h">${id?'Tangan':'Hands'}${cnt(false)?' · '+cnt(false):''}</button><button class="${BK.part==='f'?'on':''}" data-bkpart="f">${id?'Kaki':'Feet'}${cnt(true)?' · '+cnt(true):''}</button></div><div class="bkbase">`+
+     vis.map(s=>`<button class="bkchip${BK.svc.includes(s.key)?' on':''}" data-bkcheck data-key="${s.key}">${last.includes(s.key)?`<span class="bklast">${id?'Terakhir':'Last time'}</span>`:''}${esc(svcName(s,id))}<small>±${durTxt(s.min[tier],id)}${s.price&&s.price[tier]?' · '+rangeK(s.price[tier][0],s.price[tier][1]):''}</small></button>`).join('')+`</div>`; }
    return `<div class="bklbl">${title}</div>${hint?`<p class="note" style="margin:0 0 6px;font-size:11px">${hint}</p>`:''}<div class="bkchips">`+
     (type==='radio'?`<button class="bkchip${!BK.svc.some(k=>list.some(s=>s.key===k))?' on':''}" data-bkradio="${g}" data-key="">${id?'Tidak':'None'}</button>`:'')+
     list.map(s=>`<button class="bkchip${BK.svc.includes(s.key)?' on':''}" ${type==='radio'?`data-bkradio="${g}"`:'data-bkcheck'} data-key="${s.key}">${esc(svcName(s,id))}<small>±${durTxt(s.min[tier],id)}${s.price&&s.price[tier]?' · '+rangeK(s.price[tier][0],s.price[tier][1]):''}</small></button>${s.per_nail&&BK.svc.includes(s.key)?`<span class="bkchip" style="display:inline-flex;align-items:center;gap:12px;cursor:default">${id?'Jumlah kuku':'Nails'} <button class="bkchip" data-bknails="-1" style="margin:0;padding:2px 10px">−</button><b>${BK.nails||1}</b><button class="bkchip" data-bknails="1" style="margin:0;padding:2px 10px">+</button></span>`:''}`).join('')+`</div>`};
@@ -1539,7 +1570,7 @@ function bookHtml(id){
   h+=`<h2 class="bkh">${id?'Pilih nail artist & treatment':'Your nail artist & treatment'}</h2>
    <div class="bkarts">${S.artists.map(a=>`<button class="bkav${a.id===BK.artist.id?' on':''}" data-bkartist="${a.id}">${avatar(teamPhoto(a.photo),a.name,40)}<span>${esc(artName(a))}</span><small${BK.full&&BK.full[a.id]?' style="color:#b0525c"':''}>${BK.full&&BK.full[a.id]?(id?'Penuh':'Fully booked'):'DP '+rp(S.dp[a.tier]).replace('Rp ','')}</small></button>`).join('')}</div>
    ${BK.full&&BK.full[BK.artist.id]?`<div style="margin-top:-8px">${bkFullHelp(id,BK.artist)}</div><div class="bkhelp" style="margin-top:20px"></div>`:''}
-   ${grp('base','check',id?'Treatment':'Treatment',BK.mix?(id?'Pilih 2 treatment yang mau dicampur. Waktunya ikut yang paling lama.':'Pick the 2 treatments to mix. Time follows the longer one.'):'')}
+   ${bkPrevHtml(id,off)}${grp('base','check',id?'Treatment':'Treatment',BK.mix?(id?'Pilih 2 treatment yang mau dicampur. Waktunya ikut yang paling lama.':'Pick the 2 treatments to mix. Time follows the longer one.'):'')}
    ${off.some(s=>s.group==='base')?`<button class="link" style="margin:6px 0 0;font-size:11px" data-bkmix>${BK.mix?(id?'← Cukup satu treatment':'← Just one treatment'):(id?'+ Mix 2 treatment':'+ Mix 2 treatments')}</button>`:''}
    ${grp('removal','radio',id?'Remove kuku lama':'Remove old nails',id?'Hanya bersama treatment di atas.':'Only together with a treatment above.')}
    ${grp('design','radio',id?'Desain':'Design',id?'Pilih yang paling mendekati, supaya waktunya cukup.':'Pick the closest, so we reserve enough time.')}
@@ -1566,7 +1597,8 @@ function bookHtml(id){
       return id?`Jadwal ${mo.toLocaleDateString('id-ID',{month:'long'})} dibuka ${n.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short'})}.`:`${mo.toLocaleDateString('en-GB',{month:'long'})} opens on ${n.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})}.`})()}</p>`:''}
    ${days.length?`<div class="bkdays">${days.map(d=>{const q=dd(d.date);return `<button class="bkday${d.date===BK.date?' on':''}${okDay(d)?'':' full'}" data-bkdate="${d.date}">${q.w}<b>${q.n}</b>${d.late?'DM IG':q.m+(d.early?' ✦':'')}${okDay(d)?'<i></i>':''}</button>`}).join('')}</div>`:`<p class="note" style="text-align:center;margin-top:16px">${id?'Belum ada jadwal yang dibuka. Jadwal baru dibuka setiap Selasa terakhir tiap bulan.':'No dates are open yet. New dates open on the last Tuesday of each month.'}</p>`}`;
   if(day){ const q=dd(day.date); h+=`<div class="bkscreen"></div><div class="bkscreenl">${q.w} ${q.n} ${q.m}</div>`; }
-  const seat=x=>{ const free=(x.state==='ok'||(x.state==='held'&&x.mine))&&!day.late; return `<button class="bkseat${x.time===BK.time?' on':''}${free?'':' taken'}" ${free?`data-bktime="${x.time}"`:'disabled'}>${x.time}<small>${day.late?'DM IG':(x.state==='ok'||x.mine)?(x.time===BK.time?(id?'pilihanmu':'yours'):(id?'kosong':'free')):x.state==='taken'?(id?'terisi':'taken'):x.state==='held'?`<span data-until="${x.until||''}">${id?'sedang dibooking':'being booked'}</span>`:(id?'tak cukup':'too short')}</small></button>`; };
+  const rec=day&&!day.late?bkSeatRec(day):null;
+  const seat=x=>{ const free=(x.state==='ok'||(x.state==='held'&&x.mine))&&!day.late; return `<button class="bkseat${x.time===BK.time?' on':''}${free?'':' taken'}${x.time===rec?' rec':''}" ${free?`data-bktime="${x.time}"`:'disabled'}>${x.time}<small>${day.late?'DM IG':(x.state==='ok'||x.mine)?(x.time===BK.time?(id?'pilihanmu':'yours'):x.two?(id?'2 slot':'2 slots'):x.time===rec?(id?'✦ disarankan':'✦ best fit'):(id?'kosong':'free')):x.state==='taken'?(id?'terisi':'taken'):x.state==='held'?`<span data-until="${x.until||''}">${id?'sedang dibooking':'being booked'}</span>`:(id?'tak cukup':'too short')}</small></button>`; };
   if(day){
    const am=day.slots.filter(x=>parseInt(x.time)<12), pm=day.slots.filter(x=>parseInt(x.time)>=12);
    if(am.length) h+=`<div class="bklbl">${id?'Pagi':'Morning'}</div><div class="bkseats">${am.map(seat).join('')}</div>`;
@@ -1580,7 +1612,9 @@ function bookHtml(id){
   }
   if(day&&!day.late){
    const ok=day.slots.filter(x=>x.state==='ok'), tl=day.slots.filter(x=>x.state==='too_long');
-   if(tl.length) h+=`<p class="note" style="margin-top:10px;font-size:11px;text-align:center">⏱ ${id?`Treatment-mu ±${durTxt(A.duration,id)}, jadi tidak cukup di jam ${tl.map(x=>x.time).join(', ')}.`:`Your treatment takes ±${durTxt(A.duration,id)}, so it doesn't fit at ${tl.map(x=>x.time).join(', ')}.`}${ok.length?'':(id?' Coba hari lain.':' Try another day.')}</p>`;
+   if(tl.length) h+=`<p class="note" style="margin-top:10px;font-size:11px;text-align:center">⏱ ${id?`Treatment-mu ±${durTxt(A.duration,id)}, jadi tidak cukup di jam ${tl.map(x=>x.time).join(', ')}.`:`Your treatment takes ±${durTxt(A.duration,id)}, so it doesn't fit at ${tl.map(x=>x.time).join(', ')}.`}${ok.length?(ok.length===1&&A.duration>210?(id?` Biar nail artist tidak terburu-buru, tersedia di jam ${ok[0].time}.`:` So your nail artist isn't rushed, it's available at ${ok[0].time}.`):''):(id?' Coba hari lain.':' Try another day.')}</p>`;
+   const pick=day.slots.find(x=>x.time===BK.time);
+   if(pick&&pick.two) h+=`<div class="bktwo">${id?`<b>Treatment-mu ±${durTxt(A.duration,id)}, jadi butuh 2 slot.</b> DP-nya juga 2× (${rp((A.dp||S.dp[bkTier()])*2)}). Masih bingung? DM kami, nanti kami bantu hitung ulang.`:`<b>Your treatment takes ±${durTxt(A.duration,id)}, so it needs 2 slots.</b> The DP is 2× as well (${rp((A.dp||S.dp[bkTier()])*2)}). Not sure? DM us and we'll work it out with you.`} <a href="${IG_DM}" target="_blank" rel="noopener">${id?'DM Instagram':'DM on Instagram'}</a></div>`;
   }
   const noneFree=!days.some(okDay);
   if(noneFree&&days.length) h=h.replace('<h2 class="bkh">',`<div class="info" style="margin-top:14px;font-size:12.5px;text-align:center"><b>${id?`Jadwal ${esc(artName(BK.artist))} sudah penuh`:`${esc(artName(BK.artist))} is fully booked`}</b><br>${id?'Lihat pilihan di bawah.':'See your options below.'}</div><h2 class="bkh">`);
@@ -1603,7 +1637,7 @@ function bookHtml(id){
      <div><small>${id?'Durasi':'Duration'}</small>±${durTxt(A.duration||bkDuration(),id)}</div><div><small>${id?'Perkiraan':'Estimate'}</small>${(e=>e?rangeK(e[0],e[1]):'—')(bkEstimate())}</div>
     </div></div>
     <div class="bktear"></div>
-    <div class="bks2"><div><small>${id?'DP yang dibayar':'DP to pay'}</small><b>${rp(A.dp||S.dp[bkTier()])}</b></div><span>${id?'transfer & upload bukti<br><b>dalam 10 menit</b>':'transfer & upload the proof<br><b>within 10 minutes</b>'}</span></div>
+    <div class="bks2"><div><small>${id?'DP yang dibayar':'DP to pay'}</small><b>${rp((A.dp||S.dp[bkTier()])*(((BK.avail&&BK.avail.days||[]).find(d=>d.date===BK.date)||{slots:[]}).slots.some(x=>x.time===BK.time&&x.two)?2:1))}</b></div><span>${id?'transfer & upload bukti<br><b>dalam 10 menit</b>':'transfer & upload the proof<br><b>within 10 minutes</b>'}</span></div>
    </div>
    <div class="bklbl">${id?'Catatan (opsional)':'Notes (optional)'}</div>
    <textarea id="bkNote2" maxlength="500" style="min-height:60px" placeholder="${id?'Tambahkan catatan untuk nail artist':'Add notes for your nail artist'}">${esc(BK.note)}</textarea>
@@ -1947,6 +1981,8 @@ document.addEventListener('click',async e=>{
    return}
  if(e.target.closest('[data-bknext]')){if(!BK.time||!BK.holdId)return;BK.step=4;renderAcct();window.scrollTo(0,0);return}
  const ba=e.target.closest('[data-bkartist]'); if(ba){const n=$('#bkNote');if(n)BK.note=n.value;const na=BK.setup.artists.find(a=>a.id===ba.dataset.bkartist); BK.svc=BK.svc.filter(k=>{const v=BK.setup.services.find(x=>x.key===k);return v&&v.min[na.tier]!=null}); BK.artist=na;BK.step=2;renderAcct();return}
+ const bpt=e.target.closest('[data-bkpart]'); if(bpt){const n=$('#bkNote');if(n)BK.note=n.value;BK.part=bpt.dataset.bkpart;renderAcct();return}
+ const bsm=e.target.closest('[data-bksame]'); if(bsm){const n=$('#bkNote');if(n)BK.note=n.value;const ks=bsm.dataset.bksame.split(',').filter(Boolean);BK.svc=ks;BK.mix=ks.filter(k=>(BK.setup.services.find(s=>s.key===k)||{}).group==='base').length>1;BK.part=ks.some(k=>bkIsFeet(k))&&!ks.some(k=>!bkIsFeet(k)&&(BK.setup.services.find(s=>s.key===k)||{}).group==='base')?'f':'h';renderAcct();return}
  if(e.target.closest('[data-bkmix]')){const n=$('#bkNote');if(n)BK.note=n.value;BK.mix=!BK.mix;if(!BK.mix){let seen=false;BK.svc=BK.svc.filter(x=>{if((BK.setup.services.find(y=>y.key===x)||{}).group!=='base')return true;if(seen)return false;seen=true;return true});}renderAcct();return}
  const bn=e.target.closest('[data-bknails]'); if(bn){const n=$('#bkNote');if(n)BK.note=n.value;BK.nails=Math.min(10,Math.max(1,(BK.nails||1)+(+bn.dataset.bknails)));BK.avail=null;renderAcct();return}
  const bc=e.target.closest('[data-bkcheck]'); if(bc){const n=$('#bkNote');if(n)BK.note=n.value;const k=bc.dataset.key, s=BK.setup.services.find(x=>x.key===k);
