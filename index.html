@@ -15,7 +15,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <script>
 /* new version check: when a newer website is live, reload once so clients never get stuck on an old copy */
-(function(){ var B='20261224230000';
+(function(){ var B='20261224230500';
  function check(){ try{ fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
   var m=t.match(/var B='(\d{14})'/); if(!m||m[1]===B)return; var k='ngReloaded-'+m[1]; if(sessionStorage.getItem(k))return; sessionStorage.setItem(k,'1'); location.reload(); }).catch(function(){}); }catch(e){} }
  window.addEventListener('load',function(){ setTimeout(check,1500); });
@@ -960,6 +960,8 @@ const BOOK=[
   {id:'Booking online paling lambat jam 17.00 sehari sebelumnya. Untuk hari yang sama atau setelah jam itu, konfirmasi lewat DM Instagram.',en:'Online booking closes at 17:00 the day before. For same-day bookings or after that time, please confirm via Instagram DM.'},
 {id:'Owner & senior team: <b>Selasa–Jumat</b>. Junior team: <b>Senin–Sabtu</b>. Jam yang tersedia bisa dilihat saat booking. Tidak ada appointment malam.',en:'Owner & senior team: <b>Tuesday–Friday</b>. Junior team: <b>Monday–Saturday</b>. Available times show when you book. No evening appointments.'},
 {id:'Booking lewat website: selesaikan booking, transfer DP dan upload buktinya <b>dalam 10 menit</b> setelah memilih jam. Booking lewat DM Instagram: bayar DP maksimal <b>12 jam</b> setelah menerima detail booking.',en:'Booking on the website: finish booking, transfer the DP and upload the proof <b>within 10 minutes</b> of picking a time. Booking by Instagram DM: pay the deposit within <b>12 hours</b> of receiving your booking details.'},
+{id:'Jam yang muncul sudah disesuaikan dengan lama treatment-mu. Jam yang tidak cukup tidak bisa dipilih, dan yang paling pas diberi tanda <b>✦ disarankan</b>. Treatment yang panjang (desain heboh, extension + remove) biasanya hanya tersedia di <b>jam 08.00</b>.',en:'The times shown already fit how long your treatment takes. Times that are too short can\'t be picked, and the best fit is marked <b>✦ best fit</b>. Long treatments (detailed designs, extension + removal) are usually only available at <b>08:00</b>.'},
+{id:'Treatment lebih dari ±4,5 jam butuh <b>2 slot</b>, jadi DP-nya juga <b>2×</b>. Masih bingung? DM kami, nanti kami bantu hitung ulang.',en:'Treatments over ±4.5 hours need <b>2 slots</b>, so the DP is <b>2×</b> as well. Not sure? DM us and we\'ll work it out with you.'},
 {id:'BANK',en:'BANK'},
 {id:'Deposit tidak dapat dikembalikan.',en:'Deposits are non-refundable.'},
 {id:'Reschedule atau pembatalan membuat deposit hangus sebagai cancellation fee.',en:'Any reschedule or cancellation forfeits your deposit as a cancellation fee.'},
