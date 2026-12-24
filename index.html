@@ -15,7 +15,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <script>
 /* new version check: when a newer website is live, reload once so clients never get stuck on an old copy */
-(function(){ var B='20261224230500';
+(function(){ var B='20261224231800';
  function check(){ try{ fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
   var m=t.match(/var B='(\d{14})'/); if(!m||m[1]===B)return; var k='ngReloaded-'+m[1]; if(sessionStorage.getItem(k))return; sessionStorage.setItem(k,'1'); location.reload(); }).catch(function(){}); }catch(e){} }
  window.addEventListener('load',function(){ setTimeout(check,1500); });
@@ -959,7 +959,7 @@ const BOOK=[
 {id:'Sudah punya akun? Booking langsung di <b>My Account → Book</b>: pilih nail artist, treatment dan jam. Belum punya akun atau mau konsultasi dulu? Kirim DM ke Instagram kami.',en:'Have an account? Book directly under <b>My Account → Book</b>: choose your nail artist, treatment and time. No account yet, or want to consult first? Send us a DM on Instagram.'},
   {id:'Booking online paling lambat jam 17.00 sehari sebelumnya. Untuk hari yang sama atau setelah jam itu, konfirmasi lewat DM Instagram.',en:'Online booking closes at 17:00 the day before. For same-day bookings or after that time, please confirm via Instagram DM.'},
 {id:'Owner & senior team: <b>Selasa–Jumat</b>. Junior team: <b>Senin–Sabtu</b>. Jam yang tersedia bisa dilihat saat booking. Tidak ada appointment malam.',en:'Owner & senior team: <b>Tuesday–Friday</b>. Junior team: <b>Monday–Saturday</b>. Available times show when you book. No evening appointments.'},
-{id:'Booking lewat website: selesaikan booking, transfer DP dan upload buktinya <b>dalam 10 menit</b> setelah memilih jam. Booking lewat DM Instagram: bayar DP maksimal <b>12 jam</b> setelah menerima detail booking.',en:'Booking on the website: finish booking, transfer the DP and upload the proof <b>within 10 minutes</b> of picking a time. Booking by Instagram DM: pay the deposit within <b>12 hours</b> of receiving your booking details.'},
+{id:'Booking lewat website: selesaikan booking, transfer DP dan upload buktinya <b>dalam 10 menit</b> setelah menekan Lanjut di pilihan jam. Booking lewat DM Instagram: bayar DP maksimal <b>12 jam</b> setelah menerima detail booking.',en:'Booking on the website: finish booking, transfer the DP and upload the proof <b>within 10 minutes</b> of tapping Next on the time. Booking by Instagram DM: pay the deposit within <b>12 hours</b> of receiving your booking details.'},
 {id:'Jam yang muncul sudah disesuaikan dengan lama treatment-mu. Jam yang tidak cukup tidak bisa dipilih, dan yang paling pas diberi tanda <b>✦ disarankan</b>. Treatment yang panjang (desain heboh, extension + remove) biasanya hanya tersedia di <b>jam 08.00</b>.',en:'The times shown already fit how long your treatment takes. Times that are too short can\'t be picked, and the best fit is marked <b>✦ best fit</b>. Long treatments (detailed designs, extension + removal) are usually only available at <b>08:00</b>.'},
 {id:'Treatment lebih dari ±4,5 jam butuh <b>2 slot</b>, jadi DP-nya juga <b>2×</b>. Masih bingung? DM kami, nanti kami bantu hitung ulang.',en:'Treatments over ±4.5 hours need <b>2 slots</b>, so the DP is <b>2×</b> as well. Not sure? DM us and we\'ll work it out with you.'},
 {id:'BANK',en:'BANK'},
@@ -1588,7 +1588,7 @@ function bookHtml(id){
   h+=steps(2);
   const A=BK.avail;
   if(A&&A.early) h+=`<div class="info" style="margin:6px 0 8px;border-color:#b0566a">✦ ${A.early_vip?(id?'<b>Akses awal VIP.</b> Kamu bisa booking bulan depan 1 jam sebelum klien lain.':'<b>VIP early access.</b> You can book next month 1 hour before everyone else.'):(id?'<b>Akses awal ulang tahun.</b> Tanggal di sekitar ulang tahunmu (✦) terbuka untukmu 1 jam lebih awal.':'<b>Birthday early access.</b> Dates around your birthday (✦) open for you 1 hour early.')}</div>`;
-  h+=`<div class="info" style="margin:6px 0 12px">${id?'⏱ Begitu kamu memilih jam, jam itu ditahan untukmu selama <b>10 menit</b>. Dalam waktu itu: cek booking-mu, tekan <b>Booking sekarang</b>, lalu transfer DP dan upload buktinya. Siapkan aplikasi bank-mu dulu ya. Kalau waktunya habis, jamnya terbuka lagi untuk klien lain.':'⏱ As soon as you pick a time, it is held for you for <b>10 minutes</b>. In that time: check your booking, tap <b>Book now</b>, then transfer the DP and upload the proof. Have your bank app ready. If time runs out, the slot opens again for other clients.'}</div>`;
+  h+=`<div class="info" style="margin:6px 0 12px">${id?'⏱ Setelah kamu memilih jam dan menekan <b>Lanjut</b>, jam itu ditahan untukmu selama <b>10 menit</b>. Dalam waktu itu: cek booking-mu, tekan <b>Booking sekarang</b>, lalu transfer DP dan upload buktinya. Siapkan aplikasi bank-mu dulu ya. Kalau waktunya habis, jamnya terbuka lagi untuk klien lain.':'⏱ Once you pick a time and tap <b>Next</b>, it is held for you for <b>10 minutes</b>. In that time: check your booking, tap <b>Book now</b>, then transfer the DP and upload the proof. Have your bank app ready. If time runs out, the slot opens again for other clients.'}</div>`;
   if(!A){h+=`<p class="note" style="text-align:center;margin-top:30px">${id?'Mencari jadwal…':'Finding times…'}</p>`;return h}
   const days=A.days, okDay=d=>!d.late&&d.slots.some(x=>x.state==='ok');
   if(!BK.date){const f=days.find(okDay); BK.date=f?f.date:(days[0]||{}).date||null}
@@ -1622,7 +1622,7 @@ function bookHtml(id){
   if(noneFree&&days.length) h=h.replace('<h2 class="bkh">',`<div class="info" style="margin-top:14px;font-size:12.5px;text-align:center"><b>${id?`Jadwal ${esc(artName(BK.artist))} sudah penuh`:`${esc(artName(BK.artist))} is fully booked`}</b><br>${id?'Lihat pilihan di bawah.':'See your options below.'}</div><h2 class="bkh">`);
   h+=bkHelpHtml(id,noneFree);
   if(noneFree){ h+='<div style="height:30px"></div>'; return h; }
-  h+=BK.time?bar(`${dLong(BK.date,id)} · ${BK.time}`,`${id?'dengan':'with'} ${esc(artName(BK.artist))} · ±${durTxt(A.duration,id)}`,id?'Lanjut →':'Next →','data-bknext',false)
+  h+=BK.time?bar(`${dLong(BK.date,id)} · ${BK.time}`,`${id?'dengan':'with'} ${esc(artName(BK.artist))} · ±${durTxt(A.duration,id)}`,BK.holding?(id?'Menahan…':'Holding…'):(id?'Lanjut →':'Next →'),'data-bknext',BK.holding)
             :bar(id?'Pilih jam':'Pick a time',id?'tap salah satu jam yang kosong':'tap any free time',id?'Lanjut →':'Next →','',true);
   return h;
  }
@@ -1981,7 +1981,14 @@ document.addEventListener('click',async e=>{
    if(r.error)return toast(r.error.message); WL=Array.isArray(r.data)?r.data:[]; renderAcct();
    if(!ex) toast(k==='cancel'?(id?'Siap ♡ Kami kabari kalau ada yang cancel.':"Done ♡ We'll let you know if someone cancels."):(id?`Siap ♡ Kami ingatkan saat jadwal ${nextMonthName(true)} dibuka.`:`Done ♡ We'll remind you when ${nextMonthName(false)} opens.`));
    return}
- if(e.target.closest('[data-bknext]')){if(!BK.time||!BK.holdId)return;BK.step=4;renderAcct();window.scrollTo(0,0);return}
+ if(e.target.closest('[data-bknext]')){ if(!BK.time||BK.holding)return; const id=L==='id';
+   // the time is only held once the client moves on, so tapping between times doesn't block anyone
+   if(BK.holdId&&BK.holdTime===BK.time&&BK.holdDate===BK.date){BK.step=4;renderAcct();window.scrollTo(0,0);return}
+   const t=BK.time; BK.holding=true; renderAcct();
+   const r=await sb.rpc('ngd_client_hold',{p_artist:BK.artist.id,p_date:BK.date,p_time:t,p_services:bkKeys()}); BK.holding=false;
+   if(r.error){ BK.time=null; BK.holdId=null; toast(r.error.message); bkRefreshAvail(true); return; }
+   const first=!BK.holdId; BK.holdId=r.data.id; BK.holdUntil=r.data.hold_until; BK.holdTime=t; BK.holdDate=BK.date; BK.step=4; renderAcct(); window.scrollTo(0,0);
+   toast(first?(id?`Jam ${t} ditahan 10 menit untukmu ⏱`:`${t} is held for you for 10 minutes ⏱`):(id?`Jam diganti ke ${t}. Sisa waktumu tetap ⏱`:`Changed to ${t}. Your time left stays the same ⏱`)); return}
  const ba=e.target.closest('[data-bkartist]'); if(ba){const n=$('#bkNote');if(n)BK.note=n.value;const na=BK.setup.artists.find(a=>a.id===ba.dataset.bkartist); BK.svc=BK.svc.filter(k=>{const v=BK.setup.services.find(x=>x.key===k);return v&&v.min[na.tier]!=null}); BK.artist=na;BK.step=2;renderAcct();return}
  const bpt=e.target.closest('[data-bkpart]'); if(bpt){const n=$('#bkNote');if(n)BK.note=n.value;BK.part=bpt.dataset.bkpart;renderAcct();return}
  const bsm=e.target.closest('[data-bksame]'); if(bsm){const n=$('#bkNote');if(n)BK.note=n.value;const ks=bsm.dataset.bksame.split(',').filter(Boolean);BK.svc=ks;BK.mix=ks.filter(k=>(BK.setup.services.find(s=>s.key===k)||{}).group==='base').length>1;BK.part=ks.some(k=>bkIsFeet(k))&&!ks.some(k=>!bkIsFeet(k)&&(BK.setup.services.find(s=>s.key===k)||{}).group==='base')?'f':'h';renderAcct();return}
@@ -1991,12 +1998,8 @@ document.addEventListener('click',async e=>{
   const isB=x=>(BK.setup.services.find(y=>y.key===x)||{}).group==='base'; if(BK.svc.includes(k))BK.svc=BK.svc.filter(x=>x!==k); else if(s.group==='base'&&!BK.mix){BK.svc=BK.svc.filter(x=>!isB(x));BK.svc.push(k);} else { if(s.group==='base'&&BK.svc.filter(x=>(BK.setup.services.find(y=>y.key===x)||{}).group==='base').length>=2) return toast(L==='id'?'Maksimal 2 treatment':'Maximum 2 treatments'); BK.svc.push(k);} renderAcct();return}
  const br=e.target.closest('[data-bkradio]'); if(br){const n=$('#bkNote');if(n)BK.note=n.value;const g=br.dataset.bkradio;BK.svc=BK.svc.filter(k=>(BK.setup.services.find(s=>s.key===k)||{}).group!==g);if(br.dataset.key)BK.svc.push(br.dataset.key);renderAcct();return}
  if(e.target.closest('[data-bkfind]')){const n=$('#bkNote');if(n)BK.note=n.value;BK.step=3;bkLoadAvail();return}
- const bd=e.target.closest('[data-bkdate]'); if(bd){BK.date=bd.dataset.bkdate;BK.time=null;bkRelease();renderAcct();return}
- const bt=e.target.closest('[data-bktime]'); if(bt){ if(BK.holding)return; const t=bt.dataset.bktime, id=L==='id'; if(t===BK.time&&BK.holdId)return;
-   BK.time=t; BK.holding=true; renderAcct();
-   const r=await sb.rpc('ngd_client_hold',{p_artist:BK.artist.id,p_date:BK.date,p_time:t,p_services:bkKeys()}); BK.holding=false;
-   if(r.error){ BK.time=null; BK.holdId=null; toast(r.error.message); bkRefreshAvail(true); return; }
-   BK.holdId=r.data.id; BK.holdUntil=r.data.hold_until; renderAcct(); toast(id?`Jam ${t} ditahan 10 menit untukmu ⏱`:`${t} is held for you for 10 minutes ⏱`); return}
+ const bd=e.target.closest('[data-bkdate]'); if(bd){BK.date=bd.dataset.bkdate;BK.time=null;renderAcct();return}
+ const bt=e.target.closest('[data-bktime]'); if(bt){ if(BK.holding)return; BK.time=bt.dataset.bktime; renderAcct(); return}
   if(e.target.id==='bkAgree'){BK.agree=e.target.checked;const n2=$('#bkNote2');if(n2)BK.note=n2.value;return}
  if(e.target.closest('[data-bkconfirm]')){const id=L==='id';
   if(!BK.agree)return toast(id?'Centang dulu persetujuan DP':'Please tick the DP agreement first');
@@ -2513,6 +2516,7 @@ function bkEarlyLine(id){
  }catch(_){ return ''; }
 }
 function bkHoldBanner(id){ if(!BK.holdId||!BK.holdUntil||!BK.time) return '';
+ if(BK.step===3&&(BK.holdTime!==BK.time||BK.holdDate!==BK.date)) return `<div class="info" style="margin:12px 0;text-align:center;border-color:#b0566a"><small>${id?`Tekan <b>Lanjut</b> untuk ganti ke jam ${BK.time}. Sisa waktumu tidak diulang dari awal.`:`Tap <b>Next</b> to switch to ${BK.time}. Your time left does not restart.`}</small></div>`;
  return `<div class="info" style="margin:12px 0;text-align:center;border-color:#b0566a"><small>${id?`Jam ${BK.time} ditahan untukmu. Selesaikan booking dan upload DP sebelum waktunya habis.`:`${BK.time} is held for you. Finish booking and upload the DP before time runs out.`}</small><div style="font-size:24px;font-weight:500;letter-spacing:.04em;margin-top:2px"><span data-until="${BK.holdUntil}" data-big="1">10:00</span></div></div>`; }
 function deckInner(id){
  const sw=tdSwiped(), all=TRENDS||[], left=all.filter(t=>!sw.has(t.id));
