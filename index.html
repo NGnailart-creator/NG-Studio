@@ -15,7 +15,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <script>
 /* new version check: when a newer website is live, reload once so clients never get stuck on an old copy */
-(function(){ var B='20261224235500';
+(function(){ var B='20261228101500';
  function check(){ try{ fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
   var m=t.match(/var B='(\d{14})'/); if(!m||m[1]===B)return; var k='ngReloaded-'+m[1]; if(sessionStorage.getItem(k))return; sessionStorage.setItem(k,'1'); location.reload(); }).catch(function(){}); }catch(e){} }
  window.addEventListener('load',function(){ setTimeout(check,1500); });
@@ -382,6 +382,10 @@ footer a{color:var(--ink);font-size:11px;letter-spacing:.3em;text-decoration:non
 .gate h1{font:400 40px 'Abhaya Libre',Georgia,serif;margin:10px 0 0;text-transform:none;letter-spacing:0;line-height:1.1}
 .gate p{font-size:13px;line-height:1.7;color:#4a4542;margin:12px 0 30px}
 .gate .btn{width:100%;padding:15px;margin-top:10px}
+.gate a.btn{display:block;box-sizing:border-box;text-align:center;text-decoration:none}
+.gate .gx{background:none;border:0;font:inherit;font-size:13px;color:#111;text-decoration:underline;text-underline-offset:4px;padding:14px 10px;margin-top:16px;min-height:44px;cursor:pointer}
+.gate .gnote{font-size:12px;color:#4a4542;margin-top:12px;min-height:16px}
+.gate #gxIg{width:100%;box-sizing:border-box;margin-top:24px;padding:14px;font:inherit;font-size:16px;text-align:center;background:#fff;border:1px solid #ddd3c8;border-radius:12px}
 .wifilink{display:none;text-align:center;font-size:11.5px;color:var(--muted);margin-top:14px;cursor:pointer}
 body.away .card.wifi,body.away .rulebanner{display:none}
 body.away .wifilink{display:block}
@@ -1047,6 +1051,16 @@ async function openIg(scroll){ const f=document.getElementById('igFold'); const 
 function setMode(m,remember){ MODE=m; document.body.classList.toggle('away',m==='away');
  if(remember){ try{ localStorage.setItem('ngMode',JSON.stringify({m,d:new Date().toDateString()})); }catch(_){} }
  const f=document.getElementById('igFold'); if(m==='away') openIg(false); else if(f) f.classList.remove('open'); }
+// Temporary: people Gisel met at the BTS concert. Hides by itself after 1 Jan 2027 (WIB); the RPC closes too.
+const concertOn=()=>Date.now()<Date.parse('2027-01-02T00:00:00+07:00');
+function concertHtml(logo){ const id=L==='id'; return `<div class="in">${logo?`<img src="${logo}" alt="">`:''}<h1>${id?'Hai, kita ketemu di konser.':'Hi, we met at the concert.'}</h1><p>${id?'Sapa aku lewat DM, atau tulis Instagram kamu.':'Say hi through DM, or leave your Instagram.'}</p>
+  <a class="btn" href="https://www.instagram.com/natasyagishelle/" target="_blank" rel="noopener">${id?'DM aku':'Say hi through DM'}</a><div class="gnote">${id?'IG pribadiku':'My private IG'}: <b>@natasyagishelle</b></div>
+  <div id="gxForm"><input id="gxIg" aria-label="${id?'Instagram kamu':'Your Instagram'}" placeholder="${id?'@instagram kamu':'@yourinstagram'}" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="80"><button class="btn ghost" data-gx="send">${id?'Kirim':'Send'}</button><div class="gnote" id="gxMsg" role="status"></div></div>
+  <button class="gx" data-gx="back">${id?'Kembali':'Back'}</button></div>`; }
+async function concertSend(g,b){ const id=L==='id', i=g.querySelector('#gxIg'), m=g.querySelector('#gxMsg'), v=i.value.trim(); if(!v){ i.focus(); return; }
+ b.disabled=true; m.textContent=''; let err; try{ err=(await sb.rpc('ngd_concert_say_hi',{p_ig:v})).error; }catch(x){ err=x; }
+ if(err){ b.disabled=false; m.textContent=/INVALID/.test(err.message)?(id?'Cek lagi username-nya.':'Check the username again.'):(id?'Belum terkirim. DM aku saja.':'Not sent. DM me instead.'); return; }
+ g.querySelector('#gxForm').innerHTML=`<p style="margin:26px 0 0"><b>${id?'Terkirim. Makasih sudah menyapa!':'Sent. Thank you for saying hi!'}</b></p><button class="btn ghost" data-gm="away">${id?'Lihat website':'See the website'}</button>`; }
 function initMode(){
  const q=new URLSearchParams(location.search).get('at');
  if(q==='studio'||q==='home'){ setMode(q==='studio'?'studio':'away',true); return; }
@@ -1054,9 +1068,11 @@ function initMode(){
  const h=location.hash.slice(1); if(h&&h!=='studio'&&h!=='wifi'){ setMode('studio',false); return; }
  const id=L==='id', logo=(document.querySelector('.hero img')||{}).src||'';
  const g=document.createElement('div'); g.className='gate'; g.innerHTML=`<div class="in">${logo?`<img src="${logo}" alt="">`:''}<h1>${id?'Hai, selamat datang.':'Hi, welcome.'}</h1><p>${id?'Kamu sedang di studio sekarang?':'Are you at the studio right now?'}</p>
-  <button class="btn" data-gm="studio">${id?'Ya, aku di studio':"Yes, I'm here"}</button><button class="btn ghost" data-gm="away">${id?'Tidak, cuma lihat-lihat':'Not right now'}</button></div>`;
+  <button class="btn" data-gm="studio">${id?'Ya, aku di studio':"Yes, I'm here"}</button><button class="btn ghost" data-gm="away">${id?'Tidak, cuma lihat-lihat':'Not right now'}</button>${concertOn()?`<button class="gx" data-gx="open">${id?'Ketemu aku di konser BTS?':'Met me at the BTS concert?'}</button>`:''}</div>`;
  document.body.appendChild(g); requestAnimationFrame(()=>g.classList.add('on'));
- g.addEventListener('click',e=>{ const b=e.target.closest('[data-gm]'); if(!b)return; setMode(b.dataset.gm,true); g.classList.remove('on'); setTimeout(()=>g.remove(),500); window.scrollTo(0,0); });
+ const home=g.innerHTML;
+ g.addEventListener('click',e=>{ const x=e.target.closest('[data-gx]'); if(x){ if(x.dataset.gx==='open') g.innerHTML=concertHtml(logo); else if(x.dataset.gx==='back') g.innerHTML=home; else concertSend(g,x); return; }
+  const b=e.target.closest('[data-gm]'); if(!b)return; setMode(b.dataset.gm,true); g.classList.remove('on'); setTimeout(()=>g.remove(),500); window.scrollTo(0,0); });
 }
 setTimeout(initMode,0);
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-mode]'); if(!b)return; setMode(b.dataset.mode,true); window.scrollTo({top:0,behavior:'smooth'}); });
