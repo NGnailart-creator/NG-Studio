@@ -15,7 +15,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <script>
 /* new version check: when a newer website is live, reload once so clients never get stuck on an old copy */
-(function(){ var B='20261228101500';
+(function(){ var B='20261228101501';
  function check(){ try{ fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
   var m=t.match(/var B='(\d{14})'/); if(!m||m[1]===B)return; var k='ngReloaded-'+m[1]; if(sessionStorage.getItem(k))return; sessionStorage.setItem(k,'1'); location.reload(); }).catch(function(){}); }catch(e){} }
  window.addEventListener('load',function(){ setTimeout(check,1500); });
@@ -1064,12 +1064,12 @@ async function concertSend(g,b){ const id=L==='id', i=g.querySelector('#gxIg'), 
 function initMode(){
  const q=new URLSearchParams(location.search).get('at');
  if(q==='studio'||q==='home'){ setMode(q==='studio'?'studio':'away',true); return; }
- try{ const s=JSON.parse(localStorage.getItem('ngMode')||'null'); if(s&&s.d===new Date().toDateString()){ setMode(s.m,false); return; } }catch(_){}
+ try{ const s=JSON.parse(localStorage.getItem('ngMode')||'null'); if(s&&s.d===new Date().toDateString()&&!(concertOn()&&!localStorage.getItem('ngConcertSeen'))){ setMode(s.m,false); return; } }catch(_){}
  const h=location.hash.slice(1); if(h&&h!=='studio'&&h!=='wifi'){ setMode('studio',false); return; }
  const id=L==='id', logo=(document.querySelector('.hero img')||{}).src||'';
  const g=document.createElement('div'); g.className='gate'; g.innerHTML=`<div class="in">${logo?`<img src="${logo}" alt="">`:''}<h1>${id?'Hai, selamat datang.':'Hi, welcome.'}</h1><p>${id?'Kamu sedang di studio sekarang?':'Are you at the studio right now?'}</p>
   <button class="btn" data-gm="studio">${id?'Ya, aku di studio':"Yes, I'm here"}</button><button class="btn ghost" data-gm="away">${id?'Tidak, cuma lihat-lihat':'Not right now'}</button>${concertOn()?`<button class="gx" data-gx="open">${id?'Ketemu aku di konser BTS?':'Met me at the BTS concert?'}</button>`:''}</div>`;
- document.body.appendChild(g); requestAnimationFrame(()=>g.classList.add('on'));
+ document.body.appendChild(g); requestAnimationFrame(()=>g.classList.add('on')); if(concertOn()) try{ localStorage.setItem('ngConcertSeen','1'); }catch(_){}
  const home=g.innerHTML;
  g.addEventListener('click',e=>{ const x=e.target.closest('[data-gx]'); if(x){ if(x.dataset.gx==='open') g.innerHTML=concertHtml(logo); else if(x.dataset.gx==='back') g.innerHTML=home; else concertSend(g,x); return; }
   const b=e.target.closest('[data-gm]'); if(!b)return; setMode(b.dataset.gm,true); g.classList.remove('on'); setTimeout(()=>g.remove(),500); window.scrollTo(0,0); });
