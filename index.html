@@ -15,7 +15,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <script>
 /* new version check: when a newer website is live, reload once so clients never get stuck on an old copy */
-(function(){ var B='20261229140000';
+(function(){ var B='20261229140001';
  function check(){ try{ fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
   var m=t.match(/var B='(\d{14})'/); if(!m||m[1]===B)return; var k='ngReloaded-'+m[1]; if(sessionStorage.getItem(k))return; sessionStorage.setItem(k,'1'); location.reload(); }).catch(function(){}); }catch(e){} }
  window.addEventListener('load',function(){ setTimeout(check,1500); });
@@ -3077,9 +3077,9 @@ async function pvReply(n,a,real){
  return null; }
 function viewAsHtml(id){ const base=id?['Kartu stamp: hadiah di kunjungan 2, 5, 8, 10','Ulang tahun = 10%','Teman dapat 5%, dia dapat 5 poin']:['Stamp card: rewards at visits 2, 5, 8, 10','Birthday = 10% off','Friend gets 5%, she gets 5 points'];
  const W={reg:[id?'Semua klien yang pernah datang':'Everyone who has visited',base],
-  vip:[id?'6 centang + 10 kunjungan, atau kamu pilih':'6 ticks + 10 visits, or chosen by Gisel',id?['Semua yang klien biasa dapat','Diskon 5%, setahun sekali','Kode teman 5% baru tiap bulan','Kode referral: teman dapat +2% (jadi 7%)','Lingkaran silver + booking 1 jam lebih awal']:['Everything a regular client gets','5% off, once a year','A new 5% friend code every month','Referral code: friend gets +2% (so 7%)','Silver ring + booking 1 hour early']],
+  vip:[id?'6 centang + 10 kunjungan':'6 ticks + 10 visits',id?['Semua yang klien biasa dapat','Diskon 5%, setahun sekali','Kode teman 5% baru tiap bulan','Kode referral: teman dapat +2% (jadi 7%)','Lingkaran silver + booking 1 jam lebih awal']:['Everything a regular client gets','5% off, once a year','A new 5% friend code every month','Referral code: friend gets +2% (so 7%)','Silver ring + booking 1 hour early']],
   t2:[id?'Sudah ajak 3 teman':'3 friends treated',id?['Teman dapat 8%','Dia dapat 10 poin per teman','10 poin = Rp 10.000']:['Friend gets 8%','She gets 10 points per friend','10 points = Rp 10.000']],
-  plat:[id?'Sudah ajak 6 teman, atau kamu pilih':'6 friends treated, or chosen by Gisel',id?['Teman dapat 10%','Dia dapat 15 poin per teman','Tanpa batas teman per bulan','Kartu silver']:['Friend gets 10%','She gets 15 points per friend','No monthly limit','Silver card']],
+  plat:[id?'Sudah ajak 6 teman':'6 friends treated',id?['Teman dapat 10%','Dia dapat 15 poin per teman','Tanpa batas teman per bulan','Kartu silver']:['Friend gets 10%','She gets 15 points per friend','No monthly limit','Silver card']],
   new:[id?'Daftar lewat kode teman':'Signed up with a friend\u2019s code',id?['Diskon 5, 8, atau 10%, sekali','Akun aktif setelah DP dibayar','Extension & desain detail = DM']:['5, 8 or 10% off, one time','Account active once the DP is paid','Extensions & detailed designs = DM']]};
  return `<p class="note" style="margin:0 0 4px;font-size:13px">${id?'Akun contoh. Tidak ada yang tersimpan, klien tidak dikabari.':'Sample accounts. Nothing is saved, no client is told.'}</p>`
  +PVK.map(k=>{ const on=TESTMODE&&PV===k, [w,l]=W[k]; return `<div class="refc${k==='plat'?' plat':''}"${on?' style="border:1.5px solid #111"':''}><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span><b style="font-size:15px;font-weight:600">${pvName(k,id)}</b><br><small>${w}</small></span>${on?`<small style="white-space:nowrap"><b>${id?'Sedang dilihat':'Viewing'}</b></small>`:`<button class="btn" data-testmode="${k}" style="width:auto;margin:0;min-height:44px;padding:0 18px;font-size:13px;letter-spacing:.04em;text-transform:none">${id?'Lihat':'View'}</button>`}</div><ul style="margin:12px 0 0;padding:0 0 0 17px;font-size:13px;line-height:1.75">${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`; }).join('')
