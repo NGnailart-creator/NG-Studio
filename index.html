@@ -1706,6 +1706,15 @@ function bkHelpHtml(id,noneFree){
   <button class="bkwl${on('next_month')?' on':''}" data-wl="next_month"><b>${on('next_month')?'✓ ':''}${id?`Ingatkan saat jadwal ${nextMonthName(id)} dibuka`:`Remind me when ${nextMonthName(id)} slots open`}</b><small>${on('next_month')?(id?'Kami akan ingatkan kamu':"We'll remind you"):(id?'Kami tag kamu di Instagram':"We'll tag you on Instagram")}</small></button>
  </div>`;
 }
+// special notes for one date: the client must agree before the time is held and the DP is paid
+const DATE_NOTES={'2027-01-01':{id:'Hanya bisa drop off, parkiran studio full.',en:'Drop-off only, the studio parking is full.',team:'Setuju drop off (parkiran full)'}};
+function bkDateNote(date,onYes,onNo){ const n=DATE_NOTES[date], id=L==='id', ov=document.createElement('div'); ov.className='cropov'; ov.id='dateNote';
+ ov.innerHTML=`<div class="cropbox" role="dialog" aria-modal="true"><div class="tag" style="text-align:center">${dLong(date,id)}</div>
+   <p style="text-align:center;font-size:17px;font-weight:500;line-height:1.5;margin:14px 0 4px">${id?n.id:n.en}</p>
+   <div style="display:grid;gap:8px;margin-top:18px"><button class="btn" data-dn="y">${id?'Setuju':'Agree'}</button><button class="btn ghost" data-dn="n">Cancel</button></div></div>`;
+ document.body.appendChild(ov);
+ ov.addEventListener('click',ev=>{ const b=ev.target.closest('[data-dn]'); if(!b)return; ov.remove(); b.dataset.dn==='y'?onYes():onNo(); });
+}
 async function bkLoadAvail(){
  BK.avail=null;BK.date=null;BK.time=null;renderAcct();
  const r=await sb.rpc('ngd_client_availability',{p_artist:BK.artist.id,p_services:bkKeys()});
@@ -2007,6 +2016,7 @@ document.addEventListener('click',async e=>{
    if(!ex) toast(k==='cancel'?(id?'Siap ♡ Kami kabari kalau ada yang cancel.':"Done ♡ We'll let you know if someone cancels."):(id?`Siap ♡ Kami ingatkan saat jadwal ${nextMonthName(true)} dibuka.`:`Done ♡ We'll remind you when ${nextMonthName(false)} opens.`));
    return}
  if(e.target.closest('[data-bknext]')){ if(!BK.time||BK.holding)return; const id=L==='id';
+   if(DATE_NOTES[BK.date]&&BK.dateOk!==BK.date){ if(!document.getElementById('dateNote')){ const d=BK.date; bkDateNote(d,()=>{ BK.dateOk=d; const b=document.querySelector('[data-bknext]'); if(b)b.click(); },()=>{ BK.time=null; renderAcct(); }); } return; }
    // the time is only held once the client moves on, so tapping between times doesn't block anyone
    if(BK.holdId&&BK.holdTime===BK.time&&BK.holdDate===BK.date){BK.step=4;renderAcct();window.scrollTo(0,0);return}
    const t=BK.time; BK.holding=true; renderAcct();
@@ -2031,7 +2041,7 @@ document.addEventListener('click',async e=>{
   {const n2=$('#bkNote2');if(n2)BK.note=n2.value;}
   BK.busy=true;renderAcct();
   if(BK.who&&BK.who!=='me'){ const f=await sb.rpc('ngd_client_booking_for',{p_appt:BK.holdId,p_person:BK.who}); if(f.error){BK.busy=false;renderAcct();toast(f.error.message);return} }
-  const r=await sb.rpc('ngd_client_hold_confirm',{p_id:BK.holdId,p_note:BK.note||null});
+  const r=await sb.rpc('ngd_client_hold_confirm',{p_id:BK.holdId,p_note:[(DATE_NOTES[BK.holdDate]||{}).team,BK.note].filter(Boolean).join(' · ')||null});
   BK.busy=false;
   if(r.error){toast(r.error.message);BK.holdId=null;BK.step=3;bkLoadAvail();return}
   BK.holdId=null;
