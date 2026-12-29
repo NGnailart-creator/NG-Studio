@@ -240,7 +240,7 @@ id:{
 const endOf = s => { const [h,m]=s.split(':'); return String(+h+5).padStart(2,'0')+'.'+m; };
 const HOURS = new Proxy({}, { get:(_,s)=>s.replace(':','.')+' – ±'+endOf(s) });
 
-let L = 'en'; try{ const q=new URLSearchParams(location.search).get('lang'); if(q==='id'||q==='en') L=q; else { const s=localStorage.getItem('ng-model-lang'); if(s) L=s; } }catch(_){}
+let L = 'id'; try{ const q=new URLSearchParams(location.search).get('lang'); if(q==='id'||q==='en') L=q; else { const s=localStorage.getItem('ng-model-lang'); if(s) L=s; } }catch(_){}
 const st = { treat:null, day:null, time:null, photos:[], info:null, standby:false, avail:[] };
 const AV=[1,2,3,4].flatMap(w=>[[['','mon','tue','wed','thu'][w]+'_am',w,'08.00 / 09.00'],[['','mon','tue','wed','thu'][w]+'_pm',w,'13.00 / 13.30']]);
 const $ = id => document.getElementById(id);
