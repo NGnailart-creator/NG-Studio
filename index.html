@@ -2494,8 +2494,8 @@ function trendsHtml(id){
 }
 // ---- trend picks: Instagram-like posts from the studio, save ♡, "I want this look" → chat with the nail artist
 let TRENDS=null, TF_SAVED=false;
-const TREC={overlay:['Overlay','Overlay'],real:['Real nails','Kuku asli'],extension:['Extension','Extension'],press_on:['Press on','Press on']};
-let trUrl=p=>sb.storage.from('ngd-colors').getPublicUrl(p).data.publicUrl;
+const TREC={overlay:['Overlay','Overlay'],real:['Real nails','Kuku asli'],extension:['Extension','Extension'],ext_std:['Standard extension','Standard extension'],ext_prem:['Premium extension','Premium extension'],press_on:['Press on','Press on']};
+let trUrl=p=>/^https:/.test(p)?p:sb.storage.from('ngd-colors').getPublicUrl(p).data.publicUrl;
 const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>';
 async function loadTrendFeed(){ if(!LOGGED)return; const r=await sb.rpc('ngd_client_trends'); TRENDS=r.error?[]:(r.data||[]); if(VIEW==='account'&&SUB==='trends') renderAcct(); }
 function trendPostHtml(t,id){
