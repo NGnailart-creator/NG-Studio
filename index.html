@@ -15,7 +15,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <script>
 /* new version check: when a newer website is live, reload once so clients never get stuck on an old copy */
-(function(){ var B='20261228101501';
+(function(){ var B='20261229133000';
  function check(){ try{ fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
   var m=t.match(/var B='(\d{14})'/); if(!m||m[1]===B)return; var k='ngReloaded-'+m[1]; if(sessionStorage.getItem(k))return; sessionStorage.setItem(k,'1'); location.reload(); }).catch(function(){}); }catch(e){} }
  window.addEventListener('load',function(){ setTimeout(check,1500); });
@@ -695,6 +695,22 @@ body.bkflow #nfab{display:none}
 /* Christmas: warm glow (auto 11 Dec – 6 Jan, preview with ?xmas=1) */
 html.xmas .mtiles button{box-shadow:0 0 5px 1px rgba(255,214,160,.85),0 0 10px 1px rgba(255,214,160,.35);border-color:rgba(255,255,255,.95)}
 html.xmas .nfab-main{box-shadow:0 0 8px 2px rgba(255,214,160,.9),0 0 18px 4px rgba(255,204,146,.45),0 8px 20px rgba(17,17,17,.18)}
+
+.refc{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:14px;text-align:left}
+.refc.plat{background:linear-gradient(135deg,#f1f0ee,#d3d2d0 45%,#f7f6f4 70%,#cfcdca)}
+.refc h3{font:400 28px 'Abhaya Libre',Georgia,serif;line-height:1.1;margin:4px 0 14px;text-transform:none;letter-spacing:0}
+.refc small,.refs small{font-size:12px;color:#5d5854}
+.refcode{display:flex;align-items:center;justify-content:space-between;gap:10px}.refcode b{white-space:nowrap;font-size:16px;font-weight:600;letter-spacing:.1em}
+.refcode .btn,.sheet .refcode .btn{width:auto;margin:0;min-height:44px;padding:0 20px;letter-spacing:.06em;font-size:13px;text-transform:none}
+.refln{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:13px}
+.reft{display:grid;grid-template-columns:1.2fr 1fr 1fr;align-items:center;padding:10px 12px;border-radius:12px;font-size:13px}.reft>:nth-child(2){text-align:center}.reft>:nth-child(3){text-align:right}.reft.on{background:var(--soft);font-weight:600}.reft small{display:block;font-weight:400}
+.refopt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:62px;padding:12px 14px;margin-top:10px;background:#fff;border:1px solid #d9cec2;border-radius:14px;font:400 13px Montserrat,sans-serif;color:var(--ink);cursor:pointer}
+.refopt.on{background:var(--cream);border:1.5px solid #111}.refopt i{width:20px;height:20px;box-sizing:border-box;flex:none;border-radius:50%;border:1.5px solid #a89e94}.refopt.on i{border:6px solid #111}.refopt span{flex:1}.refopt b{display:block;font-weight:600}.refopt em{font:600 18px Montserrat,sans-serif}
+#refOv{position:fixed;inset:0;z-index:9995;background:var(--cream);overflow:auto;padding:28px 20px 30px}
+#refOv .in{max-width:400px;margin:0 auto}#refOv h1{font:400 38px 'Abhaya Libre',Georgia,serif;line-height:1.05;margin:10px 0 0;text-transform:none;letter-spacing:0}
+#refOv .rtop{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px 20px;text-align:center;margin-top:20px}
+#refOv label{display:block;font-size:13px;font-weight:500;margin-top:14px}#refOv input{width:100%;box-sizing:border-box;min-height:48px;margin-top:6px;padding:0 14px;border:1px solid #d9cec2;border-radius:12px;background:#fff;font:400 16px Montserrat,sans-serif;color:var(--ink)}
+#refOv .btn{width:100%;min-height:52px;margin-top:20px;font-size:14px;letter-spacing:.04em;text-transform:none}#refErr{font-size:13px;color:#b0525c;min-height:18px;margin-top:12px;text-align:center}
 </style>
 <script>(function(){try{var d=new Date(),k=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();var on=(k>=20261211&&k<=20270106)||/[?&]xmas=1/.test(location.search);if(on)document.documentElement.classList.add('xmas')}catch(e){}})();</script></head>
 <body>
@@ -831,6 +847,7 @@ html.xmas .nfab-main{box-shadow:0 0 8px 2px rgba(255,214,160,.9),0 0 18px 4px rg
       <p class="note" style="text-align:center" data-t="loginHint"></p>
       <p class="note" style="text-align:center" data-t="forgot"></p>
       <a class="btn ghost" href="https://ig.me/m/natasyagishelle.nailart" target="_blank" rel="noopener" id="noAcctBtn" data-igmsg="account" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;width:100%;margin-top:6px"></a>
+      <button class="link" id="refEnter" data-refenter style="display:block;margin:16px auto 0;min-height:44px"></button>
     </div>
     <div class="intro" style="margin-top:26px" id="introCard"><div class="tag" data-t="introTitle"></div><p style="margin-top:8px" data-t="introLead"></p><ul>
       <li><span>✦</span><b data-t="introA"></b></li><li><span>✦</span><b data-t="introB"></b></li><li><span>✦</span><b data-t="introC"></b></li><li><span>✦</span><b data-t="introD"></b></li><li><span>✦</span><b data-t="introE"></b></li></ul>
@@ -1084,6 +1101,7 @@ async function concertSend(g,b){ const id=L==='id', i=g.querySelector('#gxIg'), 
  g.querySelector('#gxForm').innerHTML=`<p style="margin:26px 0 0"><b>${id?'Terkirim. Makasih sudah menyapa!':'Sent. Thank you for saying hi!'}</b></p><button class="btn ghost" data-gm="away">${id?'Lihat website':'See the website'}</button>`; }
 function initMode(){
  const q=new URLSearchParams(location.search).get('at');
+ if(new URLSearchParams(location.search).get('ref')){ setMode('away',false); return; }
  if(q==='studio'||q==='home'){ setMode(q==='studio'?'studio':'away',true); return; }
  try{ const s=JSON.parse(localStorage.getItem('ngMode')||'null'); if(s&&s.d===new Date().toDateString()&&!(concertOn()&&!localStorage.getItem('ngConcertSeen'))){ setMode(s.m,false); return; } }catch(_){}
  const h=location.hash.slice(1); if(h&&h!=='studio'&&h!=='wifi'){ setMode('studio',false); return; }
@@ -1199,7 +1217,7 @@ async function loadAccount(quiet){
   loadSetImages();
   sb.rpc('ngd_client_redo_status').then(r=>{ REDO=r.data||null; if(VIEW==='account') renderAcct(); });
   loadQuest().then(()=>{ if(VIEW==='account') renderAcct(); });
-  sb.rpc('ngd_client_gift_status').then(r=>{ GIFT=r.data||null; renderAcct(); if(GIFT&&GIFT.available&&GIFT.round!==2&&!MSG.some(x=>x.kind==='welcome'&&!x.read)) maybeAutoGift(); });
+  sb.rpc('ngd_client_gift_status').then(r=>{ GIFT=r.data||null; renderAcct(); if(!ME.ref_pending&&GIFT&&GIFT.available&&GIFT.round!==2&&!MSG.some(x=>x.kind==='welcome'&&!x.read)) maybeAutoGift(); });
   sb.rpc('ngd_client_web_promo').then(r=>{ if(!r.error){ PROMO=r.data||null; if(VIEW==='account'&&SUB==='trends') renderAcct(); } });
   if(!quiet){ setTimeout(showWelcome,600); setTimeout(showPromoLetter,1400); }
  }
@@ -1207,6 +1225,7 @@ async function loadAccount(quiet){
 }
 // First visit: show the welcome letter once, as a quiet overlay
 function showWelcome(){
+ if(ME&&ME.ref_pending) return;
  const m=MSG.find(x=>x.kind==='welcome'&&!x.read); if(!m||document.getElementById('welcomeOv'))return;
  const id=L==='id', subj=(id?m.subject_id:m.subject_en)||m.subject_en||m.subject_id||'', body=(id?m.body_id:m.body_en)||m.body_en||m.body_id||'';
  const ov=document.createElement('div'); ov.id='welcomeOv';
@@ -1943,7 +1962,7 @@ function acctPart(SUB,id,unread,visits){
  }
  if(SUB==='letters'){
   if(OPEN){const m=MSG.find(x=>x.id+'|'+x.occurrence===OPEN);
-   h+=`<button class="link" data-close-letter>← ${id?'Kembali':'Back'}</button><div class="paper"><div class="tag">${esc(m.sender)} · ${fmtDate(String(m.delivered_at).slice(0,10))}</div><h3 style="margin:14px 0 12px;letter-spacing:.2em">${esc(id?m.subject_id:(m.subject_en||m.subject_id))}</h3><p style="white-space:pre-wrap">${esc(id?m.body_id:(m.body_en||m.body_id))}</p>${m.has_coupon?`<button class="btn" style="margin-top:20px" data-sub="coupons">${id?'Lihat kupon':'See coupon'}</button>`:''}</div>`;
+   h+=`<button class="link" data-close-letter>← ${id?'Kembali':'Back'}</button><div class="paper"><div class="tag">${esc(m.sender)} · ${fmtDate(String(m.delivered_at).slice(0,10))}</div><h3 style="margin:14px 0 12px;letter-spacing:.2em">${esc(id?m.subject_id:(m.subject_en||m.subject_id))}</h3><p style="white-space:pre-wrap">${esc(id?m.body_id:(m.body_en||m.body_id))}</p>${m.popup==='ref'?`<button class="btn" style="margin-top:20px" data-msheet="refer">${id?'Lihat kodeku':'See my code'}</button>`:''}${m.has_coupon?`<button class="btn" style="margin-top:20px" data-sub="coupons">${id?'Lihat kupon':'See coupon'}</button>`:''}</div>`;
   } else h+=MSG.length?`<div class="card">${MSG.map(m=>`<div class="letter" data-letter="${m.id}|${m.occurrence}"><div class="env${m.read?'':' unread'}"></div><div style="flex:1"><b>${esc(id?m.subject_id:(m.subject_en||m.subject_id))}${m.read?'':' <span style="color:#b0566a;font-size:9px;letter-spacing:.2em">· '+(id?'BARU':'NEW')+'</span>'}</b><small>${esc(m.sender)} · ${fmtDate(String(m.delivered_at).slice(0,10))}</small></div></div>`).join('')}</div>`
    :`<div class="card"><p class="note" style="text-align:center">${id?'Belum ada pesan.':'No messages yet.'}</p></div>`;
  }
@@ -2296,7 +2315,7 @@ function sheetHtml(k){ const [id,unread,visits]=window._acctArgs||[L==='id',fals
  if(k==='loyalty') return [id?'Kartu loyalty':'Loyalty card',(window._cardParts||{}).loyalty||''];
  if(k==='rewards') return [id?'Hadiah loyalty':'Loyalty rewards',`<div class="card">${(window._cardParts||{}).tiers||''}</div>`];
  if(k==='support') return [id?'Dukung perjalanan kami':'Support our growth',((window._cardParts||{}).ach||'').replace('<!--ACH-->','')];
- if(k==='letters'){ if(OPEN)OPEN=null; return [id?'Surat untukmu':'Letters for you',P('letters')]; }
+ if(k==='letters'){ return [id?'Surat untukmu':'Letters for you',P('letters')]; }
  if(k==='message') return [id?'Kirim pesan':'Send a message',`<p class="note" style="margin:0 0 10px">${id?'Kami akan membalas di sini.':'We reply right here.'}</p>`+noChatSwitch(withMode('chat',()=>P('chat')))];
  if(k==='feedback') return [id?'Masukan':'Share feedback',`<p class="note" style="margin:0 0 10px">${id?'Hanya dibaca owner. Boleh anonim.':'Only the owner reads this. You can stay anonymous.'}</p>`+P('feedback')];
  if(k==='note') return [id?'Catatan untuk nail artist':'Note for my nail artist',`<p class="note" style="margin:0 0 10px">${id?'Ceritakan yang kamu suka. Nail artist-mu juga akan tahu ♡':'Tell us what you like. Your nail artist will know too ♡'}</p>`+P('note')];
@@ -2309,7 +2328,7 @@ function openSheet(k){ SHEET=k; let el=$('#acctSheet'); const [t,h]=sheetHtml(k)
 function closeSheet(){ SHEET=null; const el=$('#acctSheet'); if(!el)return; el.classList.remove('on'); setTimeout(()=>el.remove(),250); }
 // birthday: a small one-time pop-up instead of a box on the loyalty card; gone for good once the birthday is saved
 function bdayPop(){
- if(!LOGGED||!ME||ME.birthday||(PROFILE&&PROFILE.birthday)||$('#bdPop')||window._bdShown)return;
+ if(!LOGGED||!ME||ME.ref_pending||ME.birthday||(PROFILE&&PROFILE.birthday)||$('#bdPop')||window._bdShown)return;
  try{ if(+localStorage.getItem('ngBdayLater')>Date.now())return; }catch(_){}
  window._bdShown=1; const id=L==='id', d=document.createElement('div'); d.id='bdPop';
  d.innerHTML=`<div class="bdp-bg" data-bdlater></div><div class="bdp"><div class="bdp-ic">🎂</div><h4>${id?'Kapan ulang tahunmu?':'When is your birthday?'}</h4>
@@ -2326,7 +2345,7 @@ function bdayPop(){
 }
 const _renderAcct1=renderAcct; renderAcct=function(){ _renderAcct1(); if(VIEW==='account') setTimeout(bdayPop,900); if(SHEET&&LOGGED){ const sc=$('#acctSheet .sc'), st=sc?sc.scrollTop:0; openSheet(SHEET); const n=$('#acctSheet .sc'); if(n) n.scrollTop=st; } };
 document.addEventListener('click',e=>{
- const m=e.target.closest('[data-msheet]'); if(m){ openSheet(m.dataset.msheet); return; }
+ const m=e.target.closest('[data-msheet]'); if(m){ if(m.dataset.msheet==='letters') OPEN=null; openSheet(m.dataset.msheet); return; }
  if(e.target.closest('[data-sclose]')||e.target.id==='acctSheet'){ closeSheet(); return; }
  const av=e.target.closest('.hello .avbtn'); if(av&&!e.target.closest('#acctSheet')){ e.preventDefault(); e.stopImmediatePropagation(); openSheet('profile'); return; }
  const sp=e.target.closest('[data-setpanel]'); if(sp){ const [sid,k]=sp.dataset.setpanel.split('|'); SETPANEL[sid]=SETPANEL[sid]===k?'':k; renderAcct(); return; }
@@ -2452,7 +2471,7 @@ let STORIES=null, STV=null, PROMO=null;
 function promoOn(){ return PROMO&&PROMO.active&&(PROMO.left>0||PROMO.mine); }
 // promo letter pops up once (after the welcome letter / gift pop-ups are gone)
 function showPromoLetter(n){
- n=n||0; const m=MSG.find(x=>x.kind==='promo'&&!x.read); if(!m||document.getElementById('promoOv'))return;
+ n=n||0; if(ME&&ME.ref_pending) return; const m=MSG.find(x=>x.kind==='promo'&&!x.read); if(!m||document.getElementById('promoOv'))return;
  if(document.getElementById('welcomeOv')||document.querySelector('.qpop,.cropov,#giftOv,.giftov')){ if(n<20) setTimeout(()=>showPromoLetter(n+1),1500); return; }
  const id=L==='id', subj=(id?m.subject_id:m.subject_en)||m.subject_en||'', body=(id?m.body_id:m.body_en)||m.body_en||'';
  const ov=document.createElement('div'); ov.id='promoOv';
@@ -2703,7 +2722,7 @@ document.addEventListener('click',async e=>{
   Object.assign(x.rate,{stars:r.stars,tags:[...r.tags],note:r.note}); r.open=false; draw(); toast(id?'Terima kasih!':'Thank you!'); }
 });
 // one-time announcement when a client opens the site
-function maybeRateNews(tries){
+function maybeRateNews(tries){ if(ME&&ME.ref_pending) return;
  if(!ME||!LOGGED||ME.must_set_pin||Date.now()>new Date('2027-03-01T00:00:00+07:00'))return; const k='ngRateNews-'+ME.id; try{ if(localStorage.getItem(k))return; }catch(_){ return; }
  if(document.querySelector('.qpop,#acctSheet,#stv,.stv-sheet,#bdPop,#welcomeOv,#gftOv,#promoOv,#promoStory')){ if((tries||0)<20) setTimeout(()=>maybeRateNews((tries||0)+1),3000); return; }
  try{ localStorage.setItem(k,'1'); }catch(_){}
@@ -2787,6 +2806,7 @@ function clWhatsNew(){
  const host=VIEW==='account'?$('#acct'):document.getElementById(VIEW); if(!host) return;
  const old=host.querySelector('.newnote'); if(old) old.remove();
  if(!list.length) return;
+ if(ME&&ME.ref_pending) return;
  host.insertAdjacentHTML('afterbegin',`<div class="newnote"><div class="tag" style="color:#b0566a;margin:0 0 4px">\u2726 ${id?'Baru di NG':'New at NG'}</div>${list.map(u=>`<div style="margin-top:6px"><b>${u.title[L]}</b><div style="font-size:13px;line-height:1.55;margin-top:2px">${u.text[L]}</div></div>`).join('')}<div class="note" style="font-size:11px;margin:8px 0 0">${id?'Catatan ini hilang setelah kamu membuka halaman ini lagi.':'This note disappears next time you open this page.'}</div></div>`);
 }
 { const _r=render; render=function(){ const out=_r.apply(this,arguments); try{ clWhatsNew(); }catch(_){} return out; }; }
@@ -2834,7 +2854,7 @@ document.addEventListener('click',e=>{
  if(e.target.closest('[data-fabx]')){ $('#nfab').classList.remove('open'); drawFab(); return; }
  const b=e.target.closest('[data-fab]'); if(b){ const k=b.dataset.fab; $('#nfab').classList.remove('open'); drawFab();
   if(VIEW!=='account'){ show('account'); renderAcct(); }
-  if(k==='chat') openSheet('message'); else if(k==='feedback') openSheet('feedback'); else if(k==='letters') openSheet('letters'); else if(k==='note') openSheet('note');
+  if(k==='chat') openSheet('message'); else if(k==='feedback') openSheet('feedback'); else if(k==='letters'){ OPEN=null; openSheet('letters'); } else if(k==='note') openSheet('note');
   else if(k==='love'){ closeSheet(); SUB='girl'; renderAcct(); window.scrollTo(0,0); }
   return; }
  const s=e.target.closest('[data-story]'); if(s){ openStory(+s.dataset.story,0); return; }
@@ -2914,7 +2934,7 @@ document.addEventListener('click',e=>{ const m=e.target.closest('[data-bkmini]')
 // ===== Test mode (owner's own client account only): try everything as a client. Nothing is saved, nobody is notified. =====
 let TESTMODE=false; try{ TESTMODE=sessionStorage.getItem('ngTest')==='1'; }catch(_){}
 const TESTDATA={rate:{t:'test-t',artist:'Nayla',stars:null,tags:[],note:null},bk:[],dl:0};
-const TEST_READ=new Set(['me','coupons','messages','posts','profile','people_list','quest_status','gift_status','redo_status','trends','availability','booking_setup','waitlist_status','web_promo','files'].map(x=>'ngd_client_'+x));
+const TEST_READ=new Set(['me','coupons','messages','posts','profile','people_list','quest_status','gift_status','redo_status','trends','availability','booking_setup','waitlist_status','web_promo','files','referral'].map(x=>'ngd_client_'+x));
 function testDay(n){ return new Date(Date.now()+n*864e5).toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'}); }
 function testReply(n,a){
  const ok=d=>({data:d==null?null:d,error:null}), k=n.replace('ngd_client_',''), items=[{qty:1,kind:'Base',label:'Basic Overlay Gel',amount:175000,unit_price:175000},{qty:10,kind:'Design',label:'Glazed',amount:75000,unit_price:7500}];
@@ -2944,6 +2964,85 @@ document.addEventListener('click',e=>{ const t=e.target.closest('[data-testmode]
 
 try{const s=localStorage.getItem('ng-lang');if(s)L=s}catch(_){}
 render();show(location.hash.slice(1)||'studio');
+
+// ===== Referral codes: signup from a friend's code, first-visit discount, my code + points =====
+let REF=null;
+const refLink=c=>location.origin+location.pathname+'?ref='+encodeURIComponent(c);
+const T3=(id,n)=>n===3?'Platinum':'Tier '+n;
+async function loadRef(){ const r=await sb.rpc('ngd_client_referral'); if(!r.error) REF=r.data; return REF; }
+async function refShare(){ const m=REF&&REF.me; if(!m)return; const id=L==='id', url=refLink(m.code);
+ const t=id?`Diskon ${m.pct}% untuk treatment pertamamu di NG Nailart. Kode ${m.code}, khusus yang belum pernah ke NG.`:`${m.pct}% off your first treatment at NG Nailart. Code ${m.code}, for new friends only.`;
+ if(navigator.share){ try{ await navigator.share({text:t,url}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
+ window.open('https://wa.me/?text='+encodeURIComponent(t+'\n'+url),'_blank'); }
+function refHead(id,m){ return `<div class="refc${m.tier===3?' plat':''}"><small>${m.tier===3?'Platinum referral':m.vip?'VIP · '+T3(id,m.tier):T3(id,m.tier)}</small><h3>${id?'Ajak teman':'Bring a friend'}</h3><div class="refcode"><b>${esc(m.code)}</b><button class="btn" data-refshare>${id?'Bagikan':'Share'}</button></div><div style="font-size:13px;margin-top:12px">${id?`Teman baru = diskon ${m.pct}%, sekali.`:`New friends = ${m.pct}% off, one time.`}</div></div>`; }
+function refSheet(id){ const m=REF&&REF.me; if(!m) return `<p class="note" style="text-align:center">${id?'Kodemu aktif setelah kunjungan pertama.':'Your code opens after your first visit.'}</p>`;
+ const need=m.tier===1?3:m.tier===2?6:0, plus=m.vip?2:0, row=(n,c,p,x)=>`<div class="reft${m.tier===n?' on':''}"><span>${T3(id,n)}<small>${c}</small></span><span>${p+plus}%</span><span>${x} ${id?'poin':'points'}</span></div>`;
+ return refHead(id,m)
+ +(need&&m.done<need?`<div class="refc"><div style="display:flex;justify-content:space-between;font-size:13px"><b style="font-weight:600">${m.done} ${id?'dari':'of'} ${need} ${id?'teman':'friends'}</b><small>${id?`${need-m.done} lagi ke ${T3(id,m.tier+1)}`:`${need-m.done} more to ${T3(id,m.tier+1)}`}</small></div><div style="display:flex;gap:6px;margin-top:12px">${Array.from({length:need},(_,i)=>`<span style="flex:1;height:8px;border-radius:4px;background:${i<m.done?'#111':'#e9ddd0'}"></span>`).join('')}</div></div>`:'')
+ +`<div class="refc" style="padding:16px 8px"><div class="reft" style="padding-top:0"><small>Level</small><small>${id?'Teman dapat':'Friend gets'}</small><small>${id?'Kamu dapat':'You get'}</small></div>${row(1,id?'Mulai':'Start',5,5)}${row(2,id?'3 teman':'3 friends',8,10)}${row(3,id?'6 teman':'6 friends',10,15)}</div>`
+ +`<div class="refc"><div style="display:flex;justify-content:space-between;align-items:baseline;font-size:15px;padding-bottom:12px"><b style="font-weight:600">${m.points} ${id?'poin':'points'}</b><span>= ${rp(m.points*1000)}</span></div>
+  ${m.friends.map(f=>`<div class="refln"><span>${esc(f.name)}</span><span>${f.status==='treated'?'+'+f.points:`<small>${f.status==='active'?(id?'Sudah booking':'Booked'):(id?'Belum bayar DP':'DP not paid yet')}</small>`}</span></div>`).join('')}
+  ${m.points>=10?`<button class="btn" data-refredeem style="width:100%;margin-top:10px;min-height:46px">${id?'Tukar jadi':'Exchange for'} ${rp(Math.floor(m.points/10)*10000)}</button>`:''}
+  <p class="note" style="margin:12px 0 0;font-size:12px">${id?'Poin masuk setelah temanmu selesai treatment. Tukar mulai 10 poin.':"Points come in after your friend's treatment. Exchange from 10 points."}${m.next_exp&&m.points?`<br>${id?'Berlaku sampai':'Valid until'} ${fmtDate(m.next_exp)}.`:''}${m.tier<3?`<br>${id?`Sisa bulan ini: ${m.left} teman.`:`Left this month: ${m.left} ${m.left===1?'friend':'friends'}.`}`:''}</p></div>`; }
+{ const _sh4=sheetHtml; sheetHtml=function(k){ return k==='refer'?[L==='id'?'Ajak teman':'Bring a friend',refSheet(L==='id')]:_sh4(k); }; }
+// friend side: which discount
+function refChoice(id){ const f=REF&&REF.friend; if(!f) return '';
+ const opt=(k,a,b,p)=>`<button class="refopt${f.choice===k?' on':''}" data-refpick="${k}" aria-pressed="${f.choice===k}"><i></i><span><b>${a}</b><small>${b}</small></span><em>${p}%</em></button>`, two=!f.locked&&f.web_pct>f.pct;
+ const got=CPN.find(c=>c.status==='active'&&(c.kind==='web_promo'||c.kind==='referral'));
+ return `<div class="refc refs"><b style="font-size:15px;font-weight:600">${two?(id?'Pilih 1 diskon':'Choose 1 discount'):(id?'Diskon pertamamu':'Your first-visit discount')}</b><br><small>${id?'Dipotong otomatis saat kamu datang.':'Taken off automatically at your visit.'}</small>
+  ${two?opt('web',id?'Booking web pertama':'First web booking',id?'Promo peluncuran':'Launch promo',f.web_pct)+opt('referral',(id?'Kode dari ':'Code from ')+esc(f.from),id?'Treatment pertama':'First treatment',f.pct)
+   :`<div class="refopt on" style="cursor:default"><i></i><span><b>${f.locked&&got&&got.kind==='web_promo'?(id?'Booking web pertama':'First web booking'):(id?'Kode dari ':'Code from ')+esc(f.from)}</b><small>${id?'Sekali pakai':'One time'}</small></span><em>${f.locked&&got?esc(String(got.value).replace(/ off/,'')):f.pct+'%'}</em></div>`}</div>`; }
+{ const _bh=bookHtml; bookHtml=function(id){ let h=_bh(id); if(!REF||!REF.friend) return h;
+  const dm=`<div class="info" style="margin-top:12px">${id?'Extension atau desain detail?':'Extensions or detailed designs?'} <a href="${IG_DM}" target="_blank" rel="noopener">${id?'DM kami dulu':'DM us first'}</a></div>`;
+  if(BK.step===0) return (ME.ref_pending?`<div class="info" style="margin:14px 0 0"><b>${id?'Akun aktif = DP dibayar.':'Account active = DP paid.'}</b><br>${id?'Booking dalam 24 jam.':'Book within 24 hours.'} Login: <b>${esc(ME.username)}</b> + PIN.</div>`:'')+refChoice(id)+h.replace('<div class="card" style="text-align:center">','<div class="card" style="text-align:center;margin-top:14px">');
+  if(BK.step===2&&BK.artist) return h.replace('<div class="bklbl">Treatment</div>',dm+'<div class="bklbl">Treatment</div>');
+  if(BK.step===4) return h.replace('<div class="bklbl">',refChoice(id)+'<div class="bklbl">');
+  return h; }; }
+{ const _ab2=acctBody; acctBody=function(id,unread,visits){ const h=_ab2(id,unread,visits); if(SUB!=='card'||!REF||!REF.me) return h; const m=REF.me;
+  return h+`<button class="refc${m.tier===3?' plat':''}" data-msheet="refer" style="width:100%;cursor:pointer;font-family:inherit;color:var(--ink)"><span style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span><small>${m.tier===3?'Platinum referral':(id?'Kode referral':'Referral code')}</small><span style="display:block;font:400 23px 'Abhaya Libre',Georgia,serif;margin:2px 0">${id?'Ajak teman':'Bring a friend'}</span><small>${esc(m.code)} · ${m.points} ${id?'poin':'points'}</small></span><span style="font-size:20px">›</span></span></button>`; }; }
+// account not active yet: booking only
+{ const _ns2=normSub; normSub=function(){ if(ME&&ME.ref_pending){ SUB='book'; return; } _ns2(); }; }
+{ const _dt=drawTabbar; drawTabbar=function(){ _dt(); if(LOGGED&&ME&&ME.ref_pending){ const tb=$('#tabbar'); if(tb) tb.querySelectorAll('[data-ntab]').forEach(b=>{ if(b.dataset.ntab!=='book') b.remove(); }); $('#nfab')?.remove(); } }; }
+{ const _la3=loadAccount; loadAccount=async function(q){ const r=await _la3(q); if(r&&ME&&!ME.must_set_pin){ await loadRef(); if(VIEW==='account') renderAcct(); if(!q) setTimeout(refPop,1600); } return r; }; }
+// pop-up for a new level; the same letter stays in Letters
+function refPop(n){ n=typeof n==='number'?n:0; const m=MSG.find(x=>x.popup==='ref'&&!x.read), R=REF&&REF.me; if(!m||!R||document.getElementById('refPopOv')) return;
+ if(document.querySelector('#welcomeOv,#promoOv,.qpop,.cropov,#giftOv,.giftov,#gftOv,#bdPop,.gate')){ if(n<40) setTimeout(()=>refPop(n+1),1500); return; }
+ const id=L==='id', ov=document.createElement('div'); ov.className='qpop'; ov.id='refPopOv';
+ ov.innerHTML=`<div class="qbox" style="max-height:86vh;overflow:auto"><div class="refc${R.tier===3?' plat':''}" style="margin:0;text-align:center"><small>${R.tier===3?'Platinum referral':R.vip?'VIP referral':T3(id,R.tier)}</small><h3 style="margin:6px 0 12px">${esc(id?m.subject_id:m.subject_en)}</h3><b style="font-size:19px;font-weight:600;letter-spacing:.1em">${esc(R.code)}</b></div>
+  <div class="refln" style="border:0;margin-top:10px"><span>${id?'Temanmu':'Your friend'}</span><b style="font-weight:600">${id?`Diskon ${R.pct}%`:`${R.pct}% off`}</b></div><div class="refln"><span>${id?'Kamu':'You'}</span><b style="font-weight:600">${R.pts} ${id?'poin':'points'} = ${rp(R.pts*1000)}</b></div>
+  <p class="note" style="margin:8px 0 0;font-size:12px">${id?'Khusus teman yang belum pernah ke NG.<br>Poin masuk setelah treatment-nya selesai.':"Only for friends new to NG.<br>Points come in after the treatment."}</p>
+  <button class="btn" data-refshare style="width:100%;margin-top:16px;padding:14px">${id?'Bagikan kode':'Share my code'}</button><button class="link" data-refclose style="margin-top:8px;min-height:40px">${id?'Tutup':'Close'}</button><p class="note" style="margin:0;font-size:11px">${id?'Bisa dibaca lagi di Surat.':'Read it again in Letters.'}</p></div>`;
+ document.body.appendChild(ov); requestAnimationFrame(()=>ov.classList.add('on'));
+ const read=()=>{ if(m.read) return; m.read=true; sb.rpc('ngd_client_read_message',{p_message_id:m.id,p_occurrence:m.occurrence}).then(()=>{},()=>{}); if(VIEW==='account') renderAcct(); };
+ ov.addEventListener('click',e=>{ if(e.target===ov||e.target.closest('[data-refclose]')){ read(); ov.classList.remove('on'); setTimeout(()=>ov.remove(),250); } else if(e.target.closest('[data-refshare]')) read(); }); }
+// signup page
+async function refOpen(code){ const id=L==='id'; if(LOGGED){ toast(id?'Kode ini untuk teman baru.':'This code is for new friends.'); return; }
+ const r=await sb.rpc('ngd_ref_lookup',{p_code:code}), c=r.data; if(r.error||!c){ toast(id?'Kode tidak ditemukan.':'Code not found.'); return; }
+ document.getElementById('refOv')?.remove(); const o=document.createElement('div'); o.id='refOv'; const logo=(document.querySelector('.hero img')||{}).src||'';
+ const f=(k,l,p,x)=>`<label>${l}<input id="${k}" placeholder="${p}" ${x||''}></label>`;
+ o.innerHTML=`<div class="in">${logo?`<img src="${logo}" alt="NG Nailart" style="display:block;height:44px;margin:0 auto">`:''}<div class="rtop"><div style="font-size:13px;color:#5d5854">${id?esc(c.name)+' mengajakmu':esc(c.name)+' invited you'}</div><h1>${id?`Diskon ${c.pct}% treatment pertama`:`${c.pct}% off your first treatment`}</h1><div style="display:inline-block;margin-top:16px;border:1px dashed #111;border-radius:12px;padding:10px 18px;font-weight:600;letter-spacing:.12em">${esc(c.code)}</div><div style="margin-top:10px;font-size:13px;color:#5d5854">${id?'Khusus yang belum pernah ke NG. Sekali pakai.':'New to NG only. One time.'}</div></div>
+ ${c.full?`<p style="text-align:center;font-size:14px;margin-top:22px">${id?'Kode ini sudah penuh bulan ini. DM kami untuk booking.':'This code is full this month. DM us to book.'}</p><a class="btn" href="${IG_DM}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box">${id?'DM Instagram':'DM on Instagram'}</a>`
+ :f('rfN',id?'Nama':'Name',id?'Namamu':'Your name','autocomplete="name" maxlength="60"')+f('rfI','Instagram','@yourinstagram','autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60"')+f('rfP','WhatsApp','08…','type="tel" inputmode="tel" maxlength="20"')+f('rfK',id?'Buat PIN 6 angka':'Create a 6-digit PIN','••••••','type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"')
+ +`<div id="refErr" role="status"></div><button class="btn" data-refgo style="margin-top:6px">${id?'Booking treatment pertama':'Book first treatment'}</button><p style="text-align:center;font-size:13px;line-height:1.6;color:#5d5854;margin-top:12px">${id?'Akun aktif = DP dibayar.<br>Extension, desain detail, konsultasi = ':'Account active = DP paid.<br>Extensions, detailed designs, consultation = '}<a href="${IG_DM}" target="_blank" rel="noopener"><b>${id?'DM kami':'DM us'}</b></a>.</p>`}
+ <button class="link" data-refx style="display:block;margin:6px auto 0;min-height:44px">${id?'Lihat website dulu':'See the website first'}</button></div>`;
+ document.body.appendChild(o);
+ o.addEventListener('click',async e=>{ if(e.target.closest('[data-refx]')){ o.remove(); return; } const b=e.target.closest('[data-refgo]'); if(!b) return;
+  const v=k=>o.querySelector(k).value.trim(), pin=v('#rfK'), er=o.querySelector('#refErr'); er.textContent=''; b.disabled=true;
+  const r=await sb.rpc('ngd_ref_signup',{p_code:c.code,p_name:v('#rfN'),p_ig:v('#rfI'),p_phone:v('#rfP'),p_pin:pin});
+  if(r.error){ b.disabled=false; const k=(/REF_[A-Z]+/.exec(r.error.message)||[''])[0];
+   er.textContent=({REF_NAME:id?'Isi namamu.':'Enter your name.',REF_IG:id?'Cek username Instagram.':'Check your Instagram username.',REF_PHONE:id?'Cek nomor WhatsApp.':'Check your WhatsApp number.',REF_PIN:id?'PIN = 6 angka.':'PIN = 6 digits.',REF_KNOWN:id?'IG atau WhatsApp ini sudah terdaftar. Login, atau DM kami.':'This IG or WhatsApp is already with us. Log in, or DM us.',REF_FULL:id?'Kode ini sudah penuh bulan ini. DM kami.':'This code is full this month. DM us.',REF_BUSY:id?'Sedang ramai. Coba lagi 1 jam lagi.':'Busy right now. Try again in an hour.'})[k]||(id?'Belum berhasil. Coba lagi.':'That did not work. Try again.'); return; }
+  const s=await sb.auth.signInWithPassword({email:CLIENT_EMAIL(r.data.username),password:pin}); b.disabled=false;
+  try{ history.replaceState(null,'',location.pathname+'#account'); }catch(_){}
+  if(s.error){ o.remove(); show('login'); $('#u').value=r.data.username; toast(id?'Akun jadi. Login dengan PIN-mu.':'Account made. Log in with your PIN.'); return; }
+  if(await loadAccount()){ o.remove(); SUB='book'; show('account'); renderAcct(); window.scrollTo(0,0); } }); }
+document.addEventListener('click',async e=>{
+ if(e.target.closest('[data-refshare]')) return refShare();
+ if(e.target.closest('[data-refenter]')){ const id=L==='id', c=prompt(id?'Tulis kode dari temanmu':"Enter your friend's code"); if(c&&c.trim()) refOpen(c.trim()); return; }
+ const p=e.target.closest('[data-refpick]'); if(p&&REF&&REF.friend){ const r=await sb.rpc('ngd_client_ref_choose',{p_choice:p.dataset.refpick}); if(r.error) return toast(r.error.message); REF.friend.choice=p.dataset.refpick; renderAcct(); return; }
+ const x=e.target.closest('[data-refredeem]'); if(x){ x.disabled=true; const r=await sb.rpc('ngd_client_points_redeem'); if(r.error){ x.disabled=false; return toast(r.error.message); }
+  const c=await sb.rpc('ngd_client_coupons'); CPN=c.data||CPN; await loadRef(); renderAcct(); openSheet('coupons'); toast(L==='id'?`Voucher ${r.data.value} ada di Kupon.`:`Your ${r.data.value} voucher is in Coupons.`); } });
+{ const lb=()=>{ const b=$('#refEnter'); if(b) b.textContent=L==='id'?'Punya kode dari teman?':"Have a friend's code?"; }; lb(); const _r=render; render=function(){ const x=_r.apply(this,arguments); lb(); return x; }; }
+{ const rc=new URLSearchParams(location.search).get('ref'); if(rc) sb.auth.getSession().then(({data})=>{ if(!data.session) refOpen(rc); }); }
 </script>
 </body>
 </html>
