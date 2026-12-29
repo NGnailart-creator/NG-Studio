@@ -522,6 +522,8 @@ body.logged main{padding-bottom:150px!important}
 .tdmeta{margin:16px 6px 0;display:flex;flex-direction:column;gap:8px}.tdmeta .trec{margin:0}.tdmeta .tby{margin:0}
 .tdbtns{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:16px}.tdbtns button{border-radius:999px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .tdno{width:56px;height:56px;border:1px solid var(--line);background:var(--white);color:var(--muted)}.tdyes{width:66px;height:66px;border:0;background:var(--ink);color:#fff}.tdbtns svg{width:24px;height:24px}
+#testBar{position:fixed;left:0;right:0;top:0;z-index:400;height:36px;display:flex;align-items:center;justify-content:center;gap:12px;background:#b0566a;color:#fff;font-size:12px}#testBar b{font-weight:600}#testBar button{font:500 11px Montserrat,sans-serif;border:1px solid rgba(255,255,255,.7);background:none;color:#fff;border-radius:999px;padding:4px 12px;cursor:pointer}
+body.testing{padding-top:36px}body.testing header{top:36px}
 .rtbox{margin:16px 0 0;background:var(--cream);border-radius:18px;padding:18px 16px;text-align:center}
 .rtbox b{display:block;font-weight:500}.rtbox .rth{font:400 22px/1.2 'Abhaya Libre',Georgia,serif}
 .rtstars{display:flex;justify-content:center;gap:4px;margin:8px 0 6px}
@@ -2228,7 +2230,7 @@ function drawMenu(){
   +it('help',id?'Cara pakai website':'How this website works',id?'Panduan singkat':'A quick guide')
   +`<a href="https://instagram.com/natasyagishelle.nailart" target="_blank" rel="noopener"><span>Instagram<br><small>@natasyagishelle.nailart</small></span><span style="font-size:14px;color:var(--muted)">↗</span></a>`
   +`<div class="dsec">${id?'Akun':'Account'}</div>`
-  +(LOGGED? it('acct:profile',id?'Profilku':'My profile','')+`<button data-dlogout><span>${id?'Keluar':'Log out'}</span><span></span></button>`
+  +(LOGGED? it('acct:profile',id?'Profilku':'My profile','')+(ME&&ME.team_role==='Owner'&&!ME.must_set_pin&&!TESTMODE?`<button data-testmode="1"><span>${id?'Mode tes':'Test mode'}<br><small>${id?'Coba sebagai klien. Hanya kamu yang lihat menu ini.':'Try it as a client. Only you see this.'}</small></span><span>›</span></button>`:'')+`<button data-dlogout><span>${id?'Keluar':'Log out'}</span><span></span></button>`
          : it('login',id?'Masuk':'Log in',id?'Untuk klien yang sudah punya akun':'For clients with an account'));
 }
 function drawBookAcct(){
@@ -2703,7 +2705,7 @@ document.addEventListener('click',async e=>{
 // one-time announcement when a client opens the site
 function maybeRateNews(tries){
  if(!ME||!LOGGED||ME.must_set_pin||Date.now()>new Date('2027-03-01T00:00:00+07:00'))return; const k='ngRateNews-'+ME.id; try{ if(localStorage.getItem(k))return; }catch(_){ return; }
- if(document.querySelector('.qpop,#acctSheet,#stv,.stv-sheet')){ if((tries||0)<20) setTimeout(()=>maybeRateNews((tries||0)+1),3000); return; }
+ if(document.querySelector('.qpop,#acctSheet,#stv,.stv-sheet,#bdPop,#welcomeOv,#gftOv,#promoOv,#promoStory')){ if((tries||0)<20) setTimeout(()=>maybeRateNews((tries||0)+1),3000); return; }
  try{ localStorage.setItem(k,'1'); }catch(_){}
  const id=L==='id', has=SETS.some(x=>x.rate&&!x.rate.stars), ov=document.createElement('div'); ov.className='qpop';
  ov.innerHTML=`<div class="qbox"><div class="rtstars rtshow" style="--rc:#b0566a">${[0,1,2,3,4].map(i=>`<span style="animation-delay:${.15+i*.12}s">${RSTAR}</span>`).join('')}</div>
@@ -2908,6 +2910,37 @@ function bindStory(ov){
 // earlier bookings: small rows, tap to see details
 var BKOPEN=new Set();
 document.addEventListener('click',e=>{ const m=e.target.closest('[data-bkmini]'); if(!m||e.target.closest('a,[data-bkcx],[data-bkcal],[data-bkproof],[data-copy]'))return; const k=m.dataset.bkmini; BKOPEN.has(k)?BKOPEN.delete(k):BKOPEN.add(k); renderAcct(); });
+
+// ===== Test mode (owner's own client account only): try everything as a client. Nothing is saved, nobody is notified. =====
+let TESTMODE=false; try{ TESTMODE=sessionStorage.getItem('ngTest')==='1'; }catch(_){}
+const TESTDATA={rate:{t:'test-t',artist:'Nayla',stars:null,tags:[],note:null},bk:[],dl:0};
+const TEST_READ=new Set(['me','coupons','messages','posts','profile','people_list','quest_status','gift_status','redo_status','trends','availability','booking_setup','waitlist_status','web_promo','files'].map(x=>'ngd_client_'+x));
+function testDay(n){ return new Date(Date.now()+n*864e5).toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'}); }
+function testReply(n,a){
+ const ok=d=>({data:d==null?null:d,error:null}), k=n.replace('ngd_client_',''), items=[{qty:1,kind:'Base',label:'Basic Overlay Gel',amount:175000,unit_price:175000},{qty:10,kind:'Design',label:'Glazed',amount:75000,unit_price:7500}];
+ if(k==='sets') return ok([{id:'test-set',title:'',photos:['test/1'],seen:false,from:'Nayla',sent_at:new Date().toISOString(),expires_at:new Date(Date.now()+7*864e5).toISOString(),downloads:TESTDATA.dl,max_downloads:2,rate:TESTDATA.rate,receipt:{date:testDay(0),items,total:250000,artist:'Nayla',visit:3,stamp:3,dp_amount:0,discount_amount:0,voucher_amount:0}}]);
+ if(k==='history') return ok([{date:testDay(0),artist:'Nayla',artist_role:'Senior artist',items,total:250000,visit:3},{date:testDay(-30),artist:'Nayla',artist_role:'Senior artist',items:[items[0]],total:175000,visit:2},{date:testDay(-60),artist:'Fida',artist_role:'Junior artist',items:[items[0]],total:175000,visit:1}]);
+ if(k==='bookings') return ok(TESTDATA.bk.map(b=>({...b})));
+ if(k==='hold'){ TESTDATA.hold={id:'test-'+Date.now(),until:(TESTDATA.hold||{}).until||new Date(Date.now()+6e5).toISOString()}; return ok({id:TESTDATA.hold.id,hold_until:TESTDATA.hold.until}); }
+ if(k==='hold_release'){ return ok(); }
+ if(k==='hold_confirm'){ const sv=(BK.setup.services||[]).filter(s=>BK.svc.includes(s.key)), tr=BK.artist.tier; TESTDATA.bk.unshift({id:a.p_id,artist:BK.artist.name,artist_photo:null,date:BK.holdDate,time:BK.holdTime,duration:sv.reduce((t,s)=>t+((s.min||{})[tr]||0),0),summary:sv.map(s=>s.en).join(' + '),note:a.p_note,dp:tr==='junior'?50000:100000,status:'awaiting_dp',hold_until:(TESTDATA.hold||{}).until,has_proof:false,seen:true,keys:BK.svc.slice(),created_at:new Date().toISOString()}); TESTDATA.hold=null; return ok({}); }
+ if(k==='booking_proof'){ const b=TESTDATA.bk.find(x=>x.id===a.p_id); if(b){ b.status='awaiting_approval'; b.has_proof=true; } return ok(); }
+ if(k==='cancel_booking'||k==='cancel_booking2'){ const b=TESTDATA.bk.find(x=>x.id===a.p_id); if(b){ b.status='cancelled'; b.cancelled_at=new Date().toISOString(); b.cancelled_by='client'; b.cancel_kind=a.p_kind||null; } return ok(); }
+ if(k==='set_download'){ TESTDATA.dl++; return ok({downloads:TESTDATA.dl}); }
+ if(k==='trend_want') return ok('Studio');
+ if(k==='set_pin'||k==='open_gift'||k==='person_save') return {data:null,error:{message:L==='id'?'Tidak tersedia di mode tes':'Not available in test mode'}};
+ return ok();
+}
+{ const real=sb.rpc.bind(sb), store=sb.storage;
+ sb.rpc=async function(n,a){ if(!TESTMODE||TEST_READ.has(n)||!/^ngd_(client_|track_visit|concert_)/.test(n)) return real(n,a);
+  if(n==='ngd_client_rate'){ const r=await real('ngd_client_rate_test',{p_stars:a.p_stars,p_tags:a.p_tags,p_note:a.p_note}); return r; }
+  return testReply(n,a||{}); };
+ if(TESTMODE){ const safe={from:b=>{ const o=store.from(b), no=async()=>({data:{},error:null}); return new Proxy(o,{get:(t,k)=>['upload','update','remove','move','copy','uploadToSignedUrl'].includes(k)?no:typeof t[k]==='function'?t[k].bind(t):t[k]}); }}; Object.defineProperty(sb,'storage',{configurable:true,get:()=>safe}); SETIMG['test/1']='trends/2027-01-4.jpg'; }
+}
+function testSwitch(on){ try{ on?sessionStorage.setItem('ngTest','1'):sessionStorage.removeItem('ngTest'); if(on&&ME){ ['ngRateNews-'+ME.id,'ngTrIntro','ngTrSwiped'].forEach(k=>localStorage.removeItem(k)); } }catch(_){} location.reload(); }
+document.addEventListener('click',e=>{ const t=e.target.closest('[data-testmode]'); if(t) testSwitch(t.dataset.testmode==='1'); });
+{ const _la=loadAccount; loadAccount=async function(q){ const r=await _la(q); if(TESTMODE){ if(!r||!ME||ME.team_role!=='Owner'){ testSwitch(false); return r; }
+  document.body.classList.add('testing'); if(!document.getElementById('testBar')) document.body.insertAdjacentHTML('beforeend',`<div id="testBar"><span>${L==='id'?'<b>Mode tes</b> · tidak ada yang tersimpan':'<b>Test mode</b> · nothing is saved'}</span><button data-testmode="0">${L==='id'?'Keluar':'Exit'}</button></div>`); } return r; }; }
 
 try{const s=localStorage.getItem('ng-lang');if(s)L=s}catch(_){}
 render();show(location.hash.slice(1)||'studio');
