@@ -15,7 +15,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <script>
 /* new version check: when a newer website is live, reload once so clients never get stuck on an old copy */
-(function(){ var B='20261229133000';
+(function(){ var B='20261229140000';
  function check(){ try{ fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
   var m=t.match(/var B='(\d{14})'/); if(!m||m[1]===B)return; var k='ngReloaded-'+m[1]; if(sessionStorage.getItem(k))return; sessionStorage.setItem(k,'1'); location.reload(); }).catch(function(){}); }catch(e){} }
  window.addEventListener('load',function(){ setTimeout(check,1500); });
@@ -2249,7 +2249,7 @@ function drawMenu(){
   +it('help',id?'Cara pakai website':'How this website works',id?'Panduan singkat':'A quick guide')
   +`<a href="https://instagram.com/natasyagishelle.nailart" target="_blank" rel="noopener"><span>Instagram<br><small>@natasyagishelle.nailart</small></span><span style="font-size:14px;color:var(--muted)">↗</span></a>`
   +`<div class="dsec">${id?'Akun':'Account'}</div>`
-  +(LOGGED? it('acct:profile',id?'Profilku':'My profile','')+(ME&&ME.team_role==='Owner'&&!ME.must_set_pin&&!TESTMODE?`<button data-testmode="1"><span>${id?'Mode tes':'Test mode'}<br><small>${id?'Coba sebagai klien. Hanya kamu yang lihat menu ini.':'Try it as a client. Only you see this.'}</small></span><span>›</span></button>`:'')+`<button data-dlogout><span>${id?'Keluar':'Log out'}</span><span></span></button>`
+  +(LOGGED? it('acct:profile',id?'Profilku':'My profile','')+(ME&&['Owner','Admin'].includes(ME.team_role)&&!ME.must_set_pin?`<button data-msheet="viewas"><span>${id?'Lihat sebagai klien':'View as a client'}<br><small>${id?'Biasa, VIP, Platinum. Hanya kamu dan Falah.':'Regular, VIP, Platinum. Only Gisel and Falah.'}</small></span><span>›</span></button>`:'')+`<button data-dlogout><span>${id?'Keluar':'Log out'}</span><span></span></button>`
          : it('login',id?'Masuk':'Log in',id?'Untuk klien yang sudah punya akun':'For clients with an account'));
 }
 function drawBookAcct(){
@@ -2932,7 +2932,7 @@ var BKOPEN=new Set();
 document.addEventListener('click',e=>{ const m=e.target.closest('[data-bkmini]'); if(!m||e.target.closest('a,[data-bkcx],[data-bkcal],[data-bkproof],[data-copy]'))return; const k=m.dataset.bkmini; BKOPEN.has(k)?BKOPEN.delete(k):BKOPEN.add(k); renderAcct(); });
 
 // ===== Test mode (owner's own client account only): try everything as a client. Nothing is saved, nobody is notified. =====
-let TESTMODE=false; try{ TESTMODE=sessionStorage.getItem('ngTest')==='1'; }catch(_){}
+let TESTMODE=false, PV='reg'; try{ const v=sessionStorage.getItem('ngTest'); TESTMODE=!!v; if(['reg','vip','t2','plat','new'].includes(v)) PV=v; }catch(_){}
 const TESTDATA={rate:{t:'test-t',artist:'Nayla',stars:null,tags:[],note:null},bk:[],dl:0};
 const TEST_READ=new Set(['me','coupons','messages','posts','profile','people_list','quest_status','gift_status','redo_status','trends','availability','booking_setup','waitlist_status','web_promo','files','referral'].map(x=>'ngd_client_'+x));
 function testDay(n){ return new Date(Date.now()+n*864e5).toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'}); }
@@ -2952,15 +2952,16 @@ function testReply(n,a){
  return ok();
 }
 { const real=sb.rpc.bind(sb), store=sb.storage;
- sb.rpc=async function(n,a){ if(!TESTMODE||TEST_READ.has(n)||!/^ngd_(client_|track_visit|concert_)/.test(n)) return real(n,a);
-  if(n==='ngd_client_rate'){ const r=await real('ngd_client_rate_test',{p_stars:a.p_stars,p_tags:a.p_tags,p_note:a.p_note}); return r; }
+ sb.rpc=async function(n,a){ if(TESTMODE){ const p=await pvReply(n,a||{},real); if(p) return p; }
+  if(!TESTMODE||TEST_READ.has(n)||!/^ngd_(client_|track_visit|concert_)/.test(n)) return real(n,a);
+  if(n==='ngd_client_rate'&&ME&&ME.team_role==='Owner'){ const r=await real('ngd_client_rate_test',{p_stars:a.p_stars,p_tags:a.p_tags,p_note:a.p_note}); return r; }
   return testReply(n,a||{}); };
  if(TESTMODE){ const safe={from:b=>{ const o=store.from(b), no=async()=>({data:{},error:null}); return new Proxy(o,{get:(t,k)=>['upload','update','remove','move','copy','uploadToSignedUrl'].includes(k)?no:typeof t[k]==='function'?t[k].bind(t):t[k]}); }}; Object.defineProperty(sb,'storage',{configurable:true,get:()=>safe}); SETIMG['test/1']='trends/2027-01-4.jpg'; }
 }
-function testSwitch(on){ try{ on?sessionStorage.setItem('ngTest','1'):sessionStorage.removeItem('ngTest'); if(on&&ME){ ['ngRateNews-'+ME.id,'ngTrIntro','ngTrSwiped'].forEach(k=>localStorage.removeItem(k)); } }catch(_){} location.reload(); }
-document.addEventListener('click',e=>{ const t=e.target.closest('[data-testmode]'); if(t) testSwitch(t.dataset.testmode==='1'); });
-{ const _la=loadAccount; loadAccount=async function(q){ const r=await _la(q); if(TESTMODE){ if(!r||!ME||ME.team_role!=='Owner'){ testSwitch(false); return r; }
-  document.body.classList.add('testing'); if(!document.getElementById('testBar')) document.body.insertAdjacentHTML('beforeend',`<div id="testBar"><span>${L==='id'?'<b>Mode tes</b> · tidak ada yang tersimpan':'<b>Test mode</b> · nothing is saved'}</span><button data-testmode="0">${L==='id'?'Keluar':'Exit'}</button></div>`); } return r; }; }
+function testSwitch(on,who){ try{ on?sessionStorage.setItem('ngTest',who||'reg'):sessionStorage.removeItem('ngTest'); if(on&&ME){ ['ngRateNews-'+ME.id,'ngVip-pv-'+who,'ngTrIntro','ngTrSwiped'].forEach(k=>localStorage.removeItem(k)); } }catch(_){} location.reload(); }
+document.addEventListener('click',e=>{ const t=e.target.closest('[data-testmode]'); if(t) testSwitch(t.dataset.testmode!=='0',t.dataset.testmode); });
+{ const _la=loadAccount; loadAccount=async function(q){ const r=await _la(q); if(TESTMODE){ if(!r||!ME||!['Owner','Admin'].includes(ME.team_role)){ testSwitch(false); return r; }
+  document.body.classList.add('testing'); if(!document.getElementById('testBar')) document.body.insertAdjacentHTML('beforeend',`<div id="testBar"><span><b>${pvName(PV,L==='id')}</b> · ${L==='id'?'tidak ada yang tersimpan':'nothing is saved'}</span><button data-msheet="viewas">${L==='id'?'Ganti':'Change'}</button><button data-testmode="0">${L==='id'?'Keluar':'Exit'}</button></div>`); } return r; }; }
 
 try{const s=localStorage.getItem('ng-lang');if(s)L=s}catch(_){}
 render();show(location.hash.slice(1)||'studio');
@@ -2970,7 +2971,7 @@ let REF=null;
 const refLink=c=>location.origin+location.pathname+'?ref='+encodeURIComponent(c);
 const T3=(id,n)=>n===3?'Platinum':'Tier '+n;
 async function loadRef(){ const r=await sb.rpc('ngd_client_referral'); if(!r.error) REF=r.data; return REF; }
-async function refShare(){ const m=REF&&REF.me; if(!m)return; const id=L==='id', url=refLink(m.code);
+async function refShare(){ const m=REF&&REF.me; if(!m)return; if(TESTMODE) return toast(L==='id'?'Contoh saja. Klien akan membagikan link kodenya di sini.':'Preview only. Clients share their code link here.'); const id=L==='id', url=refLink(m.code);
  const t=id?`Diskon ${m.pct}% untuk treatment pertamamu di NG Nailart. Kode ${m.code}, khusus yang belum pernah ke NG.`:`${m.pct}% off your first treatment at NG Nailart. Code ${m.code}, for new friends only.`;
  if(navigator.share){ try{ await navigator.share({text:t,url}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
  window.open('https://wa.me/?text='+encodeURIComponent(t+'\n'+url),'_blank'); }
@@ -3003,7 +3004,7 @@ function refChoice(id){ const f=REF&&REF.friend; if(!f) return '';
 // account not active yet: booking only
 { const _ns2=normSub; normSub=function(){ if(ME&&ME.ref_pending){ SUB='book'; return; } _ns2(); }; }
 { const _dt=drawTabbar; drawTabbar=function(){ _dt(); if(LOGGED&&ME&&ME.ref_pending){ const tb=$('#tabbar'); if(tb) tb.querySelectorAll('[data-ntab]').forEach(b=>{ if(b.dataset.ntab!=='book') b.remove(); }); $('#nfab')?.remove(); } }; }
-{ const _la3=loadAccount; loadAccount=async function(q){ const r=await _la3(q); if(r&&ME&&!ME.must_set_pin){ await loadRef(); if(VIEW==='account') renderAcct(); if(!q) setTimeout(refPop,1600); } return r; }; }
+{ const _la3=loadAccount; loadAccount=async function(q){ const r=await _la3(q); if(r&&ME&&!ME.must_set_pin){ await loadRef(); if(VIEW==='account') renderAcct(); if(!q) setTimeout(refPop,2800); } return r; }; }
 // pop-up for a new level; the same letter stays in Letters
 function refPop(n){ n=typeof n==='number'?n:0; const m=MSG.find(x=>x.popup==='ref'&&!x.read), R=REF&&REF.me; if(!m||!R||document.getElementById('refPopOv')) return;
  if(document.querySelector('#welcomeOv,#promoOv,.qpop,.cropov,#giftOv,.giftov,#gftOv,#bdPop,.gate')){ if(n<40) setTimeout(()=>refPop(n+1),1500); return; }
@@ -3043,6 +3044,48 @@ document.addEventListener('click',async e=>{
   const c=await sb.rpc('ngd_client_coupons'); CPN=c.data||CPN; await loadRef(); renderAcct(); openSheet('coupons'); toast(L==='id'?`Voucher ${r.data.value} ada di Kupon.`:`Your ${r.data.value} voucher is in Coupons.`); } });
 { const lb=()=>{ const b=$('#refEnter'); if(b) b.textContent=L==='id'?'Punya kode dari teman?':"Have a friend's code?"; }; lb(); const _r=render; render=function(){ const x=_r.apply(this,arguments); lb(); return x; }; }
 { const rc=new URLSearchParams(location.search).get('ref'); if(rc) sb.auth.getSession().then(({data})=>{ if(!data.session) refOpen(rc); }); }
+
+// ===== View as a client (Gisel and Falah): sample accounts for each kind of client, nothing is saved =====
+const PVK=['reg','vip','t2','plat','new'];
+const pvName=(k,id)=>({reg:id?'Klien biasa':'Regular client',vip:id?'Klien VIP':'VIP client',t2:'Tier 2 referral',plat:'Platinum referral',new:id?'Teman baru':'New friend'})[k];
+const PVS={redeemed:false,choice:null};
+async function pvReply(n,a,real){
+ if(!/^ngd_client_/.test(n)) return null; const k=n.slice(11), ok=d=>({data:d,error:null}), P=PV, V={reg:4,vip:12,t2:7,plat:22,new:0}[P], day=x=>testDay(x);
+ if(k==='me'){ const r=await real(n,a); if(r.error||!r.data||!['Owner','Admin'].includes(r.data.team_role)) return r;
+  const all=['ig_follow','share_look','google_review','referral','new_design','feedback'], done=P==='vip'?all:P==='new'?[]:P==='reg'?all.slice(0,2):all.slice(0,4);
+  return ok({...r.data,id:'pv-'+P,name:{reg:'Mika',vip:'Clara',t2:'Tania',plat:'Jessie',new:'Dina'}[P],call_name:null,username:'contoh',visits:V,team:false,photo_path:null,photo_bucket:'ngd-client-photos',must_set_pin:false,birthday:'1999-06-15',client_note:'',vip_since:P==='vip'?day(-3):null,ref_pending:P==='new',achievements:Object.fromEntries(done.map(x=>[x,day(-20)])),ach_requests:{},ach_rejected:{},saved_rewards:[]}); }
+ if(k==='referral'){ const F=l=>l.map(([name,status,points])=>({name,status,points}));
+  if(P==='new'){ const w=await real('ngd_client_web_promo'), wp=((w.data||{}).now_pct)||0; return ok({me:null,friend:{status:'pending',from:'Clara',pct:7,choice:PVS.choice||(wp>7?'web':'referral'),web_pct:wp,locked:false}}); }
+  const m={reg:{code:'NG-MIKA',tier:1,pct:5,pts:5,done:1,left:2,points:5,friends:F([['Sasa','treated',5],['Rara','active',5]])},vip:{code:'NG-CLARA',tier:1,pct:7,pts:5,vip:true,done:0,left:3,points:0,friends:[]},t2:{code:'NG-TANIA',tier:2,pct:8,pts:10,done:4,left:1,points:25,friends:F([['Lia','treated',10],['Nadia','treated',5],['Vera','treated',5],['Kezia','treated',5]])},plat:{code:'NG-JESSIE',tier:3,pct:10,pts:15,done:6,left:99,points:45,friends:F([['Amel','treated',15],['Shella','treated',15],['Icha','treated',15],['Gaby','pending',15]])}}[P];
+  if(PVS.redeemed) m.points=m.points%10; return ok({me:{vip:false,next_exp:m.points?day(150):null,...m},friend:null}); }
+ if(k==='coupons'){ const c=(kind,ti,te,value,code,exp,di,de)=>({kind,title_id:ti,title_en:te,value,desc_id:di,desc_en:de,code,expires_on:day(exp),status:'active'}), l=[];
+  if(P==='vip') l.push(c('vip','VIP · sekali setahun','VIP · once a year','5% off','VIP-0000',362,'Tanpa kode. Cukup bilang ke tim di kunjungan mana pun.','No code needed. Just tell us at any visit.'),c('vip_friend','VIP · untuk teman','VIP · for a friend','5% off','VF-0000',29,'Untuk teman yang belum pernah ke NG. Kode baru setiap bulan.','For a friend who hasn\u2019t been to us yet. A new code every month.'));
+  if(P==='new') l.push(c('referral','Dari Clara','From Clara','7% off','RF-0000',60,'Treatment pertama, sekali pakai. Otomatis dipakai saat kamu datang.','First treatment, one time. Applied automatically at your visit.'));
+  if(PVS.redeemed) l.push(c('points','Voucher poin','Points voucher',PVS.value,'PT-0000',90,'Pakai di kunjungan berikutnya.','Use it at your next visit.')); return ok(l); }
+ if(k==='messages'){ const L0=(id,si,se,bi,be,x)=>({id,occurrence:'',kind:'individual',popup:null,sender:'Gisel',subject_id:si,subject_en:se,body_id:bi,body_en:be,has_coupon:false,delivered_at:new Date().toISOString(),read:true,...x}), T=(code,p,n)=>[`Kodemu: ${code}\nTemanmu = diskon ${p}% di treatment pertama.\nKamu = ${n} poin setelah treatment-nya selesai.\n10 poin = Rp 10.000.\n\nKhusus teman yang belum pernah ke NG, sekali pakai.\n\nGisel`,`Your code: ${code}\nYour friend = ${p}% off the first treatment.\nYou = ${n} points once the treatment is done.\n10 points = Rp 10.000.\n\nOnly for friends new to NG, one time.\n\nGisel`], R={popup:'ref',read:!!PVS.read};
+  if(P==='vip'){ const t=T('NG-CLARA',7,5); return ok([L0('pv1','Kode VIP untuk temanmu','A VIP code for your friends','Karena kamu VIP, temanmu dapat lebih.\n\n'+t[0],"You're VIP, so your friends get more.\n\n"+t[1],R)]); }
+  if(P==='t2'){ const t=T('NG-TANIA',8,10); return ok([L0('pv1','Kamu naik ke Tier 2, Tania',"You're Tier 2 now, Tania",'Terima kasih sudah mengajak teman ke NG.\n\n'+t[0],'Thank you for bringing friends to NG.\n\n'+t[1],R)]); }
+  if(P==='plat'){ const t=T('NG-JESSIE',10,15); return ok([L0('pv1','Kamu Platinum, Jessie',"You're Platinum, Jessie",'Level tertinggi untuk yang sering mengajak teman ke NG. Terima kasih.\n\n'+t[0],'Our highest level, for clients who often bring friends to NG. Thank you.\n\n'+t[1],R)]); }
+  return ok([]); }
+ if(k==='read_message'){ PVS.read=true; return ok(null); }
+ if(k==='ref_choose'){ PVS.choice=a.p_choice; return ok(null); }
+ if(k==='points_redeem'){ PVS.redeemed=true; PVS.value=rp(Math.floor(((REF||{}).me||{points:0}).points/10)*10000); return ok({code:'PT-0000',value:PVS.value}); }
+ if(k==='profile') return ok({birthday:'1999-06-15',phone:'0800',instagram:'contoh',area:'Bandung',referral:'Instagram',first_visit:day(-200)});
+ if(k==='gift_status') return ok({available:false}); if(k==='quest_status') return ok({show:false,tasks:{}}); if(k==='redo_status') return ok(null); if(k==='people_list'||k==='waitlist_status'||k==='posts') return ok([]);
+ if(P==='new'&&(k==='history'||k==='sets')) return ok([]);
+ if(P==='new'&&k==='booking_setup'){ const r=await real(n,a); if(r.data&&r.data.services) r.data.services=r.data.services.filter(x=>!['ext_std','ext_prem','d_adv'].includes(x.key)); return r; }
+ return null; }
+function viewAsHtml(id){ const base=id?['Kartu stamp: hadiah di kunjungan 2, 5, 8, 10','Ulang tahun = 10%','Teman dapat 5%, dia dapat 5 poin']:['Stamp card: rewards at visits 2, 5, 8, 10','Birthday = 10% off','Friend gets 5%, she gets 5 points'];
+ const W={reg:[id?'Semua klien yang pernah datang':'Everyone who has visited',base],
+  vip:[id?'6 centang + 10 kunjungan, atau kamu pilih':'6 ticks + 10 visits, or chosen by Gisel',id?['Semua yang klien biasa dapat','Diskon 5%, setahun sekali','Kode teman 5% baru tiap bulan','Kode referral: teman dapat +2% (jadi 7%)','Lingkaran silver + booking 1 jam lebih awal']:['Everything a regular client gets','5% off, once a year','A new 5% friend code every month','Referral code: friend gets +2% (so 7%)','Silver ring + booking 1 hour early']],
+  t2:[id?'Sudah ajak 3 teman':'3 friends treated',id?['Teman dapat 8%','Dia dapat 10 poin per teman','10 poin = Rp 10.000']:['Friend gets 8%','She gets 10 points per friend','10 points = Rp 10.000']],
+  plat:[id?'Sudah ajak 6 teman, atau kamu pilih':'6 friends treated, or chosen by Gisel',id?['Teman dapat 10%','Dia dapat 15 poin per teman','Tanpa batas teman per bulan','Kartu silver']:['Friend gets 10%','She gets 15 points per friend','No monthly limit','Silver card']],
+  new:[id?'Daftar lewat kode teman':'Signed up with a friend\u2019s code',id?['Diskon 5, 8, atau 10%, sekali','Akun aktif setelah DP dibayar','Extension & desain detail = DM']:['5, 8 or 10% off, one time','Account active once the DP is paid','Extensions & detailed designs = DM']]};
+ return `<p class="note" style="margin:0 0 4px;font-size:13px">${id?'Akun contoh. Tidak ada yang tersimpan, klien tidak dikabari.':'Sample accounts. Nothing is saved, no client is told.'}</p>`
+ +PVK.map(k=>{ const on=TESTMODE&&PV===k, [w,l]=W[k]; return `<div class="refc${k==='plat'?' plat':''}"${on?' style="border:1.5px solid #111"':''}><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span><b style="font-size:15px;font-weight:600">${pvName(k,id)}</b><br><small>${w}</small></span>${on?`<small style="white-space:nowrap"><b>${id?'Sedang dilihat':'Viewing'}</b></small>`:`<button class="btn" data-testmode="${k}" style="width:auto;margin:0;min-height:44px;padding:0 18px;font-size:13px;letter-spacing:.04em;text-transform:none">${id?'Lihat':'View'}</button>`}</div><ul style="margin:12px 0 0;padding:0 0 0 17px;font-size:13px;line-height:1.75">${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`; }).join('')
+ +(TESTMODE?`<button class="btn ghost" data-testmode="0" style="width:100%;margin-top:16px;min-height:48px">${id?'Kembali ke akunku':'Back to my account'}</button>`:''); }
+{ const _sh5=sheetHtml; sheetHtml=function(k){ return k==='viewas'?[L==='id'?'Lihat sebagai klien':'View as a client',viewAsHtml(L==='id')]:_sh5(k); }; }
+{ const _ab3=acctBody; acctBody=function(id,u,v){ const h=_ab3(id,u,v); return SUB==='card'&&!TESTMODE&&ME&&['Owner','Admin'].includes(ME.team_role)?h+`<button class="refc" data-msheet="viewas" style="width:100%;cursor:pointer;font-family:inherit;color:var(--ink)"><span style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span><small>${id?'Gisel & Falah saja':'Gisel & Falah only'}</small><span style="display:block;font:400 23px 'Abhaya Libre',Georgia,serif;margin:2px 0">${id?'Lihat sebagai klien':'View as a client'}</span><small>${id?'Biasa · VIP · Tier 2 · Platinum · teman baru':'Regular · VIP · Tier 2 · Platinum · new friend'}</small></span><span style="font-size:20px">›</span></span></button>`:h; }; }
 </script>
 </body>
 </html>
