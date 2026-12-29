@@ -2506,18 +2506,22 @@ function trendPostHtml(t,id){
   ${recs.length?`<div class="trec">${recs.map(k=>`<span>${TREC[k][id?1:0]}</span>`).join('')}</div>`:''}
   <div class="tby">${(t.artists||[]).length?(id?'Bisa dikerjakan: ':'Done by: ')+t.artists.map(a=>esc(a.name)).join(', '):(id?'Rekomendasi studio':'Studio pick')}</div></article>`;
 }
+// hidden looks (last month's) only come back for clients who saved them: Saved list only, never in the deck
+function trLive(){ return (TRENDS||[]).filter(t=>t.live!==false); }
 function trendFeedHtml(id){
  if(TRENDS===null){ loadTrendFeed(); return ''; }
- if(!TRENDS.length&&trIntroLive()) return `<div class="tdwrap" style="margin-top:28px">${trIntroHtml(id,true)}</div>`;
- if(!TRENDS.length) return `<div class="tsoon"><span class="tsb1"></span><span class="tsb2"></span><div class="tsc"><span class="tsbadge">${id?'SEGERA':'SOON'}</span><b>${id?'Trend bulan ini':'Trend picks'}</b><small>${id?'Setiap bulan, look yang paling banyak dicari. Simpan favoritmu ♡':'Every month, the looks everyone asks for. Save your favourites ♡'}</small></div></div>`;
+ const soon=()=>{ if(trIntroLive()) return `<div class="tdwrap" style="margin-top:28px">${trIntroHtml(id,true)}</div>`;
+  return `<div class="tsoon"><span class="tsb1"></span><span class="tsb2"></span><div class="tsc"><span class="tsbadge">${id?'SEGERA':'SOON'}</span><b>${id?'Trend bulan ini':'Trend picks'}</b><small>${id?'Setiap bulan, look yang paling banyak dicari. Simpan favoritmu ♡':'Every month, the looks everyone asks for. Save your favourites ♡'}</small></div></div>`; };
+ if(!TRENDS.length) return soon();
  const nS=TRENDS.filter(t=>t.saved).length, list=TF_SAVED?TRENDS.filter(t=>t.saved):TRENDS;
  return `<div class="tfhead"><h3>${id?'Trend picks':'Trend picks'}</h3><div class="tfseg"><button class="${TF_SAVED?'':'on'}" data-tfseg="all">${id?'Swipe':'Swipe'}</button><button class="${TF_SAVED?'on':''}" data-tfseg="saved">${id?'Favorit':'Saved'} ♡ ${nS||''}</button></div></div>
-  ${!TF_SAVED?`<div class="tdwrap">${deckInner(id)}</div>`:list.length?list.map(t=>trendPostHtml(t,id)).join(''):`<div class="tempty">${id?'Belum ada yang disimpan.<br>Tap ♡ atau double-tap foto untuk menyimpan look favoritmu.':'Nothing saved yet.<br>Tap ♡ or double-tap a photo to save the looks you love.'}</div>`}`;
+  ${!TF_SAVED?(trLive().length?`<div class="tdwrap">${deckInner(id)}</div>`:soon()):list.length?list.map(t=>trendPostHtml(t,id)).join(''):`<div class="tempty">${id?'Belum ada yang disimpan.<br>Tap ♡ atau double-tap foto untuk menyimpan look favoritmu.':'Nothing saved yet.<br>Tap ♡ or double-tap a photo to save the looks you love.'}</div>`}`;
 }
 async function trendSave(tid,on,pop){
  const t=(TRENDS||[]).find(x=>x.id===tid); if(!t)return; if(t.saved===on){ if(pop)trendPop(tid); return; }
  t.saved=on; trendPaint(tid); if(pop&&on)trendPop(tid);
  const r=await sb.rpc('ngd_client_trend_save',{p_trend:tid,p_on:on}); if(r.error){ t.saved=!on; trendPaint(tid); toast(r.error.message); }
+ else if(!on&&t.live===false){ TRENDS=TRENDS.filter(x=>x.id!==tid); if(VIEW==='account'&&SUB==='trends') renderAcct(); }
 }
 function trendPop(tid){ const el=document.querySelector(`[data-trph="${tid}"] .tpop`)||document.querySelector(`#tdCard[data-tdid="${tid}"] .tpop`); if(!el)return; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); }
 function trendPaint(tid){
@@ -2579,7 +2583,7 @@ function trIntroMark(on){ window._trIntroSeen=on; try{ on?localStorage.setItem('
 function trIntroHtml(id,soon){ const k=id?'id':'en';
  return `<div class="tdstack"><span class="tsb1"></span><span class="tsb2"></span><div class="tdcard tdintro" ${soon?'style="cursor:default"':'id="tdCard" data-tdintro="1"'}><span class="tik">${TR_INTRO.kicker[k]}</span><b class="tit">${TR_INTRO.month[k]}</b><span class="tis">${TR_INTRO.line[k]}</span>${soon?`<span class="tsbadge" style="margin-top:28px;transform:none">${id?'SEGERA':'SOON'}</span>`:`<button class="btn" data-tdstart>${id?'Mulai swipe':'Start swiping'}</button><span class="tdst like"></span><span class="tdst nope"></span>`}</div></div>`; }
 function deckInner(id){
- const sw=tdSwiped(), all=TRENDS||[], left=all.filter(t=>!sw.has(t.id));
+ const sw=tdSwiped(), all=trLive(), left=all.filter(t=>!sw.has(t.id));
  if(left.length&&trIntroLive()&&!trIntroSeen()) return trIntroHtml(id,false);
  if(!left.length){ const sv=all.filter(t=>t.saved);
   return `<div class="tdend"><small>${id?'GAYA KUKUMU':'YOUR NAIL STYLE'}</small>
