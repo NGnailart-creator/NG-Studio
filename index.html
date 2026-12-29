@@ -15,7 +15,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <script>
 /* new version check: when a newer website is live, reload once so clients never get stuck on an old copy */
-(function(){ var B='20261229175000';
+(function(){ var B='20261229180000';
  function check(){ try{ fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
   var m=t.match(/var B='(\d{14})'/); if(!m||m[1]===B)return; var k='ngReloaded-'+m[1]; if(sessionStorage.getItem(k))return; sessionStorage.setItem(k,'1'); location.reload(); }).catch(function(){}); }catch(e){} }
  window.addEventListener('load',function(){ setTimeout(check,1500); });
@@ -1024,7 +1024,7 @@ function render(){
  $('#loginBtn').textContent=LOGGED?(L==='id'?'Akun Saya':'My Account'):T.login[L];
  renderAcct();
  const lv=TAB==='owner'?'Owner':'Team';
- $('#priceBase').innerHTML=PRICE[TAB].map(([g,items])=>`<h3 style="margin-top:${g==='Base'?0:26}px">${g}</h3>`+items.map(([n,s,p,f])=>`<div class="row"><span class="n">${n}${f?'<span class="fav">FAV</span>':''}${s?`<br><i>${tx(s)}</i>`:''}</span><span class="p">${p}</span></div>`).join('')).join('')+(TAB==='team'?`<p class="note" style="color:#b0566a">${TEAMNOTE[L]}</p>`:'');
+ $('#priceBase').innerHTML=PRICE[TAB].map(([g,items])=>`<h3 style="margin-top:${g==='Base'?0:26}px">${g}</h3>`+items.map(([n,s,p,f])=>`<div class="row"><span class="n">${n}${f?'<span class="fav">REC</span>':''}${s?`<br><i>${tx(s)}</i>`:''}</span><span class="p">${p}</span></div>`).join('')).join('')+(TAB==='team'?`<p class="note" style="color:#b0566a">${TEAMNOTE[L]}</p>`:'');
  $('#designSame').innerHTML=DSAME.map(([n,p])=>`<div class="row"><span class="n">${tx(n)}</span><span class="p">${p}</span></div>`).join('');
  $('#designLevel').innerHTML=`<tr><th></th>${NOJR?'':'<th>Junior</th>'}<th>Senior</th><th>Owner</th></tr>`+DLEVEL.map(([n,s,a,b,c])=>`<tr><td>${n}${s?`<small>${tx(s)}</small>`:''}</td>${NOJR?'':`<td>${a}</td>`}<td>${b}</td><td>${c}</td></tr>`).join('');
  $('#omakase').innerHTML=[['owner','Owner'],['senior','Senior Team'],['junior','Junior Team']].filter(([k])=>!(NOJR&&k==='junior')).map(([k,l])=>`<h3 style="margin-top:18px">${l}</h3>`+OMA[k].map(([n,p])=>`<div class="row"><span class="n">${n}</span><span class="p">${p}</span></div>`).join('')).join('');
@@ -2285,7 +2285,7 @@ function drawPriceCompare(){
   const names=[]; PROWS.filter(r=>r.section===db&&gcols.some(([p])=>p===r.person)&&okp(r)).sort((a,b)=>a.sort-b.sort).forEach(r=>{ const n=norm(r.item); if(!names.includes(n)) names.push(n); });
   if(!names.length) return ''; const cols2=gcols;
   return `<h3 style="margin:${db==='Base'?0:24}px 0 6px">${lab}</h3><table class="ptable"><tr><th></th>${cols2.map(([,l])=>`<th>${l}</th>`).join('')}</tr>`+names.map(n=>{ const m=n.match(/^(.*?)\s*\((.*)\)$/);
-    return `<tr><td>${esc(m?m[1]:n)}${m?`<small>${esc(m[2])}</small>`:''}${/★FAV/.test((PROWS.find(r=>norm(r.item)===n)||{}).item||'')?' <span class="fav">FAV</span>':''}</td>${cols2.map(([p])=>{ const r=PROWS.find(x=>x.person===p&&x.section===db&&norm(x.item)===n); return `<td>${r?clean(r.price):'—'}</td>`; }).join('')}</tr>`; }).join('')+`</table>`; }).join('')
+    return `<tr><td>${esc(m?m[1]:n)}${m?`<small>${esc(m[2])}</small>`:''}${/★FAV/.test((PROWS.find(r=>norm(r.item)===n)||{}).item||'')?' <span class="fav">REC</span>':''}</td>${cols2.map(([p])=>{ const r=PROWS.find(x=>x.person===p&&x.section===db&&norm(x.item)===n); return `<td>${r?clean(r.price):'—'}</td>`; }).join('')}</tr>`; }).join('')+`</table>`; }).join('')
   +`<p class="note" style="margin-top:12px">${L==='id'?'Owner = Gisel. Kolom tim untuk nail artist lain di studio.':'Owner = Gisel. The other columns are our team nail artists.'}</p>`;
 }
 const _render0=render; render=function(){ _render0(); drawTiles(); drawPriceCompare(); const nb=$('#noAcctBtn'); if(nb) nb.textContent=L==='id'?'Belum punya akun? Minta lewat DM Instagram':'No account? Ask on Instagram'; };
