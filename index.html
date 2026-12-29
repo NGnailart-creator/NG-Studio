@@ -522,6 +522,18 @@ body.logged main{padding-bottom:150px!important}
 .tdmeta{margin:16px 6px 0;display:flex;flex-direction:column;gap:8px}.tdmeta .trec{margin:0}.tdmeta .tby{margin:0}
 .tdbtns{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:16px}.tdbtns button{border-radius:999px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .tdno{width:56px;height:56px;border:1px solid var(--line);background:var(--white);color:var(--muted)}.tdyes{width:66px;height:66px;border:0;background:var(--ink);color:#fff}.tdbtns svg{width:24px;height:24px}
+.rtbox{margin:16px 0 0;background:var(--cream);border-radius:18px;padding:18px 16px;text-align:center}
+.rtbox b{display:block;font-weight:500}.rtbox .rth{font:400 22px/1.2 'Abhaya Libre',Georgia,serif}
+.rtstars{display:flex;justify-content:center;gap:4px;margin:8px 0 6px}
+.rtstars button{background:none;border:0;padding:5px;cursor:pointer;line-height:0;transition:transform .15s}.rtstars button:active{transform:scale(1.25)}
+.rtstars svg{width:36px;height:36px;fill:#fff;stroke:#d9cabd;stroke-width:1.2;stroke-linejoin:round;transition:fill .2s,stroke .2s}
+.rtstars .on svg,.rtshow svg{fill:var(--rc);stroke:var(--rc)}
+.rtshow span{line-height:0;opacity:0;animation:rtpop .45s cubic-bezier(.3,1.5,.5,1) forwards}@keyframes rtpop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+.rtp{display:flex;align-items:center;justify-content:center;gap:5px;font-size:11px;color:var(--muted)}.rtp svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6}
+.rtq{font-size:12px;margin:14px 0 8px}.rttags{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-bottom:12px}
+.rttags button{font:400 12px Montserrat,sans-serif;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:9px 14px;cursor:pointer}.rttags button.on{background:#f3d9da;border-color:#b0566a;color:#7d3446}
+.rtbox textarea{min-height:64px;background:#fff;font-size:16px}
+@media (prefers-reduced-motion:reduce){.rtshow span{animation:none;opacity:1}}
 .tdintro{border:1px solid var(--line);background:linear-gradient(168deg,var(--white) 0%,var(--cream) 62%,var(--soft) 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px}
 .tdintro:after{display:none}
 .tdintro .tik{font-size:12px;color:var(--muted)}
@@ -1845,6 +1857,7 @@ function acctPart(SUB,id,unread,visits){
    const o=SETOPT[x.id]||(SETOPT[x.id]={font:'mono',hide:false,theme:0});
    h+=`<div class="card"><div class="tag" style="text-align:center">${id?'Dari':'From'} ${esc(x.from||'')} · ${fmtDate(String(x.sent_at).slice(0,10))}</div>
    <div class="story" id="story-${x.id}" style="${themeVars(o.theme)}">${receiptHtml(x,o)}</div>
+   ${rateHtml(x,id)}
    ${(()=>{const pn=SETPANEL[x.id]||'';const B=(k,ic,t)=>`<button data-setpanel="${x.id}|${k}" class="${pn===k?'on':''}">${ic}<span>${t}</span></button>`;
     return `<div class="setctl">${B('photo','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3.5" y="5.5" width="17" height="14" rx="2.5"/><circle cx="12" cy="12.5" r="3.3"/><path d="M9 5.5l1.2-2h3.6l1.2 2"/></svg>',id?'Foto':'Photos')}${B('text','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 19l5.5-14h1L17 19M7.2 13.5h7.6"/></svg>',id?'Teks':'Text')}${B('price','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 12.5l8-8h7.5V12l-8 8z"/><circle cx="15.5" cy="8.5" r="1.3"/></svg>',id?'Harga':'Prices')}${B('colour','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17"/></svg>',id?'Warna':'Colour')}</div>`+(pn?`<div class="setpanel">${pn==='photo'?`<label class="field">${id?'Foto':'Photos'}</label><div class="ptrow" id="phctl-${x.id}">${phCtl(x,o)}</div>
    <p class="note" style="margin-top:4px">${id?'Bisa ganti atau tambah foto sendiri (maks. 3). Foto ini hanya dipakai di gambarmu, tidak dikirim ke studio.':'Add or change your photos (max 3). They stay on your phone.'}</p>`:pn==='text'?`<label class="field">${id?'Gaya teks':'Text style'}</label><div class="seg" style="margin-top:0">${[['mono','Typewriter'],['sans',id?'Font website':'Website font']].map(([k,n])=>`<button data-setfont="${x.id}" data-v="${k}" class="${o.font===k?'on':''}">${n}</button>`).join('')}</div>`:pn==='price'?`<label class="field">${id?'Harga':'Prices'}</label><div class="seg" style="margin-top:0"><button data-sethide="${x.id}" data-v="0" class="${o.hide?'':'on'}">${id?'Tampilkan':'Show'}</button><button data-sethide="${x.id}" data-v="1" class="${o.hide?'on':''}">${id?'Sembunyikan (XXX)':'Hide (XXX)'}</button></div>`:`<label class="field">${id?'Warna':'Colour'}</label><div class="swx">${RTHEMES.map((t,i)=>`<button data-settheme="${x.id}" data-v="${i}" class="${o.theme===i?'on':''}"><i style="background:linear-gradient(135deg,${t[2]} 50%,${t[1]} 50%);--p:${t[3]}"></i>${t[0]}</button>`).join('')}</div>`}</div>`:'');})()}
@@ -2663,6 +2676,45 @@ document.addEventListener('click',e=>{ const c=e.target.closest('[data-fbpick]')
  c.parentNode.querySelectorAll('[data-fbpick]').forEach(b=>b.classList.toggle('on',b===c));
  const r=$('#anonRow'); if(r){ r.style.display=v==='Owner'?'flex':'none'; if(v!=='Owner')$('#anon').checked=false; } });
 
+// ===== Star rating after a visit (Today's Set). Only the owner reads it. =====
+const RT_TAG={design:['Design','Desain'],neat:['Neatness','Kerapian'],comfort:['Comfort','Kenyamanan'],time:['Timing','Waktu'],service:['Service','Pelayanan']};
+const RT_WORD=[['Not good','Kurang'],['Could be better','Bisa lebih baik'],['Okay','Cukup'],['Good','Bagus'],['Love it','Suka banget']];
+const RT_COL=['#b9a79b','#cfa58f','#dba3a0','#cc7f8c','#b0566a'];
+const RSTAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 6 6.5.8-4.8 4.5 1.3 6.5L12 17.4l-5.8 3.2 1.3-6.5L2.7 9.6l6.5-.8z"/></svg>';
+let RT={};
+function rateState(x){ return RT[x.rate.t]||(RT[x.rate.t]={stars:x.rate.stars||0,tags:new Set(x.rate.tags||[]),note:x.rate.note||'',open:!x.rate.stars}); }
+function rateHtml(x,id){
+ if(!x.rate||SETS.find(y=>y.rate&&y.rate.t===x.rate.t)!==x) return '';
+ const r=rateState(x), k=id?1:0, stars=`<div class="rtstars" style="--rc:${RT_COL[Math.max(0,r.stars-1)]}">${[1,2,3,4,5].map(n=>`<button data-rtstar="${n}" class="${n<=r.stars?'on':''}" ${r.open?'':'disabled'} aria-label="${n}/5">${RSTAR}</button>`).join('')}</div>`;
+ if(!r.open) return `<div class="rtbox" data-rt="${x.id}">${stars}<b>${id?'Terkirim ke Gisel':'Sent to Gisel'}</b><button class="link" data-rtedit style="margin-top:2px">${id?'Ubah':'Edit'}</button></div>`;
+ return `<div class="rtbox" data-rt="${x.id}"><b class="rth">${r.stars?RT_WORD[r.stars-1][k]:(id?'Nilai kunjunganmu':'Rate your visit')}</b>${stars}<small class="rtp"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>${id?'Hanya Gisel yang lihat':'Only Gisel sees this'}</small>
+  ${r.stars?`<div class="rtq">${r.stars>=4?(id?'Apa yang kamu suka?':'What did you like?'):(id?'Apa yang perlu diperbaiki?':'What could be better?')}</div><div class="rttags">${Object.entries(RT_TAG).map(([t,l])=>`<button data-rttag="${t}" class="${r.tags.has(t)?'on':''}">${l[k]}</button>`).join('')}</div>
+  <textarea data-rtnote maxlength="1000" placeholder="${id?'Komentar (opsional)':'Comment (optional)'}">${esc(r.note)}</textarea><button class="btn" data-rtsend style="width:100%;margin-top:10px;padding:13px">${id?'Kirim':'Send'}</button>`:''}</div>`;
+}
+document.addEventListener('input',e=>{ const n=e.target.closest('[data-rtnote]'); if(!n)return; const b=n.closest('[data-rt]'), x=SETS.find(y=>String(y.id)===b.dataset.rt); if(x) rateState(x).note=n.value; });
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-rt]'); if(!b)return; const x=SETS.find(y=>String(y.id)===b.dataset.rt); if(!x)return; const r=rateState(x), id=L==='id', draw=()=>{ const el=document.querySelector(`[data-rt="${b.dataset.rt}"]`); if(el) el.outerHTML=rateHtml(x,id); };
+ const s=e.target.closest('[data-rtstar]'); if(s&&r.open){ const up=(+s.dataset.rtstar>=4)!==(r.stars>=4); if(r.stars&&up) r.tags.clear(); r.stars=+s.dataset.rtstar; draw(); return; }
+ const t=e.target.closest('[data-rttag]'); if(t){ const k=t.dataset.rttag; r.tags.has(k)?r.tags.delete(k):r.tags.add(k); t.classList.toggle('on'); return; }
+ if(e.target.closest('[data-rtedit]')){ r.open=true; draw(); return; }
+ const g=e.target.closest('[data-rtsend]'); if(g){ g.disabled=true; const q=await sb.rpc('ngd_client_rate',{p_set:x.id,p_stars:r.stars,p_tags:[...r.tags],p_note:r.note}); if(q.error){ g.disabled=false; toast(id?'Belum terkirim. Coba lagi.':'Not sent. Please try again.'); return; }
+  Object.assign(x.rate,{stars:r.stars,tags:[...r.tags],note:r.note}); r.open=false; draw(); toast(id?'Terima kasih!':'Thank you!'); }
+});
+// one-time announcement when a client opens the site
+function maybeRateNews(tries){
+ if(!ME||!LOGGED||ME.must_set_pin||Date.now()>new Date('2027-03-01T00:00:00+07:00'))return; const k='ngRateNews-'+ME.id; try{ if(localStorage.getItem(k))return; }catch(_){ return; }
+ if(document.querySelector('.qpop,#acctSheet,#stv,.stv-sheet')){ if((tries||0)<20) setTimeout(()=>maybeRateNews((tries||0)+1),3000); return; }
+ try{ localStorage.setItem(k,'1'); }catch(_){}
+ const id=L==='id', has=SETS.some(x=>x.rate&&!x.rate.stars), ov=document.createElement('div'); ov.className='qpop';
+ ov.innerHTML=`<div class="qbox"><div class="rtstars rtshow" style="--rc:#b0566a">${[0,1,2,3,4].map(i=>`<span style="animation-delay:${.15+i*.12}s">${RSTAR}</span>`).join('')}</div>
+  <h3 style="margin-top:12px">${id?'Beri nilai kunjunganmu':'Rate your visits'}</h3><p style="margin:8px 0 0;font-size:13px;line-height:1.6">${id?'Bintang dan komentar, setiap selesai treatment. Hanya Gisel, owner kami, yang bisa lihat. Masukanmu membantu kami jadi lebih baik.':'Stars and a comment after every treatment. Only Gisel, our owner, can see them. Your feedback helps us improve.'}</p>
+  <button class="btn" data-rtnews style="width:100%;margin-top:16px;padding:13px">${has?(id?'Nilai sekarang':'Rate my last visit'):'OK'}</button>${has?`<button class="link" data-qpx style="margin-top:8px">${id?'Nanti':'Later'}</button>`:''}</div>`;
+ document.body.appendChild(ov); requestAnimationFrame(()=>ov.classList.add('on'));
+ const close=()=>{ ov.classList.remove('on'); setTimeout(()=>ov.remove(),250); };
+ ov.addEventListener('click',e=>{ if(e.target.closest('[data-rtnews]')){ close(); if(has){ SUB='sets'; if(VIEW!=='account') show('account'); else renderAcct(); setTimeout(()=>{ const el=document.querySelector('.rtbox'); if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); },500); } return; } if(e.target.closest('[data-qpx]')||e.target===ov) close(); });
+}
+{ const _la=loadAccount; loadAccount=async function(q){ const r=await _la(q); if(r&&ME) setTimeout(maybeRateNews,2600); return r; }; }
+
 // ---------- Help page: a short guide to everything clients can do ----------
 const HELP=[
  ['acct',{en:'Your account',id:'Akunmu'},{en:'Log in & PIN',id:'Masuk & PIN'},
@@ -2675,8 +2727,8 @@ const HELP=[
   {en:['Pick artist, treatment and time. The price shows right away.','Tap Next = the time is yours for 10 minutes. Pay the DP in that time.','Only times that fit show up. ✦ = best fit.','Online booking closes 17:00 the day before.','Cancel/reschedule = DP forfeited.','Wedding? DM us to save your date early.'],
    id:['Pilih artist, treatment dan jam. Harga langsung muncul.','Tekan Lanjut = jam ditahan 10 menit. Bayar DP dalam waktu itu.','Hanya jam yang cukup yang muncul. ✦ = paling pas.','Booking online tutup jam 17.00 H-1.','Cancel/reschedule = DP hangus.','Menikah? DM kami untuk simpan tanggal lebih awal.']}],
  ['sets',{en:"Today's Set",id:"Today's Set"},{en:'Photos of your nails',id:'Foto kukumu'},
-  {en:['Your nail photos arrive after each visit.','They stay 7 days. Save them!'],
-   id:['Foto kukumu dikirim setelah treatment.','Hanya 7 hari. Simpan ya!']}],
+  {en:['Your nail photos arrive after each visit.','They stay 7 days. Save them!','Rate your visit. Only Gisel sees it.'],
+   id:['Foto kukumu dikirim setelah treatment.','Hanya 7 hari. Simpan ya!','Beri nilai kunjunganmu. Hanya Gisel yang lihat.']}],
  ['trends',{en:'Trends',id:'Trends'},{en:'Find your next look',id:'Cari look berikutnya'},
   {en:['Swipe right = save. Left = skip.','“I want this look” sends it to your nail artist.'],
    id:['Geser kanan = simpan. Kiri = lewati.','“I want this look” = kirim ke nail artist-mu.']}],
