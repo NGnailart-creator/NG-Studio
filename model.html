@@ -116,9 +116,6 @@ footer{text-align:center;color:var(--muted);font-size:10.5px;letter-spacing:.2em
 <section class="card">
   <h2><span class="n">3</span><span data-t="h_treat"></span></h2>
   <div class="opts" id="treats"></div>
-  <label class="f" for="color" data-t="l_color"></label>
-  <div class="hint" data-t="h_color"></div>
-  <input type="text" id="color" maxlength="120">
 </section>
 
 <section class="card">
@@ -178,7 +175,7 @@ en:{
  terms:[
   '<b>Completely free</b>. There\'s no charge for the treatment.',
   'Your treatment is done by <b>Fida</b>, our junior nail artist in training. As it\'s a training session, it takes <b>about 4–5 hours</b>, so please keep your schedule free.',
-  '<b>Plain, one colour</b> of your choice (no nail art design).',
+  '<b>Colour and design are chosen by the nail artist</b>, because this is for her portfolio. You can\'t choose them yourself.',
   '<b>No cancellation</b> once your slot is confirmed. Please only sign up if you\'re sure you can come.',
   'Come with <b>clean, bare nails</b>: no gel, polish or extensions (removal isn\'t included). For pedicure and callus treatment, your toenails must be bare too, with no wounds or fungal infection.',
   '<b>15 minutes late at most.</b> Later than that = your session is cancelled and you can\'t sign up again.',
@@ -191,7 +188,7 @@ en:{
   'Signing up is <b>not a booking yet</b>. We\'ll check your details and contact you via WhatsApp, Instagram or Threads to confirm.'
  ],
  h_you:'About you', l_name:'Full name', l_wa:'WhatsApp number', l_ig:'Instagram username', l_th:'Threads username',
- h_treat:'Treatment', l_color:'Preferred colour', h_color:'One plain colour, e.g. nude pink, milky white, red. Final shade from our collection.',
+ h_treat:'Treatment',
  treats:{overlay:['Overlay gel','Hands'],extension:['Extension','Hands'],pedicure:['Pedicure','Feet'],callus:['Callus treatment','Feet']},
  h_date:'Date & time', sb_btn:'None of these dates work for me?<small>Join the standby list and we\'ll contact you when a slot fits.</small>', sb_back:'Back to choosing a date', sb_title:'Standby list', sb_hint:'Tick every slot you\'re usually free for. We\'ll contact you when one opens up.', sb_noteL:'Anything else about your schedule? (optional)', sb_ph:'e.g. free from 5 January, not on the last week of the month', e_avail:'Please tick at least one slot you\'re usually free for.', sb_done:'You\'re on the standby list. We\'ll contact you via WhatsApp, Instagram or Threads when a slot that fits you opens up.', s_av:'Usually free', h_dateHint:'One model per day. Mon, Wed & Thu: 08.00 or 10.00 · Tue: 11.00. Applying doesn\'t lock a date: it closes only once we confirm a model, so you can still apply for a date others chose.',
  h_photo:'Photo of your nails', h_photoHint:'1–3 clear photos of the nails to be done (hands or feet), in good light.', add:'Add photo', l_note:'Anything we should know? (optional)',
@@ -211,7 +208,7 @@ id:{
  terms:[
   '<b>Sepenuhnya gratis</b>. Tidak ada biaya untuk treatment-nya.',
   'Dikerjakan oleh <b>Fida</b>, junior nail artist kami yang sedang training. Karena ini sesi training, pengerjaannya <b>sekitar 4–5 jam</b>, jadi pastikan jadwalmu kosong.',
-  '<b>Polos, satu warna</b> pilihanmu (tanpa desain nail art).',
+  '<b>Warna dan desain ditentukan nail artist</b>, karena ini untuk portfolio. Kamu tidak bisa pilih sendiri.',
   '<b>Tidak boleh cancel</b> setelah jadwal dikonfirmasi. Daftar hanya jika kamu yakin bisa datang.',
   'Datang dengan <b>kuku bersih tanpa gel</b>, kuteks, atau extension (tidak termasuk removal). Untuk pedicure dan callus treatment, kuku kaki juga harus bersih, tanpa luka atau jamur.',
   '<b>Maksimal telat 15 menit.</b> Lebih dari itu = sesi batal dan kamu tidak bisa daftar lagi.',
@@ -224,7 +221,7 @@ id:{
   'Mendaftar <b>belum berarti booking</b>. Kami akan cek datamu lalu menghubungi lewat WhatsApp, Instagram, atau Threads untuk konfirmasi.'
  ],
  h_you:'Data diri', l_name:'Nama lengkap', l_wa:'Nomor WhatsApp', l_ig:'Username Instagram', l_th:'Username Threads',
- h_treat:'Treatment', l_color:'Warna pilihan', h_color:'Satu warna polos, misalnya nude pink, milky white, merah. Shade akhir dari koleksi kami.',
+ h_treat:'Treatment',
  treats:{overlay:['Overlay gel','Tangan'],extension:['Extension','Tangan'],pedicure:['Pedicure','Kaki'],callus:['Callus treatment','Kaki']},
  h_date:'Tanggal & jam', sb_btn:'Tidak ada tanggal yang cocok?<small>Masuk daftar tunggu, nanti kami hubungi kalau ada slot yang pas.</small>', sb_back:'Kembali pilih tanggal', sb_title:'Daftar tunggu', sb_hint:'Centang semua slot yang biasanya kamu selalu bisa. Kami akan menghubungimu kalau ada yang kosong.', sb_noteL:'Ada keterangan lain soal jadwalmu? (opsional)', sb_ph:'misalnya bisa mulai 5 Januari, tidak bisa minggu terakhir tiap bulan', e_avail:'Centang minimal satu slot yang biasanya kamu bisa.', sb_done:'Kamu sudah masuk daftar tunggu. Kami akan menghubungimu lewat WhatsApp, Instagram, atau Threads kalau ada slot yang cocok.', s_av:'Biasanya bisa', h_dateHint:'Satu model per hari. Senin, Rabu & Kamis: 08.00 atau 10.00 · Selasa: 11.00. Mendaftar tidak langsung mengunci tanggal: tanggal baru tertutup setelah kami konfirmasi modelnya, jadi kamu tetap bisa daftar di tanggal yang sudah dipilih orang lain.',
  h_photo:'Foto kukumu', h_photoHint:'1–3 foto jelas kuku yang akan dikerjakan (tangan atau kaki), dengan cahaya yang cukup.', add:'Tambah foto', l_note:'Ada yang perlu kami tahu? (opsional)',
@@ -331,7 +328,7 @@ $('f').addEventListener('submit', async e=>{
       if(error) throw error; paths.push(path);
     }
     btn.textContent=t('sending');
-    const { error } = await sb.rpc('ngd_model_submit', { p:{ name, whatsapp:wa, instagram:ig, threads:th, treatment:st.treat, color:$('color').value, kind:st.standby?'standby':'slot', availability:st.standby?st.avail:null, date:st.standby?null:st.day, time:st.standby?null:st.time, photos:paths, token:tok, note:[$('note').value.trim(), st.standby&&$('avNote').value.trim()?('Jadwal: '+$('avNote').value.trim()):''].filter(Boolean).join('\n'), lang:L, follow:true, agree:true, hp:$('hp').value } });
+    const { error } = await sb.rpc('ngd_model_submit', { p:{ name, whatsapp:wa, instagram:ig, threads:th, treatment:st.treat, color:null, kind:st.standby?'standby':'slot', availability:st.standby?st.avail:null, date:st.standby?null:st.day, time:st.standby?null:st.time, photos:paths, token:tok, note:[$('note').value.trim(), st.standby&&$('avNote').value.trim()?('Jadwal: '+$('avNote').value.trim()):''].filter(Boolean).join('\n'), lang:L, follow:true, agree:true, hp:$('hp').value } });
     if(error) throw error;
     const S=t('s'); let rows;
     if(st.standby){ rows=[[S.name,name],[S.treat,t('treats')[st.treat][0]],[t('s_av'),AV.filter(a=>st.avail.includes(a[0])).map(a=>t('wd')[a[1]]+' '+a[2]).join(', ')]]; $('doneView').querySelector('[data-t="d_lead"]').textContent=t('sb_done'); }
