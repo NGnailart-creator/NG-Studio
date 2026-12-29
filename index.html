@@ -522,6 +522,13 @@ body.logged main{padding-bottom:150px!important}
 .tdmeta{margin:16px 6px 0;display:flex;flex-direction:column;gap:8px}.tdmeta .trec{margin:0}.tdmeta .tby{margin:0}
 .tdbtns{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:16px}.tdbtns button{border-radius:999px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .tdno{width:56px;height:56px;border:1px solid var(--line);background:var(--white);color:var(--muted)}.tdyes{width:66px;height:66px;border:0;background:var(--ink);color:#fff}.tdbtns svg{width:24px;height:24px}
+.tdintro{border:1px solid var(--line);background:linear-gradient(168deg,var(--white) 0%,var(--cream) 62%,var(--soft) 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px}
+.tdintro:after{display:none}
+.tdintro .tik{font-size:12px;color:var(--muted)}
+.tdintro .tit{font:400 clamp(46px,15vw,64px)/1.05 'Abhaya Libre',Georgia,serif;margin:2px 0 16px}
+.tdintro .tis{font-size:13px;line-height:1.7;max-width:230px;white-space:pre-line}
+.tdintro .btn{margin-top:28px;padding:12px 24px}
+.tdintro .tdst{display:none}
 .tdend{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:26px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
 .tdend small{font-size:9px;letter-spacing:.3em;color:var(--muted)}.tdend b{font:400 24px 'Abhaya Libre',Georgia,serif}.tdend p{margin:0;font-size:12px;color:var(--muted);line-height:1.6}
 .tdthumbs{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.tdthumbs img{width:62px;height:78px;object-fit:cover;border-radius:10px}
@@ -2501,6 +2508,7 @@ function trendPostHtml(t,id){
 }
 function trendFeedHtml(id){
  if(TRENDS===null){ loadTrendFeed(); return ''; }
+ if(!TRENDS.length&&trIntroLive()) return `<div class="tdwrap" style="margin-top:28px">${trIntroHtml(id,true)}</div>`;
  if(!TRENDS.length) return `<div class="tsoon"><span class="tsb1"></span><span class="tsb2"></span><div class="tsc"><span class="tsbadge">${id?'SEGERA':'SOON'}</span><b>${id?'Trend bulan ini':'Trend picks'}</b><small>${id?'Setiap bulan, look yang paling banyak dicari. Simpan favoritmu ♡':'Every month, the looks everyone asks for. Save your favourites ♡'}</small></div></div>`;
  const nS=TRENDS.filter(t=>t.saved).length, list=TF_SAVED?TRENDS.filter(t=>t.saved):TRENDS;
  return `<div class="tfhead"><h3>${id?'Trend picks':'Trend picks'}</h3><div class="tfseg"><button class="${TF_SAVED?'':'on'}" data-tfseg="all">${id?'Swipe':'Swipe'}</button><button class="${TF_SAVED?'on':''}" data-tfseg="saved">${id?'Favorit':'Saved'} ♡ ${nS||''}</button></div></div>
@@ -2563,8 +2571,16 @@ function bkEarlyLine(id){
 function bkHoldBanner(id){ if(!BK.holdId||!BK.holdUntil||!BK.time) return '';
  if(BK.step===3&&(BK.holdTime!==BK.time||BK.holdDate!==BK.date)) return `<div class="info" style="margin:12px 0;text-align:center;border-color:#b0566a"><small>${id?`Tekan <b>Lanjut</b> untuk ganti ke jam ${BK.time}. Sisa waktumu tidak diulang dari awal.`:`Tap <b>Next</b> to switch to ${BK.time}. Your time left does not restart.`}</small></div>`;
  return `<div class="info" style="margin:12px 0;text-align:center;border-color:#b0566a"><small>${id?`Jam ${BK.time} ditahan untukmu. Selesaikan booking dan upload DP sebelum waktunya habis.`:`${BK.time} is held for you. Finish booking and upload the DP before time runs out.`}</small><div style="font-size:24px;font-weight:500;letter-spacing:.04em;margin-top:2px"><span data-until="${BK.holdUntil}" data-big="1">10:00</span></div></div>`; }
+// Month cover: first card of the swipe deck. Change this once a month; after `until` it hides itself.
+const TR_INTRO={key:'2027-01',until:'2027-01-31',kicker:{en:'Inspo for',id:'Inspo untuk'},month:{en:'January',id:'Januari'},line:{en:'Fresh beginnings.\nClean nudes and a little glitter.',id:'Awal yang baru.\nNude yang clean dan sedikit glitter.'}};
+function trIntroLive(){ return Date.now()<new Date(TR_INTRO.until+'T23:59:59+07:00').getTime(); }
+function trIntroSeen(){ try{ return localStorage.getItem('ngTrIntro')===TR_INTRO.key; }catch(_){ return !!window._trIntroSeen; } }
+function trIntroMark(on){ window._trIntroSeen=on; try{ on?localStorage.setItem('ngTrIntro',TR_INTRO.key):localStorage.removeItem('ngTrIntro'); }catch(_){} }
+function trIntroHtml(id,soon){ const k=id?'id':'en';
+ return `<div class="tdstack"><span class="tsb1"></span><span class="tsb2"></span><div class="tdcard tdintro" ${soon?'style="cursor:default"':'id="tdCard" data-tdintro="1"'}><span class="tik">${TR_INTRO.kicker[k]}</span><b class="tit">${TR_INTRO.month[k]}</b><span class="tis">${TR_INTRO.line[k]}</span>${soon?`<span class="tsbadge" style="margin-top:28px;transform:none">${id?'SEGERA':'SOON'}</span>`:`<button class="btn" data-tdstart>${id?'Mulai swipe':'Start swiping'}</button><span class="tdst like"></span><span class="tdst nope"></span>`}</div></div>`; }
 function deckInner(id){
  const sw=tdSwiped(), all=TRENDS||[], left=all.filter(t=>!sw.has(t.id));
+ if(left.length&&trIntroLive()&&!trIntroSeen()) return trIntroHtml(id,false);
  if(!left.length){ const sv=all.filter(t=>t.saved);
   return `<div class="tdend"><small>${id?'GAYA KUKUMU':'YOUR NAIL STYLE'}</small>
    ${sv.length?`<div class="tdthumbs">${sv.slice(0,6).map(t=>`<img src="${esc(trUrl(t.photo))}" alt="">`).join('')}</div><b>${id?`${sv.length} look tersimpan`:`${sv.length} saved look${sv.length>1?'s':''}`}</b><p>${id?'Kirim "Aku mau look ini" ke nail artist, atau langsung booking.':'Send "I want this look" to your nail artist, or book right away.'}</p>
@@ -2586,12 +2602,12 @@ function deckInner(id){
 }
 function tdRedraw(){ const w=document.querySelector('.tdwrap'); if(w) w.innerHTML=deckInner(L==='id'); }
 function tdGo(dir){
- const c=document.getElementById('tdCard'); if(!c||c.dataset.busy)return; c.dataset.busy='1'; const tid=c.dataset.tdid;
- try{ localStorage.setItem('ngTrHint','1'); }catch(_){}
- if(dir>0){ trendSave(tid,true,true); }
+ const c=document.getElementById('tdCard'); if(!c||c.dataset.busy)return; c.dataset.busy='1'; const tid=c.dataset.tdid, intro=!!c.dataset.tdintro;
+ if(!intro){ try{ localStorage.setItem('ngTrHint','1'); }catch(_){} }
+ if(dir>0&&!intro){ trendSave(tid,true,true); }
  c.style.transition='transform .32s ease, opacity .32s'; c.style.transform=`translateX(${dir*130}%) rotate(${dir*14}deg)`; c.style.opacity='.4';
  const st=c.querySelector(dir>0?'.tdst.like':'.tdst.nope'); if(st) st.style.opacity=1;
- setTimeout(()=>{ tdMark(tid); tdRedraw(); }, dir>0?420:300);
+ setTimeout(()=>{ intro?trIntroMark(true):tdMark(tid); tdRedraw(); }, dir>0?420:300);
 }
 { let D=null;
  document.addEventListener('pointerdown',e=>{ const c=e.target.closest('#tdCard'); if(!c||e.target.closest('button'))return; D={c,x:e.clientX,y:e.clientY,dx:0,on:false}; });
@@ -2605,10 +2621,11 @@ function tdGo(dir){
  document.addEventListener('pointerup',end); document.addEventListener('pointercancel',end);
  let lt={id:null,t:0};
  document.addEventListener('click',e=>{
+  if(e.target.closest('[data-tdstart]')){ tdGo(-1); return; }
   if(e.target.closest('[data-tdskip]')){ tdGo(-1); return; }
   const lk=e.target.closest('[data-tdlike]'); if(lk){ const c=document.getElementById('tdCard'); if(c){ const t=(TRENDS||[]).find(x=>x.id===c.dataset.tdid); if(t&&t.saved&&lk.closest('.tdside')){ trendSave(t.id,false,false); lk.classList.remove('on'); return; } tdGo(1); } return; }
   if(e.target.closest('[data-tdbook]')){ SUB='book'; renderAcct(); window.scrollTo(0,0); return; }
-  if(e.target.closest('[data-tdagain]')){ try{ localStorage.removeItem('ngTrSwiped'); }catch(_){} tdRedraw(); return; }
+  if(e.target.closest('[data-tdagain]')){ try{ localStorage.removeItem('ngTrSwiped'); }catch(_){} trIntroMark(false); tdRedraw(); return; }
   const c=e.target.closest('#tdCard'); if(c&&!e.target.closest('button')){ const now=Date.now(); if(lt.id===c.dataset.tdid&&now-lt.t<350){ lt={id:null,t:0}; tdGo(1); } else lt={id:c.dataset.tdid,t:now}; }
  });
 }
