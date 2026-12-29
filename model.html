@@ -200,7 +200,7 @@ en:{
  wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], mo:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], till:'until about', app:n=>n===1?'1 applicant':n+' applicants', taken:'Booked', totalL:'Applied so far', openL:'Dates open', note2:'Applying doesn\'t lock a date. A date closes only once we confirm a model.',
  pickDay:'Pick a date first.', noDays:'No dates are open right now. Please check back soon.', closedMsg:'Model sign-ups are closed for now. Thank you for your interest!',
  e:{name:'Please fill in your name.', wa:'Please fill in a valid WhatsApp number.', social:'Please fill in your Instagram and Threads usernames.', treat:'Please choose a treatment.', slot:'Please choose a date and time.', photo:'Please add at least 1 photo of your nails.', follow:'Please follow us on Instagram and Threads, then tick the box.', agree:'Please tick that you agree to the terms.',
-  TAKEN:'Sorry, that date was just taken. Please choose another date.', ALREADY:'This WhatsApp number already has a sign-up waiting. We\'ll contact you soon.', CLOSED:'Model sign-ups are closed for now.', FULL:'We\'ve received a lot of sign-ups. Please try again in a few days.', SLOT:'That date isn\'t available. Please choose another.', AVAIL:'Please tick at least one slot you\'re usually free for.', generic:'Something went wrong. Please try again.'},
+  BLOCKED:'We can\'t accept this sign-up. Questions? DM @natasyagishelle.nailart.', TAKEN:'Sorry, that date was just taken. Please choose another date.', ALREADY:'This WhatsApp number already has a sign-up waiting. We\'ll contact you soon.', CLOSED:'Model sign-ups are closed for now.', FULL:'We\'ve received a lot of sign-ups. Please try again in a few days.', SLOT:'That date isn\'t available. Please choose another.', AVAIL:'Please tick at least one slot you\'re usually free for.', generic:'Something went wrong. Please try again.'},
  d_eyebrow:'Thank you', d_title:'Sign-up received', d_lead:'We\'ll check your details and contact you via WhatsApp, Instagram or Threads. Your slot is confirmed only after we reach out.',
  s:{name:'Name',treat:'Treatment',date:'Date',time:'Time'}
 },
@@ -233,7 +233,7 @@ id:{
  wd:['Min','Sen','Sel','Rab','Kam','Jum','Sab'], mo:['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'], till:'sampai sekitar', app:n=>n+' pendaftar', taken:'Terisi', totalL:'Sudah mendaftar', openL:'Tanggal tersedia', note2:'Mendaftar tidak langsung mengunci tanggal. Tanggal baru tertutup setelah kami konfirmasi modelnya.',
  pickDay:'Pilih tanggal dulu.', noDays:'Belum ada tanggal yang dibuka. Cek lagi nanti ya.', closedMsg:'Pendaftaran model sedang ditutup. Terima kasih atas minatmu!',
  e:{name:'Isi nama kamu.', wa:'Isi nomor WhatsApp yang valid.', social:'Isi username Instagram dan Threads kamu.', treat:'Pilih treatment.', slot:'Pilih tanggal dan jam.', photo:'Tambahkan minimal 1 foto kukumu.', follow:'Follow kami di Instagram dan Threads, lalu centang kotaknya.', agree:'Centang bahwa kamu setuju dengan ketentuannya.',
-  TAKEN:'Maaf, tanggal itu baru saja terisi. Pilih tanggal lain ya.', ALREADY:'Nomor WhatsApp ini sudah punya pendaftaran yang menunggu. Kami akan segera menghubungimu.', CLOSED:'Pendaftaran model sedang ditutup.', FULL:'Pendaftaran sedang banyak. Coba lagi beberapa hari lagi ya.', SLOT:'Tanggal itu tidak tersedia. Pilih tanggal lain.', AVAIL:'Centang minimal satu slot yang biasanya kamu bisa.', generic:'Ada yang salah. Coba lagi ya.'},
+  BLOCKED:'Pendaftaran ini tidak bisa kami terima. Ada pertanyaan? DM @natasyagishelle.nailart.', TAKEN:'Maaf, tanggal itu baru saja terisi. Pilih tanggal lain ya.', ALREADY:'Nomor WhatsApp ini sudah punya pendaftaran yang menunggu. Kami akan segera menghubungimu.', CLOSED:'Pendaftaran model sedang ditutup.', FULL:'Pendaftaran sedang banyak. Coba lagi beberapa hari lagi ya.', SLOT:'Tanggal itu tidak tersedia. Pilih tanggal lain.', AVAIL:'Centang minimal satu slot yang biasanya kamu bisa.', generic:'Ada yang salah. Coba lagi ya.'},
  d_eyebrow:'Terima kasih', d_title:'Pendaftaran diterima', d_lead:'Kami akan cek datamu dan menghubungi lewat WhatsApp, Instagram, atau Threads. Jadwalmu baru terkonfirmasi setelah kami menghubungimu.',
  s:{name:'Nama',treat:'Treatment',date:'Tanggal',time:'Jam'}
 }};
@@ -340,7 +340,7 @@ $('f').addEventListener('submit', async e=>{
       .map(([a,b])=>`<div><span>${a}</span><span>${b.replace(/[<>&]/g,'')}</span></div>`).join('');
     $('formView').hidden=true; $('doneView').hidden=false; window.scrollTo(0,0);
   }catch(err){
-    const code=((err&&err.message)||'').match(/TAKEN|ALREADY|CLOSED|FULL|SLOT|AVAIL/); fail(code?E[code[0]]:E.generic);
+    const code=((err&&err.message)||'').match(/BLOCKED|TAKEN|ALREADY|CLOSED|FULL|SLOT|AVAIL/); fail(code?E[code[0]]:E.generic);
     if(code&&(code[0]==='TAKEN'||code[0]==='SLOT')){ st.day=null; st.time=null; await loadInfo(); }
   }finally{ btn.disabled=false; btn.textContent=t('submit'); }
 });
