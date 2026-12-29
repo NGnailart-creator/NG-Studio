@@ -15,7 +15,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <script>
 /* new version check: when a newer website is live, reload once so clients never get stuck on an old copy */
-(function(){ var B='20261229140001';
+(function(){ var B='20261229175000';
  function check(){ try{ fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
   var m=t.match(/var B='(\d{14})'/); if(!m||m[1]===B)return; var k='ngReloaded-'+m[1]; if(sessionStorage.getItem(k))return; sessionStorage.setItem(k,'1'); location.reload(); }).catch(function(){}); }catch(e){} }
  window.addEventListener('load',function(){ setTimeout(check,1500); });
@@ -1565,7 +1565,7 @@ function bookingCard(b,id){
   ${active||b.status==='confirmed'?`<button class="btn ghost" style="width:100%;margin-top:12px" data-bkcx="${b.id}">${id?'Cancel / Reschedule':'Cancel / Reschedule'}</button>`:''}</div>`;
 }
 const FEET_KEYS=['pedi','gel_f','ovl_f','callus'];
-const bkIsFeet=k=>FEET_KEYS.includes(k)||/_f$/.test(k);
+const bkIsFeet=k=>FEET_KEYS.includes(k)||/_f(_|$)/.test(k)||/^callus/.test(k);
 function bkPrev(){ // last visit for the person this booking is for
  const who=BK.who&&BK.who!=='me'?BK.who:null;
  const list=BOOKINGS.filter(b=>b.status==='confirmed'&&Array.isArray(b.keys)&&b.keys.length&&((b.for_person||null)===who));
@@ -1620,10 +1620,10 @@ function bookHtml(id){
     const cnt=f=>BK.svc.filter(k=>list.some(s=>s.key===k)&&bkIsFeet(k)===f).length;
     const vis=list.filter(s=>bkIsFeet(s.key)===(BK.part==='f'));
     return `<div class="bklbl">${title}</div>${hint?`<p class="note" style="margin:0 0 6px;font-size:11px">${hint}</p>`:''}<div class="bkseg"><button class="${BK.part==='h'?'on':''}" data-bkpart="h">${id?'Tangan':'Hands'}${cnt(false)?' · '+cnt(false):''}</button><button class="${BK.part==='f'?'on':''}" data-bkpart="f">${id?'Kaki':'Feet'}${cnt(true)?' · '+cnt(true):''}</button></div><div class="bkbase">`+
-     vis.map(s=>`<button class="bkchip${BK.svc.includes(s.key)?' on':''}" data-bkcheck data-key="${s.key}">${last.includes(s.key)?`<span class="bklast">${id?'Terakhir':'Last time'}</span>`:''}${esc(svcName(s,id))}<small>±${durTxt(s.min[tier],id)}${s.price&&s.price[tier]?' · '+rangeK(s.price[tier][0],s.price[tier][1]):''}</small></button>`).join('')+`</div>`; }
+     vis.map(s=>`<button class="bkchip${BK.svc.includes(s.key)?' on':''}" data-bkcheck data-key="${s.key}">${last.includes(s.key)?`<span class="bklast">${id?'Terakhir':'Last time'}</span>`:''}${esc(svcName(s,id))}<small>${[s.min[tier]?'±'+durTxt(s.min[tier],id):'',s.price&&s.price[tier]?rangeK(s.price[tier][0],s.price[tier][1]):''].filter(Boolean).join(' · ')}</small></button>`).join('')+`</div>`; }
    return `<div class="bklbl">${title}</div>${hint?`<p class="note" style="margin:0 0 6px;font-size:11px">${hint}</p>`:''}<div class="bkchips">`+
     (type==='radio'?`<button class="bkchip${!BK.svc.some(k=>list.some(s=>s.key===k))?' on':''}" data-bkradio="${g}" data-key="">${id?'Tidak':'None'}</button>`:'')+
-    list.map(s=>`<button class="bkchip${BK.svc.includes(s.key)?' on':''}" ${type==='radio'?`data-bkradio="${g}"`:'data-bkcheck'} data-key="${s.key}">${esc(svcName(s,id))}<small>±${durTxt(s.min[tier],id)}${s.price&&s.price[tier]?' · '+rangeK(s.price[tier][0],s.price[tier][1]):''}</small></button>${s.per_nail&&BK.svc.includes(s.key)?`<span class="bkchip" style="display:inline-flex;align-items:center;gap:12px;cursor:default">${id?'Jumlah kuku':'Nails'} <button class="bkchip" data-bknails="-1" style="margin:0;padding:2px 10px">−</button><b>${BK.nails||1}</b><button class="bkchip" data-bknails="1" style="margin:0;padding:2px 10px">+</button></span>`:''}`).join('')+`</div>`};
+    list.map(s=>`<button class="bkchip${BK.svc.includes(s.key)?' on':''}" ${type==='radio'?`data-bkradio="${g}"`:'data-bkcheck'} data-key="${s.key}">${esc(svcName(s,id))}<small>${[s.min[tier]?'±'+durTxt(s.min[tier],id):'',s.price&&s.price[tier]?rangeK(s.price[tier][0],s.price[tier][1]):''].filter(Boolean).join(' · ')}</small></button>${s.per_nail&&BK.svc.includes(s.key)?`<span class="bkchip" style="display:inline-flex;align-items:center;gap:12px;cursor:default">${id?'Jumlah kuku':'Nails'} <button class="bkchip" data-bknails="-1" style="margin:0;padding:2px 10px">−</button><b>${BK.nails||1}</b><button class="bkchip" data-bknails="1" style="margin:0;padding:2px 10px">+</button></span>`:''}`).join('')+`</div>`};
   const dur=bkDuration(), hasBase=BK.svc.some(k=>(S.services.find(s=>s.key===k)||{}).group==='base');
   const names=BK.svc.map(k=>S.services.find(s=>s.key===k)).filter(Boolean).map(s=>svcName(s,id));
   if(!BK.full) bkCheckFull();
