@@ -51,7 +51,7 @@ input:focus,textarea:focus{border-color:var(--ink)}
 .day.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}.day.on .w{color:#d8cfc6}
 .day .c{font-size:9.5px;color:var(--rose);font-weight:500;margin-top:2px;line-height:1.2}.day.on .c{color:#f3c9d2}
 .sbbtn{width:100%;margin-top:14px;background:none;border:1px dashed var(--ink);border-radius:14px;padding:12px;font:500 12px Montserrat,sans-serif;color:var(--ink);cursor:pointer;text-align:center;line-height:1.5}.sbbtn small{display:block;font-weight:300;color:var(--muted);font-size:11px}
-.avail{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.av{border:1px solid var(--line);border-radius:12px;padding:9px 4px;background:var(--cream);cursor:pointer;font:500 12px Montserrat,sans-serif;color:var(--ink);text-align:center}.av small{display:block;font-weight:300;font-size:10.5px;color:var(--muted)}.av.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}.av.on small{color:#d8cfc6}
+.avail{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.av{border:1px solid var(--line);border-radius:12px;padding:9px 4px;background:var(--cream);cursor:pointer;font:500 12px Montserrat,sans-serif;color:var(--ink);text-align:center}.av small{display:block;font-weight:300;font-size:10.5px;color:var(--muted)}.av.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}.av.on small{color:#d8cfc6}
 .stats{display:flex;gap:8px;margin:0 0 12px}.stats div{flex:1;background:var(--soft);border-radius:12px;padding:8px 10px;text-align:center}.stats b{display:block;font-family:'Abhaya Libre',serif;font-size:22px;font-weight:400;line-height:1.1}.stats span{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .day[disabled]{opacity:.35;cursor:not-allowed;text-decoration:line-through}
 .times{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
@@ -229,11 +229,12 @@ id:{
  d_eyebrow:'Terima kasih', d_title:'Pendaftaran diterima', d_lead:'Kami akan cek datamu dan menghubungi lewat WhatsApp, Instagram, atau Threads. Jadwalmu baru terkonfirmasi setelah kami menghubungimu.',
  s:{name:'Nama',treat:'Treatment',date:'Tanggal',time:'Jam'}
 }};
-const HOURS = {'08:00':'08.00 – ±13.00','10:00':'10.00 – ±15.00','11:00':'11.00 – ±16.00'};
+const endOf = s => { const [h,m]=s.split(':'); return String(+h+5).padStart(2,'0')+'.'+m; };
+const HOURS = new Proxy({}, { get:(_,s)=>s.replace(':','.')+' – ±'+endOf(s) });
 
 let L = 'en'; try{ const q=new URLSearchParams(location.search).get('lang'); if(q==='id'||q==='en') L=q; else { const s=localStorage.getItem('ng-model-lang'); if(s) L=s; } }catch(_){}
 const st = { treat:null, day:null, time:null, photos:[], info:null, standby:false, avail:[] };
-const AV=[['mon08',1,'08.00'],['mon10',1,'10.00'],['tue11',2,'11.00'],['wed08',3,'08.00'],['wed10',3,'10.00'],['thu08',4,'08.00'],['thu10',4,'10.00']];
+const AV=[1,2,3,4].flatMap(w=>[[['','mon','tue','wed','thu'][w]+'_am',w,'08.00 / 09.00'],[['','mon','tue','wed','thu'][w]+'_pm',w,'13.00 / 13.30']]);
 const $ = id => document.getElementById(id);
 const t = k => T[L][k];
 
@@ -249,7 +250,8 @@ document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{ L=b.dataset
 $('treats').addEventListener('click', e=>{ const b=e.target.closest('[data-tr]'); if(!b) return; st.treat=b.dataset.tr; paint(); });
 
 const iso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-function slotsFor(d){ const w=d.getDay(); return (w===1||w===3||w===4)?['08:00','10:00']:(w===2?['11:00']:[]); }
+// free times come from Fida's own schedule on the dashboard
+function slotsFor(d){ return ((st.info&&st.info.slots)||{})[iso(d)]||[]; }
 function renderSb(){
   const on=st.standby; $('sbBox').hidden=!on; $('days').hidden=on; $('times').hidden=on; $('stats').hidden=on;
   $('sbToggle').innerHTML = on ? t('sb_back') : t('sb_btn');
@@ -266,7 +268,7 @@ function renderDays(){
   const from=new Date(st.info.from+'T00:00:00'), until=new Date(st.info.until+'T00:00:00');
   const closed=new Set(st.info.closed), taken=new Set(st.info.taken), cnt=st.info.counts||{}; let html='', any=false, openN=0;
   for(let d=new Date(from); d<=until; d.setDate(d.getDate()+1)){
-    if(!slotsFor(d).length) continue; const k=iso(d); const off=closed.has(k)||taken.has(k); if(!off){ any=true; openN++; } const n=cnt[k]||0;
+    const k=iso(d); if(!((st.info.slots||{})[k])) continue; const off=closed.has(k)||taken.has(k); if(!off){ any=true; openN++; } const n=cnt[k]||0;
     html+=`<button type="button" class="day${st.day===k?' on':''}" data-day="${k}" ${off?'disabled':''}><div class="w">${t('wd')[d.getDay()]}</div><div class="d">${d.getDate()}</div><div class="m">${t('mo')[d.getMonth()]}</div>${taken.has(k)?`<div class="c">${t('taken')}</div>`:(!off&&n?`<div class="c">${t('app')(n)}</div>`:'')}</button>`;
   }
   box.innerHTML = any ? html : '<div class="closed">'+t('noDays')+'</div>';
@@ -337,7 +339,8 @@ $('f').addEventListener('submit', async e=>{
 
 async function loadInfo(){
   const { data, error } = await sb.rpc('ngd_model_info');
-  st.info = error ? {open:true, from:iso(new Date(Date.now()+864e5)), until:iso(new Date(Date.now()+864e5*42)), closed:[], taken:[]} : data;
+  st.info = error ? {open:true, from:iso(new Date(Date.now()+864e5)), until:iso(new Date(Date.now()+864e5*42)), closed:[], taken:[], slots:{}} : data;
+  if(st.day&&!slotsFor(new Date(st.day+'T00:00:00')).includes(st.time)){ st.time=null; if(!slotsFor(new Date(st.day+'T00:00:00')).length) st.day=null; }
   renderDays();
 }
 paint(); loadInfo(); setInterval(()=>{ if(!$('formView').hidden) loadInfo(); }, 60000);
