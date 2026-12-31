@@ -1156,6 +1156,11 @@ function show(v){
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
 
 // ---------- public data from the dashboard ----------
+// Price items with their own EN/ID wording (key = name in the dashboard price list)
+const ITEM_TX={'studio application':{en:['Studio Application','press-on nails application · 1.5 hrs, incl. manicure'],id:['Pasang di Studio','pemasangan press-on nails · 1,5 jam, termasuk manicure']},
+ 'tools upgrade':{en:['Tools Upgrade','for press-on nails'],id:['Upgrade Tools','untuk press-on nails']}};
+const itemTx=n=>{const t=ITEM_TX[String(n||'').replace(/\s*\(.*$/,'').trim().toLowerCase()];return t?t[L==='id'?'id':'en']:null;};
+const itemLabel=n=>{const t=itemTx(n);return t?t[0]+' (press-on nails)':String(n||'');};
 const LEVEL_SUB={'Chrome Simple':{id:'dot, garis lurus',en:'dots, straight lines'},'Chrome Medium':{id:'french, bunga abstrak',en:'french, abstract flower'},'Chrome Advance':{id:'desain detail',en:'detailed design'},'3D Simple':'dot','3D Medium':{id:'garis, bunga, mermaid',en:'line, flower, mermaid'},'3D Advance':{id:'3D detail',en:'detailed 3D'}};
 const LEVEL_ITEMS=['Foil / Stamp','Chrome Simple','Chrome Medium','Chrome Advance','3D Simple','3D Medium','3D Advance'];
 const ADD_LABEL={'Small accessories':{id:'Aksesori kecil',en:'Small accessories'},'Large accessories':{id:'Aksesori besar',en:'Large accessories'},'Special Japanese acc':{id:'Special acc Jepang',en:'Special Japanese acc'},'Special premium gems':'Special acc premium gems'};
@@ -1356,7 +1361,7 @@ function receiptHtml(x,o){
  const rc=x.receipt||{}, imgs=setImgs(x,o);
  const pr=v=>`<span class="pv" data-v="${kfmt(v)}">${o.hide?'XXX':kfmt(v)}</span>`;
  const D='============================', d='----------------------------';
- const items=ngRemoveFirst(rc.items).map(i=>`<div class="it"><span contenteditable>${esc(String(i.label||'').toUpperCase())}${i.qty>1?' × '+i.qty:''}</span><span>${pr(i.amount)}</span></div>`).join('');
+ const items=ngRemoveFirst(rc.items).map(i=>`<div class="it"><span contenteditable>${esc(itemLabel(i.label).toUpperCase())}${i.qty>1?' × '+i.qty:''}</span><span>${pr(i.amount)}</span></div>`).join('');
  const disc=rc.discount_amount?`<div class="it"><span contenteditable>${esc(String(rc.discount_label||'DISCOUNT').toUpperCase())}</span><span class="pv" data-v="-${kfmt(rc.discount_amount)}">${o.hide?'XXX':'-'+kfmt(rc.discount_amount)}</span></div>`:''
  const vdisc=rc.voucher_amount?`<div class="it"><span contenteditable>${esc(String(rc.voucher_label||'VOUCHER').toUpperCase())}</span><span class="pv" data-v="-${kfmt(rc.voucher_amount)}">${o.hide?'XXX':'-'+kfmt(rc.voucher_amount)}</span></div>`:'';
  return `<div class="rcp ${o.font}"><div class="pinsh"></div><div class="pinx"></div><div class="br">NG NAILART</div><div class="ds">${D}</div><div class="tt" contenteditable>TODAY'S SET</div><div class="ds">${D}</div>
@@ -1632,6 +1637,7 @@ function bookHtml(id){
    ${BK.full&&BK.full[BK.artist.id]?`<div style="margin-top:-8px">${bkFullHelp(id,BK.artist)}</div><div class="bkhelp" style="margin-top:20px"></div>`:''}
    ${bkPrevHtml(id,off)}${grp('base','check',id?'Treatment':'Treatment',BK.mix?(id?'Pilih 2 treatment yang mau dicampur. Waktunya ikut yang paling lama.':'Pick the 2 treatments to mix. Time follows the longer one.'):'')}
    ${off.some(s=>s.group==='base')?`<button class="link" style="margin:6px 0 0;font-size:11px" data-bkmix>${BK.mix?(id?'← Cukup satu treatment':'← Just one treatment'):(id?'+ Mix 2 treatment':'+ Mix 2 treatments')}</button>`:''}
+   ${BK.svc.includes('press_app')?`<p class="note" style="margin:8px 0 0;font-size:11px">${id?'Harga belum termasuk set press-on.':'Press-on set not included in the price.'}</p>`:''}
    ${grp('removal','radio',id?'Remove kuku lama':'Remove old nails',id?'Hanya bersama treatment di atas.':'Only together with a treatment above.')}
    ${grp('design','radio',id?'Desain':'Design',id?'Pilih yang paling mendekati, supaya waktunya cukup.':'Pick the closest, so we reserve enough time.')}
    ${grp('extra','check',id?'Tambahan':'Extra','')}
@@ -1946,7 +1952,7 @@ function acctPart(SUB,id,unread,visits){
  if(SUB==='book') h+=bookHtml(id);
  if(SUB==='history'){
   h+=HIST.length?`<div class="card">${HIST.map(a=>`<div class="appt"><div class="hd"><span>${fmtDate(a.date)}</span><span>${id?'Kunjungan':'Visit'} ${a.visit}</span></div><div class="tag" style="margin:4px 0 8px">${esc(a.artist||'')}${a.artist_role?' · '+esc(a.artist_role.replace(' artist','')):''}</div>
-  ${ngRemoveFirst(a.items).map(i=>`<div class="row"><span class="n">${esc(i.label)}${i.qty>1?' × '+i.qty:''}</span><span class="p">${rp(i.amount)}</span></div>`).join('')}
+  ${ngRemoveFirst(a.items).map(i=>`<div class="row"><span class="n">${esc(itemLabel(i.label))}${i.qty>1?' × '+i.qty:''}</span><span class="p">${rp(i.amount)}</span></div>`).join('')}
   ${a.discount_amount?`<div class="row disc"><span class="n">${esc(a.discount_label||(id?'Diskon':'Discount'))}</span><span class="p">−${rp(a.discount_amount)}</span></div>`:''}
   ${a.voucher_amount?`<div class="row disc"><span class="n">${esc(a.voucher_label||'Voucher')}</span><span class="p">−${rp(a.voucher_amount)}</span></div>`:''}
   ${a.coupon?`<div class="row disc"><span class="n">🏷 ${esc(a.coupon)}</span><span class="p"></span></div>`:''}
@@ -2284,7 +2290,7 @@ function drawPriceCompare(){
  el.innerHTML=groups.map(([db,lab])=>{ const gcols=cols.filter(([p])=>PROWS.some(r=>r.person===p&&r.section===db&&okp(r)));
   const names=[]; PROWS.filter(r=>r.section===db&&gcols.some(([p])=>p===r.person)&&okp(r)).sort((a,b)=>a.sort-b.sort).forEach(r=>{ const n=norm(r.item); if(!names.includes(n)) names.push(n); });
   if(!names.length) return ''; const cols2=gcols;
-  return `<h3 style="margin:${db==='Base'?0:24}px 0 6px">${lab}</h3><table class="ptable"><tr><th></th>${cols2.map(([,l])=>`<th>${l}</th>`).join('')}</tr>`+names.map(n=>{ const m=n.match(/^(.*?)\s*\((.*)\)$/);
+  return `<h3 style="margin:${db==='Base'?0:24}px 0 6px">${lab}</h3><table class="ptable"><tr><th></th>${cols2.map(([,l])=>`<th>${l}</th>`).join('')}</tr>`+names.map(n=>{ const tt=itemTx(n), m=tt?[n,tt[0],tt[1]]:n.match(/^(.*?)\s*\((.*)\)$/);
     return `<tr><td>${esc(m?m[1]:n)}${m?`<small>${esc(m[2])}</small>`:''}${/★FAV/.test((PROWS.find(r=>norm(r.item)===n)||{}).item||'')?' <span class="fav">REC</span>':''}</td>${cols2.map(([p])=>{ const r=PROWS.find(x=>x.person===p&&x.section===db&&norm(x.item)===n); return `<td>${r?clean(r.price):'—'}</td>`; }).join('')}</tr>`; }).join('')+`</table>`; }).join('')
   +`<p class="note" style="margin-top:12px">${L==='id'?'Owner = Gisel. Kolom tim untuk nail artist lain di studio.':'Owner = Gisel. The other columns are our team nail artists.'}</p>`;
 }
