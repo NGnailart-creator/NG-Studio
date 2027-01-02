@@ -580,7 +580,7 @@ function paintTrack(){
  } else if(o.status!=='cancelled') edit=`<p class="note" style="margin-top:12px">${t('locked')}</p>`;
  box.innerHTML=`<div class="card" style="text-align:center"><div class="eyebrow">${t('order_code')}</div><div class="code">${esc(o.code)}</div><span class="status">${t('st')[o.status]}</span></div>
   <div class="card"><div class="sum">${orderRows(o)}</div>${st.editing?'':edit}</div>${st.editing?edit:''}
-  ${o.status!=='cancelled'?`<div class="card"><h2>${t('chat')}</h2><div class="chat" id="chat">${(o.msgs||[]).map(m=>`<div class="msg${m.me?' me':''}"><small>${esc(m.me?'':m.who||'NG')}${new Date(m.at).toLocaleString(L==='id'?'id-ID':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small>${esc(m.body)}</div>`).join('')}</div>
+  ${o.status!=='cancelled'?`<div class="card"><h2>${t('chat')}</h2><div class="chat" id="chat">${(o.msgs||[]).map(m=>`<div class="msg${m.me?' me':''}"><small>${m.me?'':esc(m.who||'NG')+' · '}${new Date(m.at).toLocaleString(L==='id'?'id-ID':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small>${esc(m.body)}</div>`).join('')}</div>
    <textarea id="msgIn" placeholder="${t('chat_ph')}" style="min-height:56px"></textarea><button class="btn wide" data-send>${t('send')}</button></div>`:''}
   <div class="card"><h2>${t('history')}</h2><div class="hist">${(o.history||[]).slice().reverse().map(h=>`<div>${new Date(h.at).toLocaleString(L==='id'?'id-ID':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${esc(h.what)}</div>`).join('')}</div></div>`;
  const ch=$('chat'); if(ch) ch.scrollTop=ch.scrollHeight;
