@@ -233,7 +233,7 @@ en:{eyebrow:'NG Nailart',title:'Press-on nails',lead:'Made to your size, shape a
  stepnames:['Artist & offer','Shape & length','Sizes','Photos','Details & DP','Check'],
  s_artist:'Nail artist',promo:'PROMO',promo_until:'Trial promo until 13 Feb',s_offer:'What you get',s_design:'Design',s_tools:'Application kit',s_due:'Ready by',due_hint:'The day you want your nails in hand. Pick one with enough time for making and delivery.',
  omakase:'Omakase',omakase_s:'Send any mood pics · Fida designs it',custom:'Custom',custom_s:'Send the nail design you want',plain:'Plain',plain_s:'1 colour, no design',om_team_s:'Send your mood · the artist designs it',custom_dm:'Price by DM',custom_team_s:'Your design · we quote it in the chat',
- levels:{simple:'Simple',medium:'Medium',medium_high:'Medium high',advance:'Advance',basic:'Basic',high:'High',extra:'Extra'},
+ levels:{simple:'Simple',medium:'Medium',medium_plus:'Medium+',medium_high:'Medium high',advance:'Advance',basic:'Basic',high:'High',extra:'Extra'},
  base_incl:'Custom shape & size',base_kit:'Includes a basic application kit',
  tools_b:'Upgrade glue & tools',tools_s:'Stronger glue and proper tools to apply at home.',rec:'RECOMMENDED',
  tools_more:['Glue that lasts and can be used up to 20 times','Nail file, buffer, cuticle pusher and alcohol pad','Keeps your press-ons on longer'],
@@ -259,7 +259,7 @@ id:{eyebrow:'NG Nailart',title:'Press-on nails',lead:'Dibuat sesuai ukuran, bent
  stepnames:['Artist & pilihan','Bentuk & panjang','Ukuran','Foto','Data & DP','Cek'],
  s_artist:'Nail artist',promo:'PROMO',promo_until:'Promo trial sampai 13 Feb',s_offer:'Pilihan',s_design:'Desain',s_tools:'Kit pemasangan',s_due:'Siap tanggal',due_hint:'Tanggal kuku sudah di tanganmu. Pilih yang cukup waktu untuk pembuatan dan pengiriman.',
  omakase:'Omakase',omakase_s:'Kirim foto mood apa saja · Fida yang desain',custom:'Custom',custom_s:'Kirim desain kuku yang kamu mau',plain:'Polos',plain_s:'1 warna, tanpa desain',om_team_s:'Kirim mood kamu · artist yang desain',custom_dm:'Harga via DM',custom_team_s:'Desain kamu · harga dikabari lewat chat',
- levels:{simple:'Simple',medium:'Medium',medium_high:'Medium high',advance:'Advance',basic:'Basic',high:'High',extra:'Extra'},
+ levels:{simple:'Simple',medium:'Medium',medium_plus:'Medium+',medium_high:'Medium high',advance:'Advance',basic:'Basic',high:'High',extra:'Extra'},
  base_incl:'Custom bentuk & ukuran',base_kit:'Termasuk kit pemasangan dasar',
  tools_b:'Upgrade lem & alat',tools_s:'Lem lebih kuat dan alat yang proper untuk pasang sendiri di rumah.',rec:'DISARANKAN',
  tools_more:['Lem awet, bisa dipakai sampai 20 kali','Kikir, buffer, cuticle pusher dan alcohol pad','Press-on lebih tahan lama'],
@@ -284,7 +284,7 @@ const t=k=>T[L][k];
 
 // ---- pricing (same numbers as the server) ----
 const PRICE={junior:{omakase:125000,custom:175000,tools:20000,dp:50000},
- senior:{base:125000,tools:30000,dp:100000,levels:[['simple',150000],['medium',200000,'200–250K'],['medium_high',300000],['advance',350000]]},
+ senior:{base:125000,tools:30000,dp:100000,levels:[['simple',150000],['medium',200000],['medium_plus',250000],['medium_high',300000],['advance',350000]]},
  owner:{base:200000,tools:50000,dp:100000,levels:[['basic',200000],['medium',350000],['high',550000],['extra',700000]]}};
 const SHAPES=['round','square','almond','stiletto','coffin'], LENGTHS=['s','m','ml','l','plus'], PLUS_OK=['square','stiletto','coffin'];
 const FK=['1','2','3','4','5'];
