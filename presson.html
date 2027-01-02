@@ -556,8 +556,9 @@ async function findOrder(){
  if(!ig||!code) return $('terr').textContent=t('e').NOTFOUND;
  const {data,error}=await sb.rpc('ngd_presson_get',{p_code:code,p_ig:ig});
  if(error){ $('terr').textContent=/NOTFOUND/.test(error.message)?t('e').NOTFOUND:t('e').generic; st.found=null; }
- else { st.found=data; st.cred={code,ig}; st.editing=false; try{localStorage.setItem('ngd-presson-last',JSON.stringify({code:data.code,ig:data.instagram}))}catch(_){} }
+ else { st.found=data; st.cred={code,ig}; st.editing=false; try{localStorage.setItem('ngd-presson-last',JSON.stringify({code:data.code,ig:data.instagram}))}catch(_){} markSeen(data); }
  paintTrack();
+ if(st.found&&st.goChat){ st.goChat=false; setTimeout(()=>{ const c=$('msgIn'); if(c) c.scrollIntoView({behavior:'smooth',block:'center'}); },150); }
 }
 function paintTrack(){
  const o=st.found, box=$('orderBox'); $('findCard').hidden=!!o;
@@ -598,10 +599,23 @@ async function sendMsg(){
  const v=$('msgIn').value.trim(); if(!v) return;
  const {data,error}=await sb.rpc('ngd_presson_client_msg',{p_code:st.cred.code,p_ig:st.cred.ig,p_body:v});
  if(error) return alertLine(t('e').generic);
- st.found=data; paintTrack();
+ st.found=data; markSeen(data); paintTrack();
 }
 function alertLine(m){ const c=$('chat'); if(c) c.insertAdjacentHTML('beforeend',`<div class="err">${esc(m)}</div>`); }
 
+const studioCount=o=>(o&&o.msgs||[]).filter(m=>!m.me).length;
+function markSeen(o){ try{ localStorage.setItem('ngd-presson-seen-'+o.code,String(studioCount(o))); }catch(_){} }
+async function newMsgBanner(){
+ let last=null; try{ last=JSON.parse(localStorage.getItem('ngd-presson-last')||'null'); }catch(_){}
+ if(!last||st.tab==='track') return;
+ const {data}=await sb.rpc('ngd_presson_get',{p_code:last.code,p_ig:last.ig}); if(!data) return;
+ let seen=0; try{ seen=+localStorage.getItem('ngd-presson-seen-'+data.code)||0; }catch(_){}
+ const n=studioCount(data)-seen; if(n<=0) return;
+ const b=document.createElement('button'); b.type='button'; b.className='card'; b.style.cssText='display:block;width:100%;text-align:left;cursor:pointer;border-color:#141414;font:inherit;color:inherit';
+ b.innerHTML=`<b style="font-weight:600">💬 ${L==='id'?`${n} pesan baru dari studio`:`${n} new message${n>1?'s':''} from the studio`}</b><br><small style="color:var(--muted)">${esc(data.code)} · ${L==='id'?'Ketuk untuk buka chat':'Tap to open the chat'}</small>`;
+ b.onclick=()=>{ b.remove(); st.tab='track'; st.goChat=true; $('t_ig').value=last.ig; $('t_code').value=last.code; paint(); findOrder(); };
+ document.querySelector('.tabs').after(b);
+}
 async function loadInfo(){
  const {data,error}=await sb.rpc('ngd_presson_info');
  st.info=error?{today:iso(new Date()),artists:[]}:data; paint();
@@ -610,10 +624,12 @@ async function loadInfo(){
  const q=new URLSearchParams(location.search);
  try{ const last=JSON.parse(localStorage.getItem('ngd-presson-last')||'null'); if(last){ $('t_ig').value=last.ig; $('t_code').value=last.code; } }catch(_){}
  if(q.get('code')){ $('t_code').value=q.get('code'); st.tab='track'; }
+ if(q.get('ig')) $('t_ig').value=q.get('ig');
+ if(q.get('chat')) st.goChat=true;
  if(q.get('tab')==='track') st.tab='track';
  paint(); loadInfo();
- if(st.tab==='track'&&$('t_ig').value&&$('t_code').value) findOrder();
- setInterval(()=>{ if(st.tab==='track'&&st.found&&!st.editing&&document.visibilityState==='visible') sb.rpc('ngd_presson_get',{p_code:st.cred.code,p_ig:st.cred.ig}).then(({data})=>{ if(data&&JSON.stringify(data.msgs)!==JSON.stringify(st.found.msgs)){ st.found=data; paintTrack(); } }); },20000);
+ if(st.tab==='track'&&$('t_ig').value&&$('t_code').value) findOrder(); else newMsgBanner();
+ setInterval(()=>{ if(st.tab==='track'&&st.found&&!st.editing&&document.visibilityState==='visible') sb.rpc('ngd_presson_get',{p_code:st.cred.code,p_ig:st.cred.ig}).then(({data})=>{ if(data&&JSON.stringify(data.msgs)!==JSON.stringify(st.found.msgs)){ st.found=data; markSeen(data); paintTrack(); } }); },20000);
 })();
 </script>
 </body>
