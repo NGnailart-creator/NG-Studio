@@ -3014,6 +3014,17 @@ function refChoice(id){ const f=REF&&REF.friend; if(!f) return '';
 { const _ns2=normSub; normSub=function(){ if(ME&&ME.ref_pending){ SUB='book'; return; } _ns2(); }; }
 { const _dt=drawTabbar; drawTabbar=function(){ _dt(); if(LOGGED&&ME&&ME.ref_pending){ const tb=$('#tabbar'); if(tb) tb.querySelectorAll('[data-ntab]').forEach(b=>{ if(b.dataset.ntab!=='book') b.remove(); }); $('#nfab')?.remove(); } }; }
 { const _la3=loadAccount; loadAccount=async function(q){ const r=await _la3(q); if(r&&ME&&!ME.must_set_pin){ await loadRef(); if(VIEW==='account') renderAcct(); if(!q) setTimeout(refPop,2800); } return r; }; }
+// announcement pop-up (popup = 'news' or 'news:presson'); the letter stays in Letters
+{ const _la4=loadAccount; loadAccount=async function(q){ const r=await _la4(q); if(r&&ME&&!ME.must_set_pin&&!q) setTimeout(newsPop,3400); return r; }; }
+function newsPop(n){ n=typeof n==='number'?n:0; const m=MSG.find(x=>x.popup&&String(x.popup).startsWith('news')&&!x.read); if(!m||document.getElementById('newsPopOv')) return;
+ if(document.querySelector('#welcomeOv,#promoOv,.qpop,.cropov,#giftOv,.giftov,#gftOv,#bdPop,.gate,#refPopOv')){ if(n<40) setTimeout(()=>newsPop(n+1),1500); return; }
+ const id=L==='id', ov=document.createElement('div'); ov.className='qpop'; ov.id='newsPopOv';
+ const body=String((id?m.body_id:m.body_en)||'').split('\n').filter(Boolean).map(x=>`<p style="margin:0 0 8px;font-size:13.5px;line-height:1.6">${esc(x)}</p>`).join('');
+ const cta=m.popup==='news:presson'?`<a class="btn" href="presson.html" data-newsgo style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;width:100%;margin-top:14px;padding:14px">${id?'Order press-on':'Book your press-on nails'}</a>`:'';
+ ov.innerHTML=`<div class="qbox" style="max-height:86vh;overflow:auto;text-align:left"><div class="tag" style="margin:0 0 6px">${id?'Baru di NG':'New at NG'}</div><h3 style="margin:4px 0 14px">${esc(id?m.subject_id:m.subject_en)}</h3>${body}${cta}<button class="link" data-newsclose style="display:block;margin:8px auto 0;min-height:40px">${id?'Tutup':'Close'}</button></div>`;
+ document.body.appendChild(ov); requestAnimationFrame(()=>ov.classList.add('on'));
+ const read=()=>{ if(m.read) return; m.read=true; sb.rpc('ngd_client_read_message',{p_message_id:m.id,p_occurrence:m.occurrence}).then(()=>{},()=>{}); if(VIEW==='account') renderAcct(); };
+ ov.addEventListener('click',e=>{ if(e.target.closest('[data-newsgo]')){ read(); return; } if(e.target===ov||e.target.closest('[data-newsclose]')){ read(); ov.classList.remove('on'); setTimeout(()=>ov.remove(),250); } }); }
 // pop-up for a new level; the same letter stays in Letters
 function refPop(n){ n=typeof n==='number'?n:0; const m=MSG.find(x=>x.popup==='ref'&&!x.read), R=REF&&REF.me; if(!m||!R||document.getElementById('refPopOv')) return;
  if(document.querySelector('#welcomeOv,#promoOv,.qpop,.cropov,#giftOv,.giftov,#gftOv,#bdPop,.gate')){ if(n<40) setTimeout(()=>refPop(n+1),1500); return; }
