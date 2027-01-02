@@ -1597,6 +1597,7 @@ function bookHtml(id){
   h+=`<div class="card" style="text-align:center"><div class="tag">${id?'Booking baru':'New booking'}</div>
    <p class="note" style="margin:10px 0 14px">${id?'Pilih artist, treatment & jam. Lalu bayar DP dalam 10 menit.':'Pick artist, treatment & time. Then pay the DP within 10 minutes.'}</p>
    <button class="btn" data-bkstart>${id?'Buat booking':'Book now'}</button>${bkEarlyLine(id)}</div>
+   <div class="card" style="text-align:center"><div class="tag">Press-on nails</div><p class="note" style="margin:10px 0 14px">${id?'Press-on custom sesuai ukuran kukumu. Dikirim atau dipasang di studio.':'Custom press-ons made to your nail size. Shipped to you or applied at the studio.'}</p><a class="btn" href="presson.html" style="display:inline-block;text-decoration:none">${id?'Order press-on':'Book your press-on nails'}</a><div style="margin-top:10px"><a href="presson.html?tab=track" style="font-size:12px;color:var(--ink)">${id?'Cek order press-on':'Check my press-on order'}</a></div></div>
    <div class="info" style="margin-top:12px">💍 ${id?'<b>Untuk hari pernikahan?</b> DM kami, tanggalmu bisa disimpan berbulan-bulan sebelumnya.':'<b>For your wedding day?</b> DM us to save your date months ahead.'} <a href="${IG_DM}" target="_blank" rel="noopener">${id?'DM Instagram':'DM on Instagram'}</a></div>`;
   const past=BOOKINGS.filter(b=>!mine.includes(b));
   if(past.length) h+=`<div class="tag" style="margin:18px 0 8px;text-align:center">${id?'Sebelumnya':'Earlier'}</div><div class="bkminis">`+past.map(b=>{ const st=BST[b.status]||{en:b.status,id:b.status};
@@ -2250,6 +2251,7 @@ function drawMenu(){
   +it('studio',id?'WiFi & info studio':'WiFi & studio info',id?'Password WiFi, aturan, kontak':'WiFi password, rules, contact')
   +it('menu',id?'Harga & layanan':'Prices & services',id?'Price list, layanan, loyalty card':'Price list, services, loyalty card')
   +(LOGGED?'':it('book','Booking',id?'Cara booking & jadwal':'How to book & schedule'))
+  +`<a href="presson.html"><span>Press-on nails<br><small>${id?'Order & cek order press-on':'Order or check your press-on'}</small></span><span style="font-size:14px;color:var(--muted)">›</span></a>`
   +it('colors',id?'Warna':'Colors',id?'Pilihan warna gel':'Gel colour choices')
   +(LOGGED?'':it('love','Girl Talk',id?'Cerita dari klien':'Notes from our clients'))
   +it('help',id?'Cara pakai website':'How this website works',id?'Panduan singkat':'A quick guide')
