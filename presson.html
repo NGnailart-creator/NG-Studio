@@ -235,7 +235,7 @@ en:{eyebrow:'NG Nailart',title:'Press-on nails',lead:'Made to your size, shape a
  omakase:'Omakase',omakase_s:'Send any mood pics · Fida designs it',custom:'Custom',custom_s:'Send the nail design you want',plain:'Plain',plain_s:'1 colour, no design',om_team_s:'Send your mood · the artist designs it',custom_dm:'Price by DM',custom_team_s:'Your design · we quote it in the chat',
  levels:{simple:'Simple',medium:'Medium',medium_plus:'Medium+',medium_high:'Medium high',advance:'Advance',basic:'Basic',high:'High',extra:'Extra'},
  base_incl:'Custom shape & size',base_kit:'Includes a basic application kit',
- tools_b:'Upgrade glue & tools',tools_s:'Stronger glue and proper tools to apply at home.',rec:'RECOMMENDED',
+ tools_b:'Upgrade glue & tools',free:'FREE',tools_s:'Stronger glue and proper tools to apply at home.',rec:'RECOMMENDED',
  tools_more:['Glue that lasts and can be used up to 20 times','Nail file, buffer, cuticle pusher and alcohol pad','Keeps your press-ons on longer'],
  s_shape:'Shape & length',shape:'Shape',length:'Length',shapes:{round:'Round / oval',square:'Square',almond:'Almond',stiletto:'Stiletto',coffin:'Coffin'},
  plus_note:'+ = extra long · +25K · square, stiletto & coffin only',
@@ -261,7 +261,7 @@ id:{eyebrow:'NG Nailart',title:'Press-on nails',lead:'Dibuat sesuai ukuran, bent
  omakase:'Omakase',omakase_s:'Kirim foto mood apa saja · Fida yang desain',custom:'Custom',custom_s:'Kirim desain kuku yang kamu mau',plain:'Polos',plain_s:'1 warna, tanpa desain',om_team_s:'Kirim mood kamu · artist yang desain',custom_dm:'Harga via DM',custom_team_s:'Desain kamu · harga dikabari lewat chat',
  levels:{simple:'Simple',medium:'Medium',medium_plus:'Medium+',medium_high:'Medium high',advance:'Advance',basic:'Basic',high:'High',extra:'Extra'},
  base_incl:'Custom bentuk & ukuran',base_kit:'Termasuk kit pemasangan dasar',
- tools_b:'Upgrade lem & alat',tools_s:'Lem lebih kuat dan alat yang proper untuk pasang sendiri di rumah.',rec:'DISARANKAN',
+ tools_b:'Upgrade lem & alat',free:'GRATIS',tools_s:'Lem lebih kuat dan alat yang proper untuk pasang sendiri di rumah.',rec:'DISARANKAN',
  tools_more:['Lem awet, bisa dipakai sampai 20 kali','Kikir, buffer, cuticle pusher dan alcohol pad','Press-on lebih tahan lama'],
  s_shape:'Bentuk & panjang',shape:'Bentuk',length:'Panjang',shapes:{round:'Round / oval',square:'Square',almond:'Almond',stiletto:'Stiletto',coffin:'Coffin'},
  plus_note:'+ = ekstra panjang · +25K · hanya square, stiletto & coffin',
@@ -284,8 +284,8 @@ const t=k=>T[L][k];
 
 // ---- pricing (same numbers as the server) ----
 const PRICE={junior:{omakase:125000,custom:175000,tools:20000,dp:50000},
- senior:{base:125000,tools:30000,dp:100000,levels:[['simple',150000],['medium',200000],['medium_plus',250000],['medium_high',300000],['advance',350000]]},
- owner:{base:200000,tools:50000,dp:100000,levels:[['basic',200000],['medium',350000],['high',550000],['extra',700000]]}};
+ senior:{base:125000,tools:0,was:30000,dp:100000,levels:[['simple',150000],['medium',200000],['medium_plus',250000],['medium_high',300000],['advance',350000]]},
+ owner:{base:200000,tools:0,was:30000,dp:100000,levels:[['basic',200000],['medium',350000],['high',550000],['extra',700000]]}};
 const SHAPES=['round','square','almond','stiletto','coffin'], LENGTHS=['s','m','ml','l','plus'], PLUS_OK=['square','stiletto','coffin'];
 const FK=['1','2','3','4','5'];
 
@@ -301,7 +301,7 @@ function items(){
  else{ out.push([t('base_incl'),P.base]);
   if(st.design==='omakase'&&st.level){ const lv=P.levels.find(x=>x[0]===st.level); out.push([t('omakase')+' · '+t('levels')[st.level],lv[1]]); }
   if(st.design==='custom') out.push([t('custom')+' · '+t('custom_dm'),0]); }
- if(st.tools) out.push([t('tools_b'),P.tools]);
+ if(st.tools) out.push([t('tools_b')+(P.was?' · '+t('free'):''),P.tools]);
  if(st.length==='plus') out.push(['Extra long (+)',25000]);
  if(st.receive==='studio') out.push([t('studio')+' · manicure & glue-on',75000]);
  return out;
@@ -348,7 +348,7 @@ function paintStep0(){
    ${st.design==='omakase'?`<h3>Level</h3><div class="opts">${P.levels.map(([key,v,lbl])=>`<button type="button" class="opt${st.level===key?' on':''}" data-level="${key}"><b>${t('levels')[key]}</b><span class="pr">+${lbl||k(v)}</span></button>`).join('')}</div>`:''}
    ${st.design==='custom'?`<p class="note" style="margin-top:8px">${t('custom_team_s')}</p>`:''}`;
  }
- tc.innerHTML=`<h2>${t('s_tools')}</h2><div class="toggle${st.tools?' on':''}" data-tools><span class="box"></span><span><b>${t('tools_b')} +${k(P.tools)}</b><span class="rec">${t('rec')}</span><button type="button" class="info" data-more aria-label="info">i</button><small>${t('tools_s')}</small></span></div>
+ tc.innerHTML=`<h2>${t('s_tools')}</h2><div class="toggle${st.tools?' on':''}" data-tools><span class="box"></span><span><b>${t('tools_b')} ${P.was?`<s style="color:var(--muted);font-weight:400">+${k(P.was)}</s> ${t('free')}`:'+'+k(P.tools)}</b><span class="rec">${t('rec')}</span><button type="button" class="info" data-more aria-label="info">i</button><small>${t('tools_s')}</small></span></div>
   <div class="more" id="toolsMore" hidden><ul>${t('tools_more').map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
  const opts=dueOptions(); if(st.due&&!opts.includes(st.due)) st.due=null;
  $('dues').innerHTML=opts.map(d=>dateChip(d,st.due===d,`data-due="${d}"`)).join('');
@@ -390,7 +390,7 @@ function reviewRows(){
 }
 function paintStep5(){
  const rows=reviewRows().map(([a,b])=>`<div><span>${a}</span><span>${esc(b)}</span></div>`).join('');
- const it=items().map(([a,b])=>`<div><span>${esc(a)}</span><span>${b?rp(b):'—'}</span></div>`).join('');
+ const it=items().map(([a,b])=>`<div><span>${esc(a)}</span><span>${b?rp(b):(/FREE|GRATIS/.test(a)?t('free'):'—')}</span></div>`).join('');
  $('review').innerHTML=rows+it+`<div class="tot"><span>Total</span><span>${rp(total())}</span></div><div><span>${t('dp')}</span><span>${rp(dpAmt())}</span></div>`;
 }
 function paint(){
@@ -526,7 +526,7 @@ function orderRows(o){
  const rows=[['Status',t('st')[o.status]],[t('artist'),nm],[t('shape'),t('shapes')[o.shape]],[t('length'),o.length==='plus'?'+':o.length.toUpperCase()],
   [t('sizesL'),sz('l')],[t('sizesR'),sz('r')],[t('due'),fmtDate(o.due_date)],[t('making'),fmtDate(o.make_date)],[t('receiveL'),o.receive==='studio'?t('studio'):t('delivery')]];
  return rows.map(([a,b])=>`<div><span>${a}</span><span>${esc(b)}</span></div>`).join('')
-  +(o.price||[]).map(x=>`<div><span>${esc(x[L]||x.en)}</span><span>${x.amount?rp(x.amount):'—'}</span></div>`).join('')
+  +(o.price||[]).map(x=>`<div><span>${esc(x[L]||x.en)}</span><span>${x.amount?rp(x.amount):(/FREE|GRATIS/.test(x.en)?t('free'):'—')}</span></div>`).join('')
   +`<div class="tot"><span>Total</span><span>${rp(o.total)}</span></div><div><span>${t('dp')}</span><span>${rp(o.dp)}</span></div>`;
 }
 function downloadSummary(o){
