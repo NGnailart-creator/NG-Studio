@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Press-on nails — NG Nailart</title>
+<meta name="description" content="Order custom press-on nails from NG Nailart.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#FFF7EF;--white:#FFFFFF;--ink:#141414;--muted:#6b625b;--line:#e9e0d6;--soft:#f6ece2;--rose:#B0566A}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--cream);color:var(--ink);font-family:Montserrat,system-ui,sans-serif;font-weight:300;font-size:14px;line-height:1.65;letter-spacing:.02em;-webkit-font-smoothing:antialiased}
+.wrap{max-width:520px;margin:0 auto;padding:14px 18px 130px}
+header{display:flex;align-items:center;justify-content:space-between;padding:4px 0 6px}
+header a{display:block}header img{height:36px;display:block}
+.lang{display:flex;border:1px solid var(--ink);border-radius:999px;overflow:hidden}
+.lang button{background:none;border:0;font:500 10px Montserrat,sans-serif;letter-spacing:.18em;padding:6px 11px;cursor:pointer;color:var(--ink)}
+.lang button.on{background:var(--ink);color:var(--cream)}
+.hero{text-align:center;padding:16px 0 4px}
+.eyebrow{font-size:10px;font-weight:500;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+h1{font-weight:300;font-size:25px;letter-spacing:.24em;text-transform:uppercase;margin:8px 0 6px;padding-left:.24em}
+.lead{color:var(--muted);font-size:13px;max-width:380px;margin:0 auto}
+.tabs{display:flex;gap:6px;margin:16px 0 4px;background:var(--soft);border-radius:999px;padding:4px}
+.tabs button{flex:1;border:0;background:none;border-radius:999px;padding:9px;font:500 11px Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);cursor:pointer}
+.tabs button.on{background:var(--ink);color:var(--cream)}
+.steps{display:flex;gap:4px;margin:14px 0 2px}.steps i{flex:1;height:3px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--ink)}
+.stepname{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:18px 16px;margin-top:14px}
+h2{font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;margin-bottom:10px}
+h3{font-size:10.5px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;margin:16px 0 8px}
+h3:first-child{margin-top:0}
+.hint{font-size:12px;color:var(--muted);margin:-4px 0 8px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.opts.three{grid-template-columns:1fr 1fr 1fr}.opts.one{grid-template-columns:1fr}
+.opt{border:1px solid var(--line);border-radius:14px;padding:11px 12px;background:var(--cream);cursor:pointer;text-align:left;font:inherit;color:inherit;position:relative}
+.opt b{display:block;font-weight:600;font-size:12.5px;letter-spacing:.04em}
+.opt small{display:block;color:var(--muted);font-size:11px;line-height:1.45}
+.opt .pr{display:block;font-weight:500;font-size:12px;margin-top:4px}
+.opt.on{border-color:var(--ink);background:var(--ink);color:var(--cream)}.opt.on small{color:#d8cfc6}
+.opt[disabled]{opacity:.35;cursor:not-allowed}
+.opt .tag{position:absolute;top:-8px;right:10px;background:var(--rose);color:#fff;font-size:8.5px;font-weight:600;letter-spacing:.18em;padding:2px 7px;border-radius:999px}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-width:60px;border:1px solid var(--line);border-radius:12px;padding:7px 8px;text-align:center;background:var(--cream);cursor:pointer;font:inherit;color:inherit}
+.chip .w{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}.chip .d{font-size:18px;font-weight:400;line-height:1.2}.chip .m{font-size:10px}
+.chip.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}.chip.on .w{color:#d8cfc6}
+.toggle{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--cream);cursor:pointer}
+.toggle.on{border-color:var(--ink)}
+.box{flex:none;width:20px;height:20px;border:1.5px solid var(--ink);border-radius:6px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.toggle.on .box{background:var(--ink)}.toggle.on .box::after{content:'';width:9px;height:5px;border:2px solid var(--cream);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.toggle b{font-weight:600;font-size:12.5px}.toggle small{display:block;color:var(--muted);font-size:11.5px}
+.rec{font-size:8.5px;font-weight:600;letter-spacing:.18em;background:var(--rose);color:#fff;border-radius:999px;padding:2px 7px;margin-left:6px;vertical-align:2px}
+.info{background:none;border:1px solid var(--muted);color:var(--muted);width:18px;height:18px;border-radius:50%;font:600 10px Montserrat;cursor:pointer;margin-left:4px;vertical-align:1px}
+.more{font-size:12px;color:var(--muted);background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:8px}
+.more li{margin-left:16px}
+label.f{display:block;font-size:10.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:12px 0 6px}
+input[type=text],input[type=tel],input[type=number],textarea,select{width:100%;font:400 14px Montserrat,sans-serif;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--cream);color:var(--ink);outline:none;-webkit-appearance:none}
+textarea{min-height:76px;resize:vertical}
+input:focus,textarea:focus{border-color:var(--ink)}
+.at{position:relative}.at span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}.at input{padding-left:27px}
+.guide{display:block;width:100%;border-radius:14px;margin:4px 0 10px;border:1px solid var(--line)}
+.link{background:none;border:0;font:500 12px Montserrat;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0}
+.sizes{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 8px;align-items:center}
+.sizes .hd{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);text-align:center}
+.sizes .fn{font-size:12px}
+.sizes input{text-align:center;padding:9px 6px}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ph{aspect-ratio:1/1;border:1px dashed var(--muted);border-radius:14px;background:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:11px;color:var(--muted);cursor:pointer;position:relative;overflow:hidden;padding:6px}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph .x{position:absolute;top:6px;right:6px;background:rgba(20,20,20,.75);color:#fff;border:0;border-radius:50%;width:24px;height:24px;font-size:13px;cursor:pointer;z-index:2}
+.ph b{font-size:22px;font-weight:300;color:var(--ink);line-height:1}
+.ref{display:grid;grid-template-columns:92px 1fr;gap:8px;margin-top:8px}.ref .ph{aspect-ratio:1/1}.ref textarea{min-height:92px;font-size:13px}
+.note{font-size:12px;color:var(--muted)}
+.bank{background:var(--soft);border-radius:14px;padding:12px;font-size:13px}
+.bank b{font-weight:600}
+.copy{border:1px solid var(--ink);background:none;border-radius:999px;font:500 10px Montserrat;letter-spacing:.14em;padding:4px 10px;margin-left:6px;cursor:pointer}
+.err{color:var(--rose);font-size:12.5px;margin-top:10px;min-height:1px;font-weight:500}
+.sum div{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
+.sum div:first-child{border-top:0}.sum span:first-child{color:var(--muted)}.sum span:last-child{text-align:right}
+.sum .tot{font-weight:600;border-top:1px solid var(--ink)}
+.code{font-size:30px;letter-spacing:.2em;font-weight:400;text-align:center;margin:6px 0 2px}
+.status{display:inline-block;border:1px solid var(--ink);border-radius:999px;font-size:10px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;padding:4px 12px}
+.hist{font-size:12px;color:var(--muted)}.hist div{padding:5px 0;border-top:1px dashed var(--line)}
+.chat{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto;margin-bottom:8px}
+.msg{max-width:82%;padding:8px 11px;border-radius:14px;font-size:13px;background:var(--soft);align-self:flex-start}
+.msg.me{background:var(--ink);color:var(--cream);align-self:flex-end}
+.msg small{display:block;font-size:10px;opacity:.7}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,247,239,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 18px calc(10px + env(safe-area-inset-bottom));z-index:20}
+.bar .in{max-width:520px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.bar .tt{flex:1;min-width:0;white-space:nowrap}.bar .btn{padding:12px 16px;white-space:nowrap}.bar .tt small{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}.bar .tt b{font-weight:500;font-size:17px}
+.btn{border:0;background:var(--ink);color:var(--cream);font:500 12px Montserrat,sans-serif;letter-spacing:.16em;text-transform:uppercase;padding:13px 20px;border-radius:999px;cursor:pointer}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--ink)}
+.btn[disabled]{opacity:.5}
+.btn.wide{width:100%;margin-top:12px}
+.hp{position:absolute;left:-9999px}
+.modal{position:fixed;inset:0;background:rgba(20,20,20,.55);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.modal .sheet{background:var(--cream);width:100%;max-width:520px;max-height:90vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:16px}
+.modal .sheet img{width:100%;border-radius:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><a href="./"><img src="presson/logo.png" alt="NG Nailart"></a><div class="lang"><button data-lang="en">EN</button><button data-lang="id">ID</button></div></header>
+<div class="hero"><div class="eyebrow" data-t="eyebrow"></div><h1 data-t="title"></h1><p class="lead" data-t="lead"></p></div>
+<div class="tabs"><button data-tab="new" data-t="tab_new"></button><button data-tab="track" data-t="tab_track"></button></div>
+
+<!-- ============ NEW ORDER ============ -->
+<form id="orderView" autocomplete="on" novalidate>
+<div class="steps" id="steps"></div><div class="stepname" id="stepname"></div>
+
+<section data-step="0">
+ <div class="card">
+  <h2 data-t="s_artist"></h2>
+  <div class="opts one" id="artists"></div>
+ </div>
+ <div class="card" id="offerCard" hidden></div>
+ <div class="card" id="toolsCard" hidden></div>
+ <div class="card" id="dueCard" hidden>
+  <h2 data-t="s_due"></h2><p class="hint" data-t="due_hint"></p>
+  <div class="chips" id="dues"></div>
+ </div>
+</section>
+
+<section data-step="1" hidden>
+ <div class="card">
+  <h2 data-t="s_shape"></h2>
+  <img class="guide" data-img="shape" alt="">
+  <h3 data-t="shape"></h3><div class="opts three" id="shapes"></div>
+  <h3 data-t="length"></h3><div class="opts three" id="lengths"></div>
+  <p class="note" style="margin-top:10px" data-t="plus_note"></p>
+ </div>
+</section>
+
+<section data-step="2" hidden>
+ <div class="card">
+  <h2 data-t="s_size"></h2>
+  <img class="guide" data-img="measure" alt="">
+  <p class="note" style="margin-bottom:12px"><span data-t="no_tape"></span> <button type="button" class="link" data-open="paper" data-t="use_paper"></button></p>
+  <div class="sizes" id="sizes"></div>
+  <p class="note" style="margin-top:10px" data-t="size_note"></p>
+ </div>
+</section>
+
+<section data-step="3" hidden>
+ <div class="card">
+  <h2 data-t="s_coin"></h2>
+  <img class="guide" data-img="coin" alt="">
+  <div class="photos" id="coins"></div>
+ </div>
+ <div class="card">
+  <h2 data-t="s_ref"></h2><p class="hint" id="refHint"></p>
+  <div id="refs"></div>
+ </div>
+</section>
+
+<section data-step="4" hidden>
+ <div class="card">
+  <h2 data-t="s_you"></h2>
+  <label class="f" for="name" data-t="f_name"></label><input type="text" id="name" autocomplete="name">
+  <label class="f" for="ig">Instagram</label><div class="at"><span>@</span><input type="text" id="ig" autocomplete="off" autocapitalize="none"></div>
+  <label class="f" for="wa">WhatsApp</label><input type="tel" id="wa" placeholder="08…" autocomplete="tel">
+  <label class="f" data-t="f_via"></label><div class="opts" id="via"></div>
+ </div>
+ <div class="card">
+  <h2 data-t="s_receive"></h2>
+  <div class="opts" id="receive"></div>
+  <div id="addr" hidden>
+   <label class="f" for="a_name" data-t="a_name"></label><input type="text" id="a_name">
+   <label class="f" for="a_phone" data-t="a_phone"></label><input type="tel" id="a_phone">
+   <label class="f" for="a_street" data-t="a_street"></label><textarea id="a_street" style="min-height:60px"></textarea>
+   <div class="opts" style="grid-template-columns:2fr 1fr"><div><label class="f" for="a_town" data-t="a_town"></label><input type="text" id="a_town"></div><div><label class="f" for="a_post" data-t="a_post"></label><input type="text" id="a_post" inputmode="numeric"></div></div>
+  </div>
+  <p class="note" id="studioNote" hidden style="margin-top:10px" data-t="studio_note"></p>
+  <label class="f" for="notes" data-t="f_notes"></label><textarea id="notes" data-tp="notes_ph"></textarea>
+ </div>
+ <div class="card">
+  <h2 data-t="s_dp"></h2>
+  <div class="bank"><div><span data-t="dp_pay"></span> <b id="dpAmt"></b></div><div>BCA <b>7771906234</b><button type="button" class="copy" data-copy="7771906234" data-t="copy"></button></div><div>a.n. Natasya Gishelle Jusuf</div></div>
+  <p class="note" style="margin:8px 0" data-t="dp_note"></p>
+  <div class="photos" style="grid-template-columns:1fr 1fr"><div class="ph" id="dpBox"></div></div>
+  <label class="toggle" id="agreeT" style="margin-top:14px"><span class="box"></span><span><b data-t="agree_b"></b><small data-t="agree_s"></small></span></label>
+  <input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+ </div>
+</section>
+
+<section data-step="5" hidden>
+ <div class="card"><h2 data-t="s_check"></h2><div class="sum" id="review"></div></div>
+</section>
+<div class="err" id="err"></div>
+</form>
+
+<!-- ============ DONE ============ -->
+<div id="doneView" hidden>
+ <div class="card" style="text-align:center">
+  <div class="eyebrow" data-t="done_e"></div><div class="code" id="doneCode"></div>
+  <p class="note" data-t="done_lead"></p>
+  <button class="btn wide" id="dlBtn" data-t="download"></button>
+  <button class="btn ghost wide" data-tab="track" data-t="see_order"></button>
+ </div>
+ <div class="card"><div class="sum" id="doneSum"></div></div>
+</div>
+
+<!-- ============ TRACK ============ -->
+<div id="trackView" hidden>
+ <div class="card" id="findCard">
+  <h2 data-t="s_find"></h2><p class="hint" data-t="find_hint"></p>
+  <label class="f" for="t_ig">Instagram</label><div class="at"><span>@</span><input type="text" id="t_ig" autocapitalize="none"></div>
+  <label class="f" for="t_code" data-t="order_code"></label><input type="text" id="t_code" placeholder="NG-0000" autocapitalize="characters">
+  <button class="btn wide" id="findBtn" data-t="find"></button>
+  <div class="err" id="terr"></div>
+ </div>
+ <div id="orderBox"></div>
+</div>
+</div>
+
+<div class="bar" id="bar"><div class="in"><div class="tt"><small>Total</small><b id="total">Rp 0</b></div><button type="button" class="btn ghost" id="back" data-t="back"></button><button type="button" class="btn" id="next"></button></div></div>
+<input type="file" id="file" accept="image/*" hidden>
+<div class="modal" id="modal" hidden><div class="sheet"><img id="modalImg" alt=""><button class="btn wide" data-close data-t="close"></button></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+const sb = window.supabase.createClient('https://avetybynptepfqmxedfj.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF2ZXR5YnlucHRlcGZxbXhlZGZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3NTA4NjEsImV4cCI6MjEwMzMyNjg2MX0.PPvK1EnSfV0QDE-OkoEpD7WhgU3CM048IL5YLypCtHc',{auth:{storageKey:'ngd-client-auth',persistSession:true}});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rp=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const addDays=(s,n)=>{const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return iso(d);};
+let L=(()=>{try{return localStorage.getItem('ngd-lang')||'en'}catch(_){return 'en'}})();
+
+const T={
+en:{eyebrow:'NG Nailart',title:'Press-on nails',lead:'Made to your size, shape and mood. Wear them for an event, take them off, wear them again.',
+ tab_new:'New order',tab_track:'My order',back:'Back',next:'Next',review:'Check order',place:'Place order',sending:'Sending…',uploading:'Uploading photos…',close:'Close',copy:'Copy',copied:'Copied',
+ stepnames:['Artist & offer','Shape & length','Sizes','Photos','Details & DP','Check'],
+ s_artist:'Nail artist',promo:'PROMO',promo_until:'Trial promo until 13 Feb',s_offer:'What you get',s_design:'Design',s_tools:'Application kit',s_due:'Ready by',due_hint:'The day you want your nails in hand. Pick one with enough time for making and delivery.',
+ omakase:'Omakase',omakase_s:'Send any mood pics · Fida designs it',custom:'Custom',custom_s:'Send the nail design you want',plain:'Plain',plain_s:'1 colour, no design',om_team_s:'Send your mood · the artist designs it',custom_dm:'Price by DM',custom_team_s:'Your design · we quote it in the chat',
+ levels:{simple:'Simple',medium:'Medium',medium_high:'Medium high',advance:'Advance',basic:'Basic',high:'High',extra:'Extra'},
+ base_incl:'Custom shape & size',base_kit:'Includes a basic application kit',
+ tools_b:'Upgrade glue & tools',tools_s:'Stronger glue and proper tools to apply at home.',rec:'RECOMMENDED',
+ tools_more:['Glue that lasts and can be used up to 20 times','Nail file, buffer, cuticle pusher and alcohol pad','Keeps your press-ons on longer'],
+ s_shape:'Shape & length',shape:'Shape',length:'Length',shapes:{round:'Round / oval',square:'Square',almond:'Almond',stiletto:'Stiletto',coffin:'Coffin'},
+ plus_note:'+ = extra long · +25K · square, stiletto & coffin only',
+ s_size:'Nail sizes',no_tape:'No measuring tape?',use_paper:'Use paper',size_note:'Measure the widest part of each nail, side to side, in mm (e.g. 14). Hug the curve.',left:'Left',right:'Right',fingers:['Thumb','Index','Middle','Ring','Pinky'],
+ s_coin:'Nail photos with a coin',coins:['Left 4 fingers','Left thumb','Right 4 fingers','Right thumb'],tap:'Tap to add',
+ s_ref:'References',ref_om:'Up to 3 pictures of anything: an outfit, an object, a place, a colour. Add a note on what you love about it.',ref_custom:'Up to 3 pictures of the nail design you want. Add a note for each.',ref_plain:'Optional: a picture of the colour you want.',ref_note:'What do you like about this picture?',
+ s_you:'Your details',f_name:'Full name',f_via:'Contact me via',s_receive:'How you get them',delivery:'Delivery',delivery_s:'Shipped to you · ongkir paid by you',studio:'At studio',studio_s:'Manicure & glue-on · +75K',
+ a_name:'Recipient name',a_phone:'Recipient phone',a_street:'Street address',a_town:'Town / city',a_post:'Postcode',
+ studio_note:'We will set the studio time with you in the order chat. Studio: Cipedes Tengah, Sukajadi, Bandung.',f_notes:'Notes (optional)',notes_ph:'Anything we should know',
+ s_dp:'Deposit (DP)',dp_pay:'Transfer DP',dp_note:'Upload the transfer proof. The rest is paid when your nails are done.',dp_up:'DP proof',
+ agree_b:'I checked my order',agree_s:'My sizes are measured right. The DP is not refundable once making starts.',
+ s_check:'Check your order',artist:'Artist',offer:'Offer',design:'Design',due:'Ready by',sizesL:'Sizes L',sizesR:'Sizes R',receiveL:'Receive',photosL:'Photos',dp:'DP',
+ done_e:'Your order code',done_lead:'Save this code. You need it with your Instagram to see or change your order. A summary has been downloaded.',download:'Download summary',see_order:'See my order',
+ s_find:'Find my order',find_hint:'Enter the Instagram you ordered with and your order code.',order_code:'Order code',find:'Find order',
+ st:{new:'Received',confirmed:'Confirmed',in_progress:'In progress',done:'Done',sent:'Sent',cancelled:'Cancelled'},
+ making:'Making day',edit:'Change details',save:'Save changes',locked:'Making has started, so details are locked. Send a note in the chat instead.',history:'Changes',chat:'Chat with the studio',chat_ph:'Write a message…',send:'Send',
+ e:{artist:'Pick a nail artist.',offer:'Pick what you want.',level:'Pick a design level.',due:'Pick the day you want them ready.',shape:'Pick a shape.',length:'Pick a length.',sizes:'Fill in all 10 sizes in mm (between 5 and 30).',coins:'Add all 4 coin photos.',refs:'Add at least 1 reference picture.',name:'Fill in your name.',ig:'Fill in your Instagram.',wa:'Check your WhatsApp number.',receive:'Pick delivery or studio.',addr:'Fill in the delivery address.',dp:'Upload your DP proof.',agree:'Tick the box to confirm.',FULL:'That artist has no free making day before this date. Pick a later date.',PROMO:'The promo has ended.',NOTFOUND:'No order found. Check the Instagram and code.',LOCKED:'This order can no longer be changed.',generic:'Something went wrong. Please try again.'},
+ wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mo:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']},
+id:{eyebrow:'NG Nailart',title:'Press-on nails',lead:'Dibuat sesuai ukuran, bentuk dan mood kamu. Pakai untuk acara, lepas, lalu pakai lagi.',
+ tab_new:'Order baru',tab_track:'Order saya',back:'Kembali',next:'Lanjut',review:'Cek order',place:'Kirim order',sending:'Mengirim…',uploading:'Mengunggah foto…',close:'Tutup',copy:'Salin',copied:'Tersalin',
+ stepnames:['Artist & pilihan','Bentuk & panjang','Ukuran','Foto','Data & DP','Cek'],
+ s_artist:'Nail artist',promo:'PROMO',promo_until:'Promo trial sampai 13 Feb',s_offer:'Pilihan',s_design:'Desain',s_tools:'Kit pemasangan',s_due:'Siap tanggal',due_hint:'Tanggal kuku sudah di tanganmu. Pilih yang cukup waktu untuk pembuatan dan pengiriman.',
+ omakase:'Omakase',omakase_s:'Kirim foto mood apa saja · Fida yang desain',custom:'Custom',custom_s:'Kirim desain kuku yang kamu mau',plain:'Polos',plain_s:'1 warna, tanpa desain',om_team_s:'Kirim mood kamu · artist yang desain',custom_dm:'Harga via DM',custom_team_s:'Desain kamu · harga dikabari lewat chat',
+ levels:{simple:'Simple',medium:'Medium',medium_high:'Medium high',advance:'Advance',basic:'Basic',high:'High',extra:'Extra'},
+ base_incl:'Custom bentuk & ukuran',base_kit:'Termasuk kit pemasangan dasar',
+ tools_b:'Upgrade lem & alat',tools_s:'Lem lebih kuat dan alat yang proper untuk pasang sendiri di rumah.',rec:'DISARANKAN',
+ tools_more:['Lem awet, bisa dipakai sampai 20 kali','Kikir, buffer, cuticle pusher dan alcohol pad','Press-on lebih tahan lama'],
+ s_shape:'Bentuk & panjang',shape:'Bentuk',length:'Panjang',shapes:{round:'Round / oval',square:'Square',almond:'Almond',stiletto:'Stiletto',coffin:'Coffin'},
+ plus_note:'+ = ekstra panjang · +25K · hanya square, stiletto & coffin',
+ s_size:'Ukuran kuku',no_tape:'Tidak punya meteran?',use_paper:'Pakai kertas',size_note:'Ukur bagian kuku paling lebar, dari sisi ke sisi, dalam mm (misal 14). Ikuti lengkungan.',left:'Kiri',right:'Kanan',fingers:['Jempol','Telunjuk','Tengah','Manis','Kelingking'],
+ s_coin:'Foto kuku dengan koin',coins:['4 jari kiri','Jempol kiri','4 jari kanan','Jempol kanan'],tap:'Ketuk untuk tambah',
+ s_ref:'Referensi',ref_om:'Maksimal 3 foto apa saja: baju, benda, tempat, warna. Tulis apa yang kamu suka darinya.',ref_custom:'Maksimal 3 foto desain kuku yang kamu mau. Tambah catatan untuk tiap foto.',ref_plain:'Opsional: foto warna yang kamu mau.',ref_note:'Apa yang kamu suka dari foto ini?',
+ s_you:'Data kamu',f_name:'Nama lengkap',f_via:'Hubungi aku lewat',s_receive:'Cara terima',delivery:'Dikirim',delivery_s:'Dikirim ke kamu · ongkir kamu tanggung',studio:'Di studio',studio_s:'Manicure & pasang · +75K',
+ a_name:'Nama penerima',a_phone:'No. HP penerima',a_street:'Alamat lengkap',a_town:'Kota',a_post:'Kode pos',
+ studio_note:'Jam di studio diatur bareng kamu lewat chat order. Studio: Cipedes Tengah, Sukajadi, Bandung.',f_notes:'Catatan (opsional)',notes_ph:'Hal yang perlu kami tahu',
+ s_dp:'DP',dp_pay:'Transfer DP',dp_note:'Unggah bukti transfer. Sisanya dibayar saat kuku selesai.',dp_up:'Bukti DP',
+ agree_b:'Aku sudah cek order',agree_s:'Ukuranku sudah diukur dengan benar. DP tidak bisa dikembalikan setelah pembuatan dimulai.',
+ s_check:'Cek order kamu',artist:'Artist',offer:'Pilihan',design:'Desain',due:'Siap tanggal',sizesL:'Ukuran kiri',sizesR:'Ukuran kanan',receiveL:'Terima',photosL:'Foto',dp:'DP',
+ done_e:'Kode order kamu',done_lead:'Simpan kode ini. Kamu perlu kode ini dan Instagram-mu untuk melihat atau mengubah order. Ringkasan sudah terunduh.',download:'Unduh ringkasan',see_order:'Lihat order saya',
+ s_find:'Cari order saya',find_hint:'Masukkan Instagram yang dipakai saat order dan kode order kamu.',order_code:'Kode order',find:'Cari order',
+ st:{new:'Diterima',confirmed:'Dikonfirmasi',in_progress:'Sedang dibuat',done:'Selesai',sent:'Dikirim',cancelled:'Dibatalkan'},
+ making:'Hari pembuatan',edit:'Ubah data',save:'Simpan perubahan',locked:'Pembuatan sudah dimulai, jadi data tidak bisa diubah. Kirim catatan lewat chat saja.',history:'Perubahan',chat:'Chat dengan studio',chat_ph:'Tulis pesan…',send:'Kirim',
+ e:{artist:'Pilih nail artist.',offer:'Pilih yang kamu mau.',level:'Pilih level desain.',due:'Pilih tanggal siap.',shape:'Pilih bentuk.',length:'Pilih panjang.',sizes:'Isi semua 10 ukuran dalam mm (antara 5 dan 30).',coins:'Tambahkan 4 foto dengan koin.',refs:'Tambahkan minimal 1 foto referensi.',name:'Isi nama kamu.',ig:'Isi Instagram kamu.',wa:'Cek nomor WhatsApp kamu.',receive:'Pilih dikirim atau di studio.',addr:'Isi alamat pengiriman.',dp:'Unggah bukti DP.',agree:'Centang untuk konfirmasi.',FULL:'Artist ini tidak punya hari kosong sebelum tanggal itu. Pilih tanggal lebih lambat.',PROMO:'Promo sudah berakhir.',NOTFOUND:'Order tidak ditemukan. Cek Instagram dan kodenya.',LOCKED:'Order ini sudah tidak bisa diubah.',generic:'Ada yang salah. Coba lagi ya.'},
+ wd:['Min','Sen','Sel','Rab','Kam','Jum','Sab'],mo:['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des']}};
+const t=k=>T[L][k];
+
+// ---- pricing (same numbers as the server) ----
+const PRICE={junior:{omakase:125000,custom:175000,tools:20000,dp:50000},
+ senior:{base:125000,tools:30000,dp:100000,levels:[['simple',150000],['medium',200000,'200–250K'],['medium_high',300000],['advance',350000]]},
+ owner:{base:200000,tools:50000,dp:100000,levels:[['basic',200000],['medium',350000],['high',550000],['extra',700000]]}};
+const SHAPES=['round','square','almond','stiletto','coffin'], LENGTHS=['s','m','ml','l','plus'], PLUS_OK=['square','stiletto','coffin'];
+const FK=['1','2','3','4','5'];
+
+const st={step:0,info:null,artist:null,offer:null,design:null,level:null,tools:false,due:null,shape:null,length:null,sizes:{},coins:[null,null,null,null],refs:[{},{},{}],via:'instagram',receive:null,dp:null,agree:false,busy:false,order:null,tab:'new',found:null,editing:false};
+const A=()=>st.info&&st.info.artists.find(a=>a.id===st.artist);
+const tier=()=>A()?A().tier:null;
+const k=n=>Math.round(n/1000)+'K';
+
+function items(){
+ const tr=tier(); if(!tr) return [];
+ const P=PRICE[tr], out=[];
+ if(tr==='junior'){ if(st.offer) out.push([t(st.offer)+' press-on',P[st.offer]]); }
+ else{ out.push([t('base_incl'),P.base]);
+  if(st.design==='omakase'&&st.level){ const lv=P.levels.find(x=>x[0]===st.level); out.push([t('omakase')+' · '+t('levels')[st.level],lv[1]]); }
+  if(st.design==='custom') out.push([t('custom')+' · '+t('custom_dm'),0]); }
+ if(st.tools) out.push([t('tools_b'),P.tools]);
+ if(st.length==='plus') out.push(['Extra long (+)',25000]);
+ if(st.receive==='studio') out.push([t('studio')+' · manicure & glue-on',75000]);
+ return out;
+}
+const total=()=>items().reduce((s,x)=>s+x[1],0);
+const dpAmt=()=>tier()?Math.min(PRICE[tier()].dp,total()||PRICE[tier()].dp):0;
+
+// ---- paint ----
+function paintStatic(){
+ document.documentElement.lang=L;
+ document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===L));
+ document.querySelectorAll('[data-t]').forEach(el=>{const v=t(el.dataset.t); if(typeof v==='string') el.textContent=v;});
+ document.querySelectorAll('[data-tp]').forEach(el=>el.placeholder=t(el.dataset.tp));
+ document.querySelectorAll('[data-img]').forEach(el=>el.src=`presson/${el.dataset.img}-${L}.jpg`);
+}
+function dateChip(s,on,attr){const d=new Date(s+'T00:00:00');return `<button type="button" class="chip${on?' on':''}" ${attr}><div class="w">${t('wd')[d.getDay()]}</div><div class="d">${d.getDate()}</div><div class="m">${t('mo')[d.getMonth()]}</div></button>`;}
+function fmtDate(s){if(!s)return '—';const d=new Date(s+'T00:00:00');return `${t('wd')[d.getDay()]}, ${d.getDate()} ${t('mo')[d.getMonth()]} ${d.getFullYear()}`;}
+function dueOptions(){
+ const a=A(); if(!a||!st.info) return [];
+ const today=st.info.today, free=a.free||[], out=[];
+ for(let i=3;i<=60;i++){ const d=addDays(today,i); if(free.some(f=>f<d)) out.push(d); }
+ return out;
+}
+function paintStep0(){
+ if(!st.info){ $('artists').innerHTML='<p class="note">…</p>'; return; }
+ $('artists').innerHTML=st.info.artists.map(a=>{
+  const nm=a.name==='Gisel'?'Gishelle':a.name, P=PRICE[a.tier];
+  const sub=a.tier==='junior'?`${t('promo_until')} · ${k(P.omakase)}–${k(P.custom)}`:`${t('base_incl')} ${k(P.base)} + ${t('s_design').toLowerCase()}`;
+  const none=!dueOptionsFor(a).length;
+  return `<button type="button" class="opt${st.artist===a.id?' on':''}" data-artist="${a.id}" ${none?'disabled':''}>${a.tier==='junior'?`<span class="tag">${t('promo')}</span>`:''}<b>${esc(nm)}${a.tier==='owner'?' · Owner':a.tier==='senior'?' · Senior':' · Junior'}</b><small>${sub}</small></button>`;}).join('');
+ const tr=tier(), oc=$('offerCard'), tc=$('toolsCard'), dc=$('dueCard');
+ oc.hidden=tc.hidden=dc.hidden=!tr; if(!tr) return;
+ const P=PRICE[tr];
+ if(tr==='junior'){
+  oc.innerHTML=`<h2>${t('s_offer')}</h2><div class="opts">
+   <button type="button" class="opt${st.offer==='omakase'?' on':''}" data-offer="omakase"><b>${t('omakase')}</b><small>${t('omakase_s')}</small><span class="pr">${k(P.omakase)}</span></button>
+   <button type="button" class="opt${st.offer==='custom'?' on':''}" data-offer="custom"><b>${t('custom')}</b><small>${t('custom_s')}</small><span class="pr">${k(P.custom)}</span></button></div>
+   <p class="note" style="margin-top:8px">${t('base_kit')}</p>`;
+ }else{
+  oc.innerHTML=`<h2>${t('s_design')}</h2><p class="hint">${t('base_incl')} ${k(P.base)} + </p><div class="opts three">
+   <button type="button" class="opt${st.design==='plain'?' on':''}" data-design="plain"><b>${t('plain')}</b><small>${t('plain_s')}</small><span class="pr">+0</span></button>
+   <button type="button" class="opt${st.design==='omakase'?' on':''}" data-design="omakase"><b>${t('omakase')}</b><small>${t('om_team_s')}</small></button>
+   <button type="button" class="opt${st.design==='custom'?' on':''}" data-design="custom"><b>${t('custom')}</b><small>${t('custom_dm')}</small></button></div>
+   ${st.design==='omakase'?`<h3>Level</h3><div class="opts">${P.levels.map(([key,v,lbl])=>`<button type="button" class="opt${st.level===key?' on':''}" data-level="${key}"><b>${t('levels')[key]}</b><span class="pr">+${lbl||k(v)}</span></button>`).join('')}</div>`:''}
+   ${st.design==='custom'?`<p class="note" style="margin-top:8px">${t('custom_team_s')}</p>`:''}`;
+ }
+ tc.innerHTML=`<h2>${t('s_tools')}</h2><div class="toggle${st.tools?' on':''}" data-tools><span class="box"></span><span><b>${t('tools_b')} +${k(P.tools)}</b><span class="rec">${t('rec')}</span><button type="button" class="info" data-more aria-label="info">i</button><small>${t('tools_s')}</small></span></div>
+  <div class="more" id="toolsMore" hidden><ul>${t('tools_more').map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+ const opts=dueOptions(); if(st.due&&!opts.includes(st.due)) st.due=null;
+ $('dues').innerHTML=opts.map(d=>dateChip(d,st.due===d,`data-due="${d}"`)).join('');
+}
+function dueOptionsFor(a){const keep=st.artist;st.artist=a.id;const r=dueOptions();st.artist=keep;return r;}
+function paintStep1(){
+ $('shapes').innerHTML=SHAPES.map(s=>`<button type="button" class="opt${st.shape===s?' on':''}" data-shape="${s}"><b>${t('shapes')[s]}</b></button>`).join('');
+ if(st.length==='plus'&&!PLUS_OK.includes(st.shape)) st.length=null;
+ $('lengths').innerHTML=LENGTHS.map(l=>{const dis=l==='plus'&&!PLUS_OK.includes(st.shape);return `<button type="button" class="opt${st.length===l?' on':''}" data-length="${l}" ${dis?'disabled':''}><b>${l==='plus'?'+':l.toUpperCase()}</b>${l==='plus'?'<small>+25K</small>':''}</button>`;}).join('');
+}
+function paintStep2(){
+ if($('sizes').dataset.built===L) return;
+ const keep={...st.sizes};
+ $('sizes').innerHTML=`<span></span><span class="hd">${t('left')}</span><span class="hd">${t('right')}</span>`+
+  FK.map((f,i)=>`<span class="fn">${t('fingers')[i]}</span><input type="number" step="0.5" min="5" max="30" inputmode="decimal" data-size="l${f}" value="${keep['l'+f]??''}" placeholder="mm"><input type="number" step="0.5" min="5" max="30" inputmode="decimal" data-size="r${f}" value="${keep['r'+f]??''}" placeholder="mm">`).join('');
+ $('sizes').dataset.built=L;
+}
+function phBox(p,label,attr){return `<div class="ph" ${attr}>${p?`<img src="${p.url}" alt=""><button type="button" class="x" data-rm>×</button>`:`<b>+</b><span>${label}</span><small>${t('tap')}</small>`}</div>`;}
+function paintStep3(){
+ $('coins').innerHTML=st.coins.map((p,i)=>phBox(p,t('coins')[i],`data-coin="${i}"`)).join('');
+ const mode=tier()==='junior'?st.offer:st.design;
+ $('refHint').textContent=mode==='omakase'?t('ref_om'):mode==='custom'?t('ref_custom'):t('ref_plain');
+ $('refs').innerHTML=st.refs.map((r,i)=>`<div class="ref">${phBox(r.photo,String(i+1),`data-ref="${i}"`)}<textarea data-refnote="${i}" placeholder="${t('ref_note')}">${esc(r.note||'')}</textarea></div>`).join('');
+}
+function paintStep4(){
+ $('via').innerHTML=['instagram','whatsapp'].map(v=>`<button type="button" class="opt${st.via===v?' on':''}" data-via="${v}"><b>${v==='instagram'?'Instagram':'WhatsApp'}</b></button>`).join('');
+ $('receive').innerHTML=`<button type="button" class="opt${st.receive==='delivery'?' on':''}" data-receive="delivery"><b>${t('delivery')}</b><small>${t('delivery_s')}</small></button><button type="button" class="opt${st.receive==='studio'?' on':''}" data-receive="studio"><b>${t('studio')}</b><small>${t('studio_s')}</small></button>`;
+ $('addr').hidden=st.receive!=='delivery'; $('studioNote').hidden=st.receive!=='studio';
+ $('dpAmt').textContent=rp(dpAmt());
+ $('dpBox').innerHTML=st.dp?`<img src="${st.dp.url}" alt=""><button type="button" class="x" data-rm>×</button>`:`<b>+</b><span>${t('dp_up')}</span><small>${t('tap')}</small>`;
+ $('agreeT').classList.toggle('on',st.agree);
+}
+function reviewRows(){
+ const a=A(), tr=tier(), nm=a.name==='Gisel'?'Gishelle':a.name;
+ const sz=s=>FK.map(f=>st.sizes[s+f]).join(' · ')+' mm';
+ return [[t('artist'),nm],[tr==='junior'?t('offer'):t('design'),tr==='junior'?t(st.offer):(st.design==='omakase'?t('omakase')+' · '+t('levels')[st.level]:t(st.design))],
+  [t('shape'),t('shapes')[st.shape]],[t('length'),st.length==='plus'?'+':st.length.toUpperCase()],[t('sizesL'),sz('l')],[t('sizesR'),sz('r')],
+  [t('due'),fmtDate(st.due)],[t('receiveL'),st.receive==='studio'?t('studio'):t('delivery')],[t('photosL'),`${st.coins.filter(Boolean).length} + ${st.refs.filter(r=>r.photo).length}`]];
+}
+function paintStep5(){
+ const rows=reviewRows().map(([a,b])=>`<div><span>${a}</span><span>${esc(b)}</span></div>`).join('');
+ const it=items().map(([a,b])=>`<div><span>${esc(a)}</span><span>${b?rp(b):'—'}</span></div>`).join('');
+ $('review').innerHTML=rows+it+`<div class="tot"><span>Total</span><span>${rp(total())}</span></div><div><span>${t('dp')}</span><span>${rp(dpAmt())}</span></div>`;
+}
+function paint(){
+ paintStatic();
+ $('orderView').hidden=st.tab!=='new'||!!st.order; $('doneView').hidden=st.tab!=='new'||!st.order; $('trackView').hidden=st.tab!=='track';
+ document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===st.tab));
+ $('bar').hidden=st.tab!=='new'||!!st.order;
+ $('steps').innerHTML=t('stepnames').map((_,i)=>`<i class="${i<=st.step?'on':''}"></i>`).join('');
+ $('stepname').textContent=`${st.step+1}/6 · ${t('stepnames')[st.step]}`;
+ document.querySelectorAll('[data-step]').forEach(s=>s.hidden=+s.dataset.step!==st.step);
+ [paintStep0,paintStep1,paintStep2,paintStep3,paintStep4,paintStep5][st.step]();
+ $('total').textContent=rp(total());
+ $('back').hidden=st.step===0; $('next').textContent=st.step===4?t('review'):st.step===5?(st.busy?t('sending'):t('place')):t('next');
+ $('next').disabled=st.busy;
+ if(st.tab==='track') paintTrack();
+}
+
+// ---- validation per step ----
+function check(step){
+ const E=t('e');
+ if(step===0){ if(!st.artist) return E.artist; if(tier()==='junior'&&!st.offer) return E.offer; if(tier()!=='junior'&&!st.design) return E.offer; if(st.design==='omakase'&&tier()!=='junior'&&!st.level) return E.level; if(!st.due) return E.due; }
+ if(step===1){ if(!st.shape) return E.shape; if(!st.length) return E.length; }
+ if(step===2){ for(const s of ['l','r']) for(const f of FK){ const v=parseFloat(String(st.sizes[s+f]||'').replace(',','.')); if(!(v>=5&&v<=30)) return E.sizes; } }
+ if(step===3){ if(st.coins.some(x=>!x)) return E.coins; const mode=tier()==='junior'?st.offer:st.design; if(mode!=='plain'&&!st.refs.some(r=>r.photo)) return E.refs; }
+ if(step===4){
+  if($('name').value.trim().length<2) return E.name;
+  if($('ig').value.trim().replace(/^@/,'').length<2) return E.ig;
+  const wa=$('wa').value.replace(/[^0-9]/g,''); if(wa.length<9||wa.length>15) return E.wa;
+  if(!st.receive) return E.receive;
+  if(st.receive==='delivery'&&($('a_name').value.trim().length<2||$('a_street').value.trim().length<5||$('a_town').value.trim().length<2)) return E.addr;
+  if(!st.dp) return E.dp; if(!st.agree) return E.agree;
+ }
+ return '';
+}
+function fail(m){ $('err').textContent=m||''; if(m) $('err').scrollIntoView({behavior:'smooth',block:'center'}); }
+
+// ---- photos ----
+async function shrink(file){
+ const img=await new Promise((res,rej)=>{const u=URL.createObjectURL(file);const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u;});
+ const max=1400, sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+ const c=document.createElement('canvas'); c.width=Math.round(img.naturalWidth*sc); c.height=Math.round(img.naturalHeight*sc);
+ c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ let b=await new Promise(r=>c.toBlob(r,'image/webp',.82)); if(!b||b.type!=='image/webp') b=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));
+ return b;
+}
+let pickFor=null;
+$('file').addEventListener('change',async e=>{
+ const f=e.target.files[0]; e.target.value=''; if(!f||!pickFor) return;
+ try{ const b=await shrink(f), p={blob:b,url:URL.createObjectURL(b)};
+  if(pickFor.kind==='coin') st.coins[pickFor.i]=p; else if(pickFor.kind==='ref') st.refs[pickFor.i].photo=p; else st.dp=p; }catch(_){}
+ paint();
+});
+
+// ---- events ----
+document.addEventListener('click',async e=>{
+ const g=s=>e.target.closest(s);
+ let b;
+ if(b=g('[data-lang]')){ L=b.dataset.lang; try{localStorage.setItem('ngd-lang',L)}catch(_){} paint(); return; }
+ if(b=g('.tabs [data-tab],#doneView [data-tab]')){ st.tab=b.dataset.tab; if(st.tab==='track'&&st.order){ $('t_ig').value=st.order.instagram; $('t_code').value=st.order.code; findOrder(); } paint(); window.scrollTo(0,0); return; }
+ if(b=g('[data-close]')||(e.target.id==='modal'&&e.target)){ $('modal').hidden=true; return; }
+ if(b=g('[data-open]')){ $('modalImg').src=`presson/${b.dataset.open}-${L}.jpg`; $('modal').hidden=false; return; }
+ if(b=g('[data-copy]')){ try{await navigator.clipboard.writeText(b.dataset.copy); b.textContent=t('copied');}catch(_){} return; }
+ if(b=g('[data-artist]')){ if(st.artist!==b.dataset.artist){ st.artist=b.dataset.artist; st.offer=st.design=st.level=null; st.due=null; } paint(); return; }
+ if(b=g('[data-offer]')){ st.offer=b.dataset.offer; paint(); return; }
+ if(b=g('[data-design]')){ st.design=b.dataset.design; if(st.design!=='omakase') st.level=null; paint(); return; }
+ if(b=g('[data-level]')){ st.level=b.dataset.level; paint(); return; }
+ if(b=g('[data-more]')){ e.stopPropagation(); $('toolsMore').hidden=!$('toolsMore').hidden; return; }
+ if(b=g('[data-tools]')){ st.tools=!st.tools; const m=$('toolsMore').hidden; paint(); $('toolsMore').hidden=m; return; }
+ if(b=g('[data-due]')){ st.due=b.dataset.due; paint(); return; }
+ if(b=g('[data-shape]')){ st.shape=b.dataset.shape; paint(); return; }
+ if(b=g('[data-length]')){ st.length=b.dataset.length; paint(); return; }
+ if(b=g('[data-via]')){ st.via=b.dataset.via; paint(); return; }
+ if(b=g('[data-receive]')){ st.receive=b.dataset.receive; paint(); return; }
+ if(b=g('#agreeT')){ e.preventDefault(); st.agree=!st.agree; paint(); return; }
+ if(b=g('[data-rm]')){ e.stopPropagation(); const box=b.closest('[data-coin],[data-ref],#dpBox');
+  if(box.dataset.coin!=null) st.coins[+box.dataset.coin]=null; else if(box.dataset.ref!=null) st.refs[+box.dataset.ref].photo=null; else st.dp=null; paint(); return; }
+ if(b=g('[data-coin]')){ pickFor={kind:'coin',i:+b.dataset.coin}; $('file').click(); return; }
+ if(b=g('[data-ref]')){ pickFor={kind:'ref',i:+b.dataset.ref}; $('file').click(); return; }
+ if(b=g('#dpBox')){ pickFor={kind:'dp'}; $('file').click(); return; }
+ if(b=g('#back')){ fail(''); st.step=Math.max(0,st.step-1); paint(); window.scrollTo(0,0); return; }
+ if(b=g('#next')){ const m=check(st.step); if(m) return fail(m); fail(''); if(st.step<5){ st.step++; paint(); window.scrollTo(0,0); } else submit(); return; }
+ if(b=g('#dlBtn')){ downloadSummary(st.order); return; }
+ if(b=g('#findBtn')){ findOrder(); return; }
+ if(b=g('[data-edit]')){ st.editing=true; paintTrack(); return; }
+ if(b=g('[data-cancel-edit]')){ st.editing=false; paintTrack(); return; }
+ if(b=g('[data-save]')){ saveEdit(); return; }
+ if(b=g('[data-send]')){ sendMsg(); return; }
+ if(b=g('[data-eshape]')){ st.ed.shape=b.dataset.eshape; if(st.ed.length==='plus'&&!PLUS_OK.includes(st.ed.shape)) st.ed.length='l'; paintTrack(); return; }
+ if(b=g('[data-elength]')){ st.ed.length=b.dataset.elength; paintTrack(); return; }
+ if(b=g('[data-ereceive]')){ st.ed.receive=b.dataset.ereceive; paintTrack(); return; }
+ if(b=g('[data-etools]')){ st.ed.tools=!st.ed.tools; paintTrack(); return; }
+});
+document.addEventListener('input',e=>{
+ const el=e.target;
+ if(el.dataset.size){ st.sizes[el.dataset.size]=el.value; }
+ if(el.dataset.refnote!=null){ st.refs[+el.dataset.refnote].note=el.value; }
+ if(el.dataset.esize){ st.ed.sizes[el.dataset.esize]=el.value; }
+});
+
+// ---- submit ----
+const uuid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16);});
+async function up(tok,name,p){ const ext=p.blob.type==='image/webp'?'webp':'jpg', path=`po/${tok}/${name}.${ext}`;
+ const {error}=await sb.storage.from('ngd-presson').upload(path,p.blob,{contentType:p.blob.type,upsert:false}); if(error) throw error; return path; }
+async function submit(){
+ st.busy=true; paint(); $('next').textContent=t('uploading');
+ try{
+  const tok=uuid(), coins=[], refs=[];
+  for(let i=0;i<4;i++) coins.push(await up(tok,'coin'+i,st.coins[i]));
+  for(let i=0;i<3;i++){ const r=st.refs[i]; if(r.photo) refs.push({path:await up(tok,'ref'+i,r.photo),note:(r.note||'').trim()}); else if((r.note||'').trim()) refs.push({note:r.note.trim()}); }
+  const dp=await up(tok,'dp',st.dp);
+  $('next').textContent=t('sending');
+  const sizes={}; for(const s of ['l','r']) for(const f of FK) sizes[s+f]=parseFloat(String(st.sizes[s+f]).replace(',','.'));
+  const p={artist:st.artist,name:$('name').value.trim(),instagram:$('ig').value.trim().replace(/^@/,''),whatsapp:$('wa').value.replace(/[^0-9]/g,''),contact_via:st.via,
+   offer:st.offer,design:st.design,design_level:st.level,tools:st.tools,shape:st.shape,length:st.length,sizes,coins,refs,token:tok,dp_proof:dp,
+   receive:st.receive,address:st.receive==='delivery'?{name:$('a_name').value.trim(),phone:$('a_phone').value.trim(),street:$('a_street').value.trim(),town:$('a_town').value.trim(),postcode:$('a_post').value.trim()}:null,
+   notes:$('notes').value.trim(),due_date:st.due,agree:st.agree,lang:L,hp:$('hp').value};
+  const {data,error}=await sb.rpc('ngd_presson_submit',{p}); if(error) throw error;
+  st.order=data; try{localStorage.setItem('ngd-presson-last',JSON.stringify({code:data.code,ig:data.instagram}))}catch(_){}
+  $('doneCode').textContent=data.code;
+  $('doneSum').innerHTML=orderRows(data);
+  paint(); window.scrollTo(0,0);
+  setTimeout(()=>downloadSummary(data),400);
+ }catch(err){
+  const m=((err&&err.message)||'').match(/FULL|PROMO|DUE/); fail(m?(t('e')[m[0]]||t('e').due):t('e').generic);
+  if(m&&m[0]==='FULL'){ await loadInfo(); st.step=0; }
+ }finally{ st.busy=false; if(!st.order) paint(); }
+}
+
+// ---- order view helpers ----
+function orderRows(o){
+ const sz=s=>FK.map(f=>o.sizes[s+f]).join(' · ')+' mm';
+ const nm=o.artist==='Gisel'?'Gishelle':o.artist;
+ const rows=[['Status',t('st')[o.status]],[t('artist'),nm],[t('shape'),t('shapes')[o.shape]],[t('length'),o.length==='plus'?'+':o.length.toUpperCase()],
+  [t('sizesL'),sz('l')],[t('sizesR'),sz('r')],[t('due'),fmtDate(o.due_date)],[t('making'),fmtDate(o.make_date)],[t('receiveL'),o.receive==='studio'?t('studio'):t('delivery')]];
+ return rows.map(([a,b])=>`<div><span>${a}</span><span>${esc(b)}</span></div>`).join('')
+  +(o.price||[]).map(x=>`<div><span>${esc(x[L]||x.en)}</span><span>${x.amount?rp(x.amount):'—'}</span></div>`).join('')
+  +`<div class="tot"><span>Total</span><span>${rp(o.total)}</span></div><div><span>${t('dp')}</span><span>${rp(o.dp)}</span></div>`;
+}
+function downloadSummary(o){
+ if(!o) return;
+ const c=document.createElement('canvas'), W=900, lines=[];
+ const sz=s=>FK.map(f=>o.sizes[s+f]).join(' · ')+' mm';
+ lines.push([t('order_code'),o.code],['Instagram','@'+o.instagram],[t('artist'),o.artist==='Gisel'?'Gishelle':o.artist],[t('shape'),t('shapes')[o.shape]],[t('length'),o.length==='plus'?'+':o.length.toUpperCase()],[t('sizesL'),sz('l')],[t('sizesR'),sz('r')],[t('due'),fmtDate(o.due_date)],[t('receiveL'),o.receive==='studio'?t('studio'):t('delivery')]);
+ (o.price||[]).forEach(x=>lines.push([x[L]||x.en,x.amount?rp(x.amount):'—']));
+ lines.push(['Total',rp(o.total)],[t('dp'),rp(o.dp)]);
+ c.width=W; c.height=330+lines.length*52+120; const x=c.getContext('2d');
+ x.fillStyle='#FFF7EF'; x.fillRect(0,0,W,c.height); x.fillStyle='#141414'; x.textAlign='center';
+ x.font='300 44px Montserrat, sans-serif'; x.fillText('P R E S S - O N   N A I L S',W/2,110);
+ x.font='400 20px Montserrat, sans-serif'; x.fillStyle='#6b625b'; x.fillText('N G   N A I L A R T',W/2,150);
+ x.fillStyle='#141414'; x.font='400 64px Montserrat, sans-serif'; x.fillText(o.code,W/2,250);
+ let y=330; x.font='400 24px Montserrat, sans-serif';
+ lines.forEach(([a,b])=>{ x.strokeStyle='#e9e0d6'; x.beginPath(); x.moveTo(70,y-34); x.lineTo(W-70,y-34); x.stroke(); x.textAlign='left'; x.fillStyle='#6b625b'; x.fillText(a,70,y); x.textAlign='right'; x.fillStyle='#141414'; x.fillText(String(b),W-70,y); y+=52; });
+ x.textAlign='center'; x.fillStyle='#6b625b'; x.font='400 20px Montserrat, sans-serif';
+ const url=(location.host+location.pathname).replace(/^www\./,''); x.fillText((L==='id'?'Lihat order: ':'See your order: ')+url,W/2,y+40);
+ c.toBlob(bl=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(bl); a.download=`NG press-on ${o.code}.png`; document.body.appendChild(a); a.click(); a.remove(); },'image/png');
+}
+
+// ---- track ----
+async function findOrder(){
+ $('terr').textContent='';
+ const ig=$('t_ig').value.trim(), code=$('t_code').value.trim();
+ if(!ig||!code) return $('terr').textContent=t('e').NOTFOUND;
+ const {data,error}=await sb.rpc('ngd_presson_get',{p_code:code,p_ig:ig});
+ if(error){ $('terr').textContent=/NOTFOUND/.test(error.message)?t('e').NOTFOUND:t('e').generic; st.found=null; }
+ else { st.found=data; st.cred={code,ig}; st.editing=false; try{localStorage.setItem('ngd-presson-last',JSON.stringify({code:data.code,ig:data.instagram}))}catch(_){} }
+ paintTrack();
+}
+function paintTrack(){
+ const o=st.found, box=$('orderBox'); $('findCard').hidden=!!o;
+ if(!o){ box.innerHTML=''; return; }
+ let edit='';
+ if(o.editable){
+  if(st.editing){
+   const e=st.ed||(st.ed={shape:o.shape,length:o.length,tools:o.tools,receive:o.receive,sizes:{...o.sizes},notes:o.notes||'',address:{...(o.address||{})}});
+   edit=`<div class="card"><h2>${t('edit')}</h2>
+    <h3>${t('shape')}</h3><div class="opts three">${SHAPES.map(s=>`<button type="button" class="opt${e.shape===s?' on':''}" data-eshape="${s}"><b>${t('shapes')[s]}</b></button>`).join('')}</div>
+    <h3>${t('length')}</h3><div class="opts three">${LENGTHS.map(l=>`<button type="button" class="opt${e.length===l?' on':''}" data-elength="${l}" ${l==='plus'&&!PLUS_OK.includes(e.shape)?'disabled':''}><b>${l==='plus'?'+':l.toUpperCase()}</b></button>`).join('')}</div>
+    <h3>${t('s_size')}</h3><div class="sizes"><span></span><span class="hd">${t('left')}</span><span class="hd">${t('right')}</span>${FK.map((f,i)=>`<span class="fn">${t('fingers')[i]}</span><input type="number" step="0.1" inputmode="decimal" data-esize="l${f}" value="${e.sizes['l'+f]??''}"><input type="number" step="0.1" inputmode="decimal" data-esize="r${f}" value="${e.sizes['r'+f]??''}">`).join('')}</div>
+    <h3>${t('s_tools')}</h3><div class="toggle${e.tools?' on':''}" data-etools><span class="box"></span><span><b>${t('tools_b')}</b></span></div>
+    <h3>${t('s_receive')}</h3><div class="opts"><button type="button" class="opt${e.receive==='delivery'?' on':''}" data-ereceive="delivery"><b>${t('delivery')}</b></button><button type="button" class="opt${e.receive==='studio'?' on':''}" data-ereceive="studio"><b>${t('studio')}</b><small>+75K</small></button></div>
+    ${e.receive==='delivery'?`<label class="f">${t('a_name')}</label><input type="text" id="e_an" value="${esc(e.address.name||'')}"><label class="f">${t('a_phone')}</label><input type="tel" id="e_ap" value="${esc(e.address.phone||'')}"><label class="f">${t('a_street')}</label><textarea id="e_as">${esc(e.address.street||'')}</textarea><label class="f">${t('a_town')}</label><input type="text" id="e_at" value="${esc(e.address.town||'')}"><label class="f">${t('a_post')}</label><input type="text" id="e_apc" value="${esc(e.address.postcode||'')}">`:''}
+    <label class="f">${t('f_notes')}</label><textarea id="e_notes">${esc(e.notes)}</textarea>
+    <div class="err" id="eerr"></div>
+    <button class="btn wide" data-save>${t('save')}</button><button class="btn ghost wide" data-cancel-edit>${t('back')}</button></div>`;
+  } else edit=`<button class="btn ghost wide" data-edit>${t('edit')}</button>`;
+ } else if(o.status!=='cancelled') edit=`<p class="note" style="margin-top:12px">${t('locked')}</p>`;
+ box.innerHTML=`<div class="card" style="text-align:center"><div class="eyebrow">${t('order_code')}</div><div class="code">${esc(o.code)}</div><span class="status">${t('st')[o.status]}</span></div>
+  <div class="card"><div class="sum">${orderRows(o)}</div>${st.editing?'':edit}</div>${st.editing?edit:''}
+  ${o.status!=='cancelled'?`<div class="card"><h2>${t('chat')}</h2><div class="chat" id="chat">${(o.msgs||[]).map(m=>`<div class="msg${m.me?' me':''}"><small>${esc(m.me?'':m.who||'NG')}${new Date(m.at).toLocaleString(L==='id'?'id-ID':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small>${esc(m.body)}</div>`).join('')}</div>
+   <textarea id="msgIn" placeholder="${t('chat_ph')}" style="min-height:56px"></textarea><button class="btn wide" data-send>${t('send')}</button></div>`:''}
+  <div class="card"><h2>${t('history')}</h2><div class="hist">${(o.history||[]).slice().reverse().map(h=>`<div>${new Date(h.at).toLocaleString(L==='id'?'id-ID':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${esc(h.what)}</div>`).join('')}</div></div>`;
+ const ch=$('chat'); if(ch) ch.scrollTop=ch.scrollHeight;
+}
+async function saveEdit(){
+ const e=st.ed; if(!e) return;
+ for(const s of ['l','r']) for(const f of FK){ const v=parseFloat(String(e.sizes[s+f]).replace(',','.')); if(!(v>=5&&v<=30)) return $('eerr').textContent=t('e').sizes; e.sizes[s+f]=v; }
+ const p={shape:e.shape,length:e.length,tools:e.tools,receive:e.receive,sizes:e.sizes,notes:$('e_notes').value};
+ if(e.receive==='delivery'){ p.address={name:$('e_an').value.trim(),phone:$('e_ap').value.trim(),street:$('e_as').value.trim(),town:$('e_at').value.trim(),postcode:$('e_apc').value.trim()}; if(p.address.name.length<2||p.address.street.length<5) return $('eerr').textContent=t('e').addr; }
+ const {data,error}=await sb.rpc('ngd_presson_update',{p_code:st.cred.code,p_ig:st.cred.ig,p});
+ if(error) return $('eerr').textContent=/LOCKED/.test(error.message)?t('e').LOCKED:t('e').generic;
+ st.found=data; st.editing=false; st.ed=null; paintTrack();
+}
+async function sendMsg(){
+ const v=$('msgIn').value.trim(); if(!v) return;
+ const {data,error}=await sb.rpc('ngd_presson_client_msg',{p_code:st.cred.code,p_ig:st.cred.ig,p_body:v});
+ if(error) return alertLine(t('e').generic);
+ st.found=data; paintTrack();
+}
+function alertLine(m){ const c=$('chat'); if(c) c.insertAdjacentHTML('beforeend',`<div class="err">${esc(m)}</div>`); }
+
+async function loadInfo(){
+ const {data,error}=await sb.rpc('ngd_presson_info');
+ st.info=error?{today:iso(new Date()),artists:[]}:data; paint();
+}
+(function init(){
+ const q=new URLSearchParams(location.search);
+ try{ const last=JSON.parse(localStorage.getItem('ngd-presson-last')||'null'); if(last){ $('t_ig').value=last.ig; $('t_code').value=last.code; } }catch(_){}
+ if(q.get('code')){ $('t_code').value=q.get('code'); st.tab='track'; }
+ if(q.get('tab')==='track') st.tab='track';
+ paint(); loadInfo();
+ if(st.tab==='track'&&$('t_ig').value&&$('t_code').value) findOrder();
+ setInterval(()=>{ if(st.tab==='track'&&st.found&&!st.editing&&document.visibilityState==='visible') sb.rpc('ngd_presson_get',{p_code:st.cred.code,p_ig:st.cred.ig}).then(({data})=>{ if(data&&JSON.stringify(data.msgs)!==JSON.stringify(st.found.msgs)){ st.found=data; paintTrack(); } }); },20000);
+})();
+</script>
+</body>
+</html>
